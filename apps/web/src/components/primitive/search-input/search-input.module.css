@@ -1,0 +1,48 @@
+:where(.field) {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  background: #ffffff;
+}
+
+:where(.standalone) {
+  border: 1px solid var(--cms-gray-500);
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 2px var(--cms-gray-300);
+}
+
+.standalone {
+  &:focus-within {
+    border-color: var(--cms-black);
+    outline: var(--cms-focus-ring);
+  }
+}
+
+:where(.row) {
+  border-bottom: 1px solid var(--cms-gray-300);
+}
+
+.row {
+  &:focus-within {
+    border-bottom-color: var(--cms-black);
+  }
+}
+
+:where(.icon) {
+  order: -1;
+  flex: none;
+  color: var(--cms-gray-500);
+}
+
+:where(.input) {
+  width: 100%;
+  color: var(--cms-black);
+  background: transparent;
+  border: none;
+  outline: none;
+
+  &::-webkit-search-cancel-button {
+    cursor: pointer;
+  }
+}

@@ -1,0 +1,77 @@
+.pagination {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: flex-end;
+}
+
+.total {
+  font-size: var(--text-sm);
+  color: var(--cms-gray-500);
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  justify-content: flex-end;
+}
+
+.step,
+.page {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2rem;
+  height: 2rem;
+  font-size: var(--text-sm);
+  font-weight: bold;
+  color: var(--cms-gray-600);
+  background: #ffffff;
+  border: 1px solid var(--cms-gray-200);
+  border-radius: 0.75rem;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: var(--cms-gray-100);
+    border-color: var(--cms-black);
+  }
+
+  &:focus-visible {
+    outline: var(--cms-focus-ring);
+    outline-offset: var(--cms-focus-ring-offset);
+    box-shadow: var(--cms-focus-halo);
+  }
+
+  &:disabled {
+    color: var(--cms-gray-400);
+    cursor: not-allowed;
+  }
+}
+
+.current {
+  color: #ffffff;
+  background: var(--cms-black);
+  border-color: var(--cms-black);
+
+  &:hover:not(:disabled) {
+    background: var(--cms-gray-800);
+    border-color: var(--cms-gray-800);
+  }
+}
+
+.label {
+  text-box: trim-both cap alphabetic;
+  margin-block: calc((1lh - 1cap) / 2);
+}
+
+.ellipsis {
+  display: inline-flex;
+  justify-content: center;
+  min-width: 1.5rem;
+  height: 2rem;
+  font-weight: bold;
+  color: var(--cms-gray-600);
+}

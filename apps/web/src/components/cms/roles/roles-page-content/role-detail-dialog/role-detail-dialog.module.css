@@ -1,0 +1,35 @@
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.identity {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.nameRow {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.name {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--cms-black);
+}
+
+.description {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--cms-gray-600);
+}
+
+.permissionTree {
+  padding: 0 1rem 1rem;
+}

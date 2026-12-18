@@ -1,0 +1,64 @@
+{
+  "name": "api",
+  "version": "0.0.1",
+  "description": "SVN Travel Backend API",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#src/*": {
+      "types": "./src/*",
+      "default": "./dist/*"
+    }
+  },
+  "license": "UNLICENSED",
+  "scripts": {
+    "lint": "eslint",
+    "format": "prettier --write \"src/**/*.ts\"",
+    "format:check": "prettier --check \"src/**/*.ts\"",
+    "typecheck": "tsc --noEmit",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate dev",
+    "prebuild": "prisma generate",
+    "build": "nest build",
+    "db:sync": "node dist/sync-reference-data.js",
+    "db:reset": "prisma migrate reset --force && npm run build && npm run db:sync && npm run super-admin:reset",
+    "super-admin:reset": "node dist/reset-super-admin.js",
+    "dev": "prisma generate && nest start --watch",
+    "start:dev": "prisma generate && npm run lint && npm run typecheck && NODE_ENV=development nest start --watch",
+    "start:prod": "NODE_ENV=production node dist/main.js"
+  },
+  "dependencies": {
+    "@svntravel/contract": "*",
+    "@svntravel/permission": "*",
+    "@nestjs/common": "12.2.0",
+    "@nestjs/config": "12.0.1",
+    "@nestjs/core": "12.2.0",
+    "@nestjs/jwt": "12.0.3",
+    "@nestjs/platform-express": "12.2.0",
+    "@nestjs/throttler": "6.7.1",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "bcrypt": "6.0.0",
+    "dotenv": "18.0.9",
+    "nodemailer": "10.2.1",
+    "prisma": "7.10.1",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "@nestjs/cli": "12.0.10",
+    "@nestjs/schematics": "12.0.10",
+    "@types/bcrypt": "6.0.0",
+    "@types/express": "5.0.6",
+    "@types/multer": "2.3.0",
+    "@types/node": "24.19.2",
+    "eslint": "9.39.5",
+    "eslint-config-prettier": "10.1.8",
+    "eslint-plugin-check-file": "3.3.2",
+    "eslint-plugin-import": "2.32.0",
+    "prettier": "3.9.10",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.72.0"
+  }
+}

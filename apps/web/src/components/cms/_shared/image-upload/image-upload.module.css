@@ -1,0 +1,163 @@
+.wrapper {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.avatar {
+  width: var(--avatar-lg);
+  height: var(--avatar-lg);
+
+  .overlay {
+    border-radius: 50%;
+  }
+
+  .cameraButton {
+    right: -2px;
+    bottom: -2px;
+  }
+}
+
+.md {
+  width: 3.75rem;
+  height: 3.75rem;
+}
+
+.lg {
+  width: 5rem;
+  height: 5rem;
+}
+
+.xl {
+  width: 7.5rem;
+  height: 7.5rem;
+}
+
+.xxl {
+  width: 15rem;
+  height: 15rem;
+}
+
+.frame,
+.image,
+.loading,
+.fallback {
+  width: 100%;
+  height: 100%;
+  border-radius: 0.75rem;
+}
+
+.frame {
+  display: inline-flex;
+  overflow: hidden;
+}
+
+.image {
+  object-fit: cover;
+}
+
+.loading {
+  background: var(--surface-app);
+}
+
+.skeleton {
+  height: 100%;
+}
+
+.fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--cms-gray-100);
+  color: var(--cms-gray-600);
+}
+
+.fallbackIcon {
+  width: 50%;
+  height: 50%;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.75rem;
+  background: var(--cms-gray-100);
+}
+
+.cameraButton {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  font-size: var(--icon-xs);
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  background: var(--cms-black);
+  color: #ffffff;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--cms-gray-800);
+  }
+
+  &:focus-visible {
+    outline: var(--cms-focus-ring);
+    outline-offset: var(--cms-focus-ring-offset);
+    box-shadow: var(--cms-focus-halo);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+}
+
+.menu {
+  min-width: 12rem;
+  padding: 0.35rem;
+  background: #ffffff;
+  border: 1px solid var(--cms-gray-300);
+  border-radius: 0.75rem;
+}
+
+.menuItem,
+.menuItemDanger {
+  display: flex;
+  align-items: center;
+  padding: 0.5rem 0.6rem;
+  font-size: var(--text-sm);
+  color: var(--cms-gray-800);
+  border-radius: 0.5rem;
+  cursor: pointer;
+  outline: none;
+
+  &[data-highlighted] {
+    background: var(--cms-gray-100);
+  }
+
+  &:focus-visible {
+    outline: var(--cms-focus-ring);
+    outline-offset: -2px;
+    box-shadow: inset 0 0 0 3px var(--cms-black);
+  }
+}
+
+.menuItemDanger {
+  color: var(--cms-red-800);
+
+  &[data-highlighted] {
+    background: var(--cms-red-50);
+  }
+}
+
+.label {
+  text-box: trim-both cap alphabetic;
+  margin-block: calc((1lh - 1cap) / 2);
+}

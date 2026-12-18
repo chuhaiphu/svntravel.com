@@ -1,0 +1,30 @@
+.root {
+  position: relative;
+}
+
+.control {
+  position: absolute;
+  top: 50%;
+  right: 1rem;
+  z-index: 1;
+  transform: translateY(-50%);
+}
+
+.viewport {
+  /* Because overflow: hidden clips content at the padding edge, with no padding,
+     the shadow under Ọ ệ Ỵ (dot below) and g j y (tail) hangs past the line and is cut off.
+     padding-bottom: 0.75rem (12px) moves the clip below the deepest shadow, 9px under the line. */
+  padding-bottom: 0.75rem;
+  /* No padding-top: accents (Ấ) already fit inside the line. */
+  overflow: hidden;
+}
+
+.container {
+  display: flex;
+  list-style: none;
+}
+
+.slide {
+  flex: 0 0 auto;
+  min-width: 0;
+}

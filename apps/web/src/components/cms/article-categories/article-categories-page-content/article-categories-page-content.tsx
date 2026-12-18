@@ -1,0 +1,166 @@
+'use client';
+
+import type {
+  ArticleCategoryResponse,
+  ArticleKind,
+  UpdateArticleCategoryRequest,
+} from '@svntravel/contract';
+import { PERMISSION_ACTION } from '@svntravel/permission';
+import { useState, useTransition } from 'react';
+import { LuPlus, LuSave, LuTrash2 } from 'react-icons/lu';
+
+import { updateArticleCategoryActionPrivate } from '@/actions/article-category-actions';
+import { Button } from '@/components/primitive/button/button';
+import {
+  ArticleKindDisplay,
+  PERMISSION_RESOURCE_BY_ARTICLE_KIND,
+} from '@/constants/article-constants';
+import { useCurrentActorContext } from '@/providers/cms/current-actor-provider';
+import { useToastContext } from '@/providers/toast-provider';
+import { generateFlatTreeList } from '@/utils/generator/generate-flat-tree-list';
+import { generateTreeList } from '@/utils/generator/generate-tree-list';
+
+import styles from './article-categories-page-content.module.css';
+import {
+  ARTICLE_CATEGORY_DETAIL_FORM_ID,
+  ArticleCategoryDetailPane,
+} from './article-category-detail-pane/article-category-detail-pane';
+import { ArticleCategoryFormDialog } from './article-category-form-dialog/article-category-form-dialog';
+import { ArticleCategoryTreeItem } from './article-category-tree-item/article-category-tree-item';
+import { DeleteArticleCategoryDialog } from './delete-article-category-dialog/delete-article-category-dialog';
+
+interface ArticleCategoriesPageContentProps {
+  kind: ArticleKind;
+  articleCategoryList: ArticleCategoryResponse[];
+  selectedArticleCategoryId?: string;
+}
+
+export function ArticleCategoriesPageContent({
+  kind,
+  articleCategoryList,
+  selectedArticleCategoryId,
+}: ArticleCategoriesPageContentProps) {
+  const { can } = useCurrentActorContext();
+  const { showToast } = useToastContext();
+  const [isPending, startTransition] = useTransition();
+  const [formError, setFormError] = useState<{
+    articleCategoryId: string;
+    message: string;
+  } | null>(null);
+
+  const kindLabel = ArticleKindDisplay[kind];
+  const kindLower = kindLabel.toLowerCase();
+
+  const flatArticleCategoryList = generateFlatTreeList(generateTreeList(articleCategoryList));
+  const selectedArticleCategory = flatArticleCategoryList.find(
+    (articleCategory) => articleCategory.id === selectedArticleCategoryId,
+  );
+
+  function handleSubmit(articleCategoryId: string, input: UpdateArticleCategoryRequest) {
+    setFormError(null);
+
+    startTransition(async () => {
+      const response = await updateArticleCategoryActionPrivate(articleCategoryId, input);
+
+      if (!response.success) {
+        startTransition(() => setFormError({ articleCategoryId, message: response.error }));
+        return;
+      }
+
+      showToast({ variant: 'success', description: `${kindLabel} category saved.` });
+    });
+  }
+
+  const permissionResource = PERMISSION_RESOURCE_BY_ARTICLE_KIND[kind];
+  const canCreateArticle = can(PERMISSION_ACTION.CREATE, permissionResource);
+  const canUpdateArticle = can(PERMISSION_ACTION.UPDATE, permissionResource);
+  const canDeleteArticle = can(PERMISSION_ACTION.DELETE, permissionResource);
+  const hasActions =
+    canCreateArticle ||
+    Boolean(selectedArticleCategory && (canUpdateArticle || canDeleteArticle));
+  const selectedFormError =
+    formError && formError.articleCategoryId === selectedArticleCategory?.id
+      ? formError.message
+      : null;
+
+  return (
+    <div className={styles.page}>
+      {hasActions && (
+        <div className={styles.actions}>
+          {canCreateArticle && (
+            <ArticleCategoryFormDialog
+              kind={kind}
+              flatArticleCategoryList={flatArticleCategoryList}
+              renderTrigger={() => (
+                <Button tone="brand" variant="solid" leftSection={<LuPlus aria-hidden />}>
+                  Add new
+                </Button>
+              )}
+            />
+          )}
+
+          <div className={styles.group}>
+            {selectedArticleCategory && canDeleteArticle && (
+              <DeleteArticleCategoryDialog
+                kind={kind}
+                articleCategory={selectedArticleCategory}
+                renderTrigger={() => (
+                  <Button tone="danger" variant="solid" leftSection={<LuTrash2 aria-hidden />}>
+                    Delete
+                  </Button>
+                )}
+              />
+            )}
+
+            {selectedArticleCategory && canUpdateArticle && (
+              <Button
+                type="submit"
+                form={ARTICLE_CATEGORY_DETAIL_FORM_ID}
+                isLoading={isPending}
+                tone="brand"
+                variant="solid"
+                leftSection={<LuSave aria-hidden />}
+              >
+                {isPending ? 'Saving…' : 'Save'}
+              </Button>
+            )}
+          </div>
+        </div>
+      )}
+
+      <div className={styles.sections}>
+        <nav className={styles.panel} aria-label={`${kindLabel} categories`}>
+          {flatArticleCategoryList.length === 0 ? (
+            <p className={styles.empty}>No {kindLower} categories yet.</p>
+          ) : (
+            <ul className={styles.list}>
+              {flatArticleCategoryList.map((articleCategory) => (
+                <ArticleCategoryTreeItem
+                  key={articleCategory.id}
+                  kind={kind}
+                  articleCategory={articleCategory}
+                  isSelected={articleCategory.id === selectedArticleCategory?.id}
+                />
+              ))}
+            </ul>
+          )}
+        </nav>
+
+        <div className={styles.detail}>
+          {selectedArticleCategory ? (
+            <ArticleCategoryDetailPane
+              key={selectedArticleCategory.id}
+              kind={kind}
+              articleCategory={selectedArticleCategory}
+              flatArticleCategoryList={flatArticleCategoryList}
+              formError={selectedFormError}
+              onSubmit={(input) => handleSubmit(selectedArticleCategory.id, input)}
+            />
+          ) : (
+            <p className={styles.placeholder}>Select a {kindLower} category to edit it.</p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

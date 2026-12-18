@@ -1,0 +1,121 @@
+import { describe, expect, it } from '@jest/globals';
+import {
+  ACTOR_KIND,
+  ERROR_RESOURCE,
+  MEDIA_TYPE,
+  type ErrorViolation,
+} from '@svntravel/contract';
+import { PERMISSION_ACTION, PERMISSION_RESOURCE } from '@svntravel/permission';
+
+import { MediaInUseException } from '#src/_common/exceptions/media.exception.js';
+import { UploadFailedException } from '#src/_common/exceptions/storage.exception.js';
+import type { ArticleCategoryRepository } from '#src/article/repositories/article-category.repository.js';
+import type { ArticleRepository } from '#src/article/repositories/article.repository.js';
+import type { Actor } from '#src/auth/auth.interface.js';
+import type { PageRepository } from '#src/page/repositories/page.repository.js';
+import type { SiteSettingRepository } from '#src/site-setting/repositories/site-setting.repository.js';
+import type { StorageService } from '#src/storage/storage.service.js';
+import type { UserRepository } from '#src/user/repositories/user.repository.js';
+
+import { MediaService } from './media.service.js';
+import type { MediaRepository } from './repositories/media.repository.js';
+
+const ACTOR: Actor = { kind: ACTOR_KIND.USER, userId: 'actor-uuid' };
+const MEDIA_ID = 'media-uuid';
+const MEDIA_KEY = 'avatar.jpg';
+
+const ownerHolder: ErrorViolation = {
+  resource: ERROR_RESOURCE.USER,
+  id: 'owner-uuid',
+  name: 'owner@svntravel.com',
+};
+
+function createService() {
+  const removedMediaIdList: string[] = [];
+  const createdMediaKeyList: string[] = [];
+
+  const mediaRepository = {
+    findDetail: () =>
+      Promise.resolve({
+        id: MEDIA_ID,
+        name: MEDIA_KEY,
+        title: null,
+        description: null,
+        key: MEDIA_KEY,
+        type: MEDIA_TYPE.IMAGE,
+        mimeType: 'image/jpeg',
+        size: null,
+        uploadedBy: null,
+        createdAt: '2026-01-01T00:00:00.000Z',
+        updatedAt: '2026-01-01T00:00:00.000Z',
+      }),
+    remove: (mediaId: string) => {
+      removedMediaIdList.push(mediaId);
+      return Promise.resolve();
+    },
+    create: (input: { key: string }) => {
+      createdMediaKeyList.push(input.key);
+      return Promise.resolve();
+    },
+  } as unknown as MediaRepository;
+
+  const unusedRepository = {
+    countByMediaKey: () => Promise.resolve(0),
+    findByMediaKey: () => Promise.resolve([]),
+  };
+
+  const userRepository = {
+    countByMediaKey: () => Promise.resolve(1),
+    findByMediaKey: () => Promise.resolve([ownerHolder]),
+    findGrantedPermissionCells: () =>
+      Promise.resolve([
+        { action: PERMISSION_ACTION.MANAGE, resource: PERMISSION_RESOURCE.ALL },
+      ]),
+  } as unknown as UserRepository;
+
+  const mediaService = new MediaService(
+    mediaRepository,
+    unusedRepository as unknown as PageRepository,
+    unusedRepository as unknown as ArticleRepository,
+    unusedRepository as unknown as ArticleCategoryRepository,
+    { findByMediaKey: () => Promise.resolve([]) } as unknown as SiteSettingRepository,
+    userRepository,
+    {
+      put: () => Promise.reject(new Error('disk full')),
+      delete: () => Promise.resolve(),
+    } as unknown as StorageService,
+  );
+
+  return { mediaService, removedMediaIdList, createdMediaKeyList };
+}
+
+describe('MediaService.remove — an image an owner role holder wears as avatar', () => {
+  it('blocks the removal and names the holder', async () => {
+    const { mediaService, removedMediaIdList } = createService();
+
+    const error = await mediaService.remove(MEDIA_ID, ACTOR).catch((e: unknown) => e);
+
+    expect(error).toBeInstanceOf(MediaInUseException);
+    expect((error as MediaInUseException).getResponse()).toMatchObject({
+      errorDetail: { violationList: [ownerHolder], violationTotal: 1 },
+    });
+    expect(removedMediaIdList).toEqual([]);
+  });
+});
+
+describe('MediaService.upload — the storage refuses the file', () => {
+  it('throws UploadFailedException and writes no media row', async () => {
+    const { mediaService, createdMediaKeyList } = createService();
+    const file = {
+      originalname: 'ha-long-bay.png',
+      mimetype: 'image/png',
+      buffer: Buffer.from([]),
+      size: 0,
+    } as Express.Multer.File;
+
+    const error = await mediaService.upload(ACTOR, file, {}).catch((e: unknown) => e);
+
+    expect(error).toBeInstanceOf(UploadFailedException);
+    expect(createdMediaKeyList).toEqual([]);
+  });
+});

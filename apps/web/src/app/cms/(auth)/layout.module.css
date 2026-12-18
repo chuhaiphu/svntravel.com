@@ -1,0 +1,22 @@
+.shell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100dvh;
+  padding: 1.5rem;
+  background:
+    radial-gradient(55rem 55rem at 50% -15%, var(--cms-gray-100), transparent 60%),
+    linear-gradient(180deg, var(--cms-gray-50), var(--cms-gray-100));
+}
+
+.card {
+  width: 100%;
+  max-width: 25rem;
+  padding: 2.25rem;
+  border-radius: 0.75rem;
+  background: rgb(255 255 255 / 0.72);
+  backdrop-filter: blur(12px) saturate(120%);
+  -webkit-backdrop-filter: blur(12px) saturate(120%);
+  border: 1px solid rgb(255 255 255 / 0.8);
+  box-shadow: 0 4px 24px var(--cms-gray-200);
+}

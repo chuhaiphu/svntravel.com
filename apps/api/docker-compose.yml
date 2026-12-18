@@ -1,0 +1,62 @@
+name: svntravel-com-api
+
+services:
+  app:
+    image: ${DOCKER_IMAGE}:${VERSION}
+    container_name: ${DOCKER_CONTAINER_NAME}
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}?schema=public
+      VERSION: ${VERSION}
+      TRUSTED_PROXY_HOP_COUNT: ${TRUSTED_PROXY_HOP_COUNT}
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET}
+      SMTP_PASSWORD_ENCRYPTION_KEY: ${SMTP_PASSWORD_ENCRYPTION_KEY}
+      WEB_APP_PROTOCOL: ${WEB_APP_PROTOCOL}
+      WEB_APP_ROOT_DOMAIN: ${WEB_APP_ROOT_DOMAIN}
+      STORAGE_DRIVER: ${STORAGE_DRIVER}
+      STORAGE_PUBLIC_BASE_URL: ${STORAGE_PUBLIC_BASE_URL}
+      STORAGE_LOCAL_ROOT: /repo/apps/api/storage
+      MAIL_DRIVER: ${MAIL_DRIVER}
+      CAPTCHA_DRIVER: ${CAPTCHA_DRIVER}
+      TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY}
+      TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY}
+    volumes:
+      - storage_data:/repo/apps/api/storage
+    depends_on:
+      - db
+    restart: unless-stopped
+    logging:
+      driver: local
+    networks:
+      - svntravel-com-api
+      - nginx-proxy-manager
+
+  db:
+    image: postgres:17
+    container_name: ${POSTGRES_CONTAINER_NAME}
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+    logging:
+      driver: local
+    networks:
+      - svntravel-com-api
+
+volumes:
+  postgres_data:
+  storage_data:
+    driver: local
+    driver_opts:
+      type: none
+      device: /opt/apps/svntravel.com/storage
+      o: bind
+
+networks:
+  svntravel-com-api:
+    name: svntravel-com-api
+    driver: bridge
+  nginx-proxy-manager:
+    external: true

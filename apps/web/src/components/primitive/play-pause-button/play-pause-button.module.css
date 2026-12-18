@@ -1,0 +1,29 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background-color: var(--svntravel-black-alpha-50);
+  color: var(--svntravel-white);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+
+  &:hover {
+    background-color: var(--svntravel-black-alpha-90);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--svntravel-yellow);
+    outline-offset: 1px;
+    box-shadow: 0 0 0 1px var(--svntravel-black);
+  }
+}
+
+.icon {
+  width: var(--icon-md);
+  height: var(--icon-md);
+}

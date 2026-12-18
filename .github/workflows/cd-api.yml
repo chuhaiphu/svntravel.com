@@ -1,0 +1,110 @@
+name: CD - API
+
+on:
+  push:
+    tags:
+      - 'api/v*.*.*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cd-api
+  cancel-in-progress: false
+
+env:
+  DOCKER_CONTAINER_NAME: svntravel.com-api
+  POSTGRES_CONTAINER_NAME: svntravel.com-postgres
+  DEPLOY_DIR: /opt/apps/svntravel.com/api
+  STORAGE_DIR: /opt/apps/svntravel.com/storage
+
+jobs:
+  verify:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: api
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7.0.1
+
+      - name: Extract version from tag
+        id: version
+        run: echo "VERSION=${GITHUB_REF_NAME#*/}" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4.4.1
+
+      - name: Login to DockerHub
+        uses: docker/login-action@v4.6.0
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v7.4.0
+        with:
+          context: .
+          file: apps/api/Dockerfile
+          push: true
+          tags: |
+            ${{ vars.DOCKER_IMAGE }}:${{ steps.version.outputs.VERSION }}
+            ${{ vars.DOCKER_IMAGE }}:latest
+          build-args: |
+            VERSION=${{ steps.version.outputs.VERSION }}
+
+      - name: Copy docker-compose.yml to VPS
+        uses: appleboy/scp-action@v1.0.0
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USERNAME }}
+          key: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
+          port: 2222
+          source: apps/api/docker-compose.yml
+          target: ${{ env.DEPLOY_DIR }}
+          # Dropping the two leading path segments lands the file as docker-compose.yml.
+          strip_components: 2
+
+      - name: Deploy via Docker Compose
+        uses: appleboy/ssh-action@v1.2.5
+        # Values reach the VPS through `envs`, which single-quotes each one, so no character can break the script.
+        env:
+          DOCKER_IMAGE: ${{ vars.DOCKER_IMAGE }}
+          VERSION: ${{ steps.version.outputs.VERSION }}
+          TRUSTED_PROXY_HOP_COUNT: ${{ vars.TRUSTED_PROXY_HOP_COUNT }}
+          POSTGRES_DB: ${{ secrets.POSTGRES_DB }}
+          POSTGRES_USER: ${{ secrets.POSTGRES_USER }}
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+          JWT_ACCESS_SECRET: ${{ secrets.JWT_ACCESS_SECRET }}
+          SMTP_PASSWORD_ENCRYPTION_KEY: ${{ secrets.SMTP_PASSWORD_ENCRYPTION_KEY }}
+          WEB_APP_PROTOCOL: ${{ vars.WEB_APP_PROTOCOL }}
+          WEB_APP_ROOT_DOMAIN: ${{ vars.WEB_APP_ROOT_DOMAIN }}
+          STORAGE_DRIVER: ${{ vars.STORAGE_DRIVER }}
+          STORAGE_PUBLIC_BASE_URL: ${{ vars.STORAGE_PUBLIC_BASE_URL }}
+          MAIL_DRIVER: ${{ vars.MAIL_DRIVER }}
+          CAPTCHA_DRIVER: ${{ vars.CAPTCHA_DRIVER }}
+          TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
+          TURNSTILE_SECRET_KEY: ${{ secrets.TURNSTILE_SECRET_KEY }}
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USERNAME }}
+          key: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
+          port: 2222
+          envs: DEPLOY_DIR,STORAGE_DIR,DOCKER_CONTAINER_NAME,POSTGRES_CONTAINER_NAME,DOCKER_IMAGE,VERSION,TRUSTED_PROXY_HOP_COUNT,POSTGRES_DB,POSTGRES_USER,POSTGRES_PASSWORD,JWT_ACCESS_SECRET,SMTP_PASSWORD_ENCRYPTION_KEY,WEB_APP_PROTOCOL,WEB_APP_ROOT_DOMAIN,STORAGE_DRIVER,STORAGE_PUBLIC_BASE_URL,MAIL_DRIVER,CAPTCHA_DRIVER,TURNSTILE_SITE_KEY,TURNSTILE_SECRET_KEY
+          script: |
+            set -e
+
+            mkdir -p "$STORAGE_DIR"
+            cd "$DEPLOY_DIR"
+
+            docker compose pull
+            docker compose up -d
+
+            docker images "$DOCKER_IMAGE" --format "{{.Tag}}\t{{.ID}}" \
+              | tail -n +4 | awk '{print $2}' | xargs -r docker rmi || true
+
+            docker compose ps

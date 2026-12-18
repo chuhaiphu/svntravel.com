@@ -1,0 +1,35 @@
+.toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--icon-md);
+  height: var(--icon-md);
+  border: none;
+  border-radius: 0.75rem;
+  background: none;
+  cursor: pointer;
+  color: var(--cms-gray-600);
+  transition: color 0.15s ease;
+
+  &:hover {
+    color: var(--cms-black);
+  }
+
+  &:focus-visible {
+    outline: var(--cms-focus-ring);
+    outline-offset: var(--cms-focus-ring-offset);
+    box-shadow: var(--cms-focus-halo);
+  }
+}
+
+.icon {
+  width: var(--icon-md);
+  height: var(--icon-md);
+}
+
+@media (width >= 64rem) {
+  .toggle {
+    display: inline-flex;
+  }
+}

@@ -1,0 +1,13 @@
+export const ERROR_RESOURCE = {
+  PAGE: 'PAGE',
+  TOPIC: 'TOPIC',
+  SERVICE: 'SERVICE',
+  TOPIC_CATEGORY: 'TOPIC_CATEGORY',
+  SERVICE_CATEGORY: 'SERVICE_CATEGORY',
+  GENERAL: 'GENERAL',
+  BANNERS: 'BANNERS',
+  BRANDS: 'BRANDS',
+  USER: 'USER',
+} as const;
+
+export type ErrorResource = (typeof ERROR_RESOURCE)[keyof typeof ERROR_RESOURCE];

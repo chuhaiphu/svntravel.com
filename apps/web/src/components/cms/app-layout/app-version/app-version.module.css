@@ -1,0 +1,22 @@
+.root {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+  font-size: var(--text-xs);
+  color: var(--cms-gray-300);
+}
+
+.logo {
+  width: var(--icon-md);
+  height: var(--icon-md);
+  color: var(--cms-gray-50);
+}
+
+.link {
+  &:focus-visible {
+    outline: var(--cms-focus-ring);
+    outline-offset: var(--cms-focus-ring-offset);
+    box-shadow: var(--cms-focus-halo);
+  }
+}

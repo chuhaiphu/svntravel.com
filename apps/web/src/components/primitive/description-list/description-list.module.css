@@ -1,0 +1,4 @@
+.empty {
+  color: var(--cms-gray-500);
+  font-style: italic;
+}

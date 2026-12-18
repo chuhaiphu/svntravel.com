@@ -1,0 +1,17 @@
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.title {
+  display: flex;
+  color: var(--cms-black);
+}
+
+.logo {
+  width: var(--avatar-lg);
+  height: var(--avatar-lg);
+}

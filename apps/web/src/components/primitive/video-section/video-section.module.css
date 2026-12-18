@@ -1,0 +1,58 @@
+.root {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: clip;
+  border-radius: 0.75rem;
+}
+
+.frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+.play {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background-color: var(--svntravel-black-alpha-30);
+  background-position: center;
+  background-size: cover;
+  border: none;
+  cursor: pointer;
+  transition: filter 0.3s ease;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-color: var(--svntravel-black-alpha-20);
+    transition: opacity 0.4s ease;
+  }
+
+  &:hover {
+    filter: brightness(1.05);
+  }
+
+  &:hover::before {
+    opacity: 0;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--svntravel-yellow);
+    outline-offset: -2px;
+    box-shadow: inset 0 0 0 3px var(--svntravel-black);
+  }
+}
+
+.playIcon {
+  position: relative;
+  width: 4.5rem;
+  height: 4.5rem;
+  color: var(--svntravel-red);
+}

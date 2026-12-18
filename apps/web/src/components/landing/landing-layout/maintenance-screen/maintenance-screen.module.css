@@ -1,0 +1,17 @@
+.main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background-color: var(--svntravel-white);
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.image {
+  width: 100%;
+  max-width: 50rem;
+  height: auto;
+}

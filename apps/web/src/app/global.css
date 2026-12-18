@@ -1,0 +1,188 @@
+:root {
+  --svntravel-black: #121212;
+  --svntravel-black-laminated: #2a2a2a;
+  --svntravel-dark-gray: #515151;
+  --svntravel-medium-dark-gray: #686868;
+  --svntravel-medium-gray: #a1a1a1;
+  --svntravel-light-gray: #d8d8d8;
+  --svntravel-light-white: #f9f9f9;
+  --svntravel-white: #ffffff;
+
+  --svntravel-orange: #ff7629;
+  --svntravel-red: #da401e;
+  --svntravel-red-dark: #c10007;
+  --svntravel-yellow: #fdbe11;
+  --svntravel-mint: #bde5c0;
+  --svntravel-amber-light: #ffb37a;
+  --svntravel-amber-dark: #ad4f14;
+  --svntravel-tan: #e19b61;
+
+  --svntravel-dark-green: #455139;
+  --svntravel-moss-green: #4d5b41;
+  --svntravel-blue: #0a4fa8;
+  --svntravel-sage-green: #99ab89;
+  --svntravel-black-alpha-5: rgba(0, 0, 0, 0.05);
+  --svntravel-black-alpha-15: rgba(0, 0, 0, 0.15);
+  --svntravel-black-alpha-20: rgba(0, 0, 0, 0.2);
+  --svntravel-black-alpha-25: rgba(0, 0, 0, 0.25);
+  --svntravel-black-alpha-30: rgba(0, 0, 0, 0.3);
+  --svntravel-black-alpha-40: rgba(0, 0, 0, 0.4);
+  --svntravel-black-alpha-50: rgba(0, 0, 0, 0.5);
+  --svntravel-black-alpha-90: rgba(0, 0, 0, 0.9);
+  --svntravel-white-alpha-10: rgba(255, 255, 255, 0.1);
+  --svntravel-white-alpha-15: rgba(255, 255, 255, 0.15);
+  --svntravel-white-alpha-40: rgba(255, 255, 255, 0.4);
+  --svntravel-white-alpha-50: rgba(255, 255, 255, 0.5);
+  --svntravel-white-alpha-80: rgba(255, 255, 255, 0.8);
+
+  --cms-black: #171717;
+
+  --cms-gray-800: #262626;
+  --cms-gray-600: #525252;
+  --cms-gray-500: #737373;
+  --cms-gray-400: #a1a1a1;
+  --cms-gray-300: #d4d4d4;
+  --cms-gray-200: #e5e5e5;
+  --cms-gray-100: #f5f5f5;
+  --cms-gray-50: #fafafa;
+
+  --cms-red-900: #82181a;
+  --cms-red-800: #9f0712;
+  --cms-red-700: #c10007;
+  --cms-red-200: #ffc9c9;
+  --cms-red-100: #ffe2e2;
+  --cms-red-50: #fef2f2;
+
+  --cms-green-900: #0d542b;
+  --cms-green-800: #016630;
+  --cms-green-200: #b9f8cf;
+  --cms-green-100: #dcfce7;
+  --cms-green-50: #f0fdf4;
+
+  --cms-amber-900: #7b3306;
+  --cms-amber-800: #973c00;
+  --cms-amber-700: #bb4d00;
+  --cms-amber-600: #e17100;
+  --cms-amber-200: #fee685;
+  --cms-amber-100: #fef3c6;
+  --cms-amber-50: #fffbeb;
+
+  --cms-yellow-950: #432004;
+  --cms-yellow-900: #733e0a;
+  --cms-yellow-800: #894b00;
+  --cms-yellow-700: #a65f00;
+  --cms-yellow-600: #d08700;
+  --cms-yellow-500: #f0b100;
+  --cms-yellow-400: #fdbe11;
+  --cms-yellow-300: #ffdf20;
+  --cms-yellow-200: #fff085;
+  --cms-yellow-100: #fef9c2;
+  --cms-yellow-50: #fefce8;
+
+  --cms-focus-ring: 2px solid var(--cms-yellow-400);
+  --cms-focus-ring-offset: 1px;
+  --cms-focus-halo: 0 0 0 1px var(--cms-black);
+
+  --surface-app: #ffffff;
+  --surface-header: #ffffff;
+  --surface-navbar: var(--cms-black);
+  --surface-highlight: var(--cms-yellow-50);
+  --surface-backdrop: rgb(23 23 23 / 0.45);
+
+  --header-height: 4rem;
+  --sidebar-width: 16.25rem;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+  --text-4xl: 2.25rem;
+  --text-5xl: 3rem;
+  --text-6xl: 3.75rem;
+  --text-8xl: 6rem;
+
+  --icon-xs: 0.875rem;
+  --icon-sm: 1rem;
+  --icon-md: 1.25rem;
+  --icon-lg: 1.5rem;
+  --icon-xl: 2rem;
+
+  --avatar-sm: 2rem;
+  --avatar-md: 2.5rem;
+  --avatar-lg: 4rem;
+  --avatar-xl: 6rem;
+
+  --z-header: 10;
+  --z-floating: 100;
+  --z-toast: 9999;
+}
+
+@media (max-width: 48rem) {
+  :root {
+    --text-3xl: 1.5rem;
+    --text-4xl: 1.75rem;
+    --text-5xl: 2rem;
+    --text-6xl: 2.5rem;
+    --text-8xl: 2.5rem;
+  }
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    font-size: 1rem;
+    font-family:
+      ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+      'Segoe UI Symbol', 'Noto Color Emoji';
+    font-weight: 500;
+  }
+
+  body {
+    position: relative;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+
+  input,
+  textarea {
+    font-size: var(--text-base);
+    line-height: calc(1.5 * var(--text-sm));
+  }
+
+  @media (pointer: fine) {
+    input,
+    textarea {
+      font-size: var(--text-sm);
+    }
+  }
+
+  ::placeholder {
+    color: var(--cms-gray-400);
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+}

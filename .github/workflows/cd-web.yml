@@ -1,0 +1,96 @@
+name: CD - Web
+
+on:
+  push:
+    tags:
+      - 'web/v*.*.*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cd-web
+  cancel-in-progress: false
+
+env:
+  DOCKER_CONTAINER_NAME: svntravel.com-web
+  DEPLOY_DIR: /opt/apps/svntravel.com/web
+  INTERNAL_API_URL: http://svntravel.com-api:8000
+
+jobs:
+  verify:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: web
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7.0.1
+
+      - name: Extract version from tag
+        id: version
+        run: echo "VERSION=${GITHUB_REF_NAME#*/}" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4.4.1
+
+      - name: Login to DockerHub
+        uses: docker/login-action@v4.6.0
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and push image
+        uses: docker/build-push-action@v7.4.0
+        with:
+          context: .
+          file: apps/web/Dockerfile
+          push: true
+          tags: |
+            ${{ vars.DOCKER_IMAGE }}:${{ steps.version.outputs.VERSION }}
+            ${{ vars.DOCKER_IMAGE }}:latest
+          build-args: |
+            VERSION=${{ steps.version.outputs.VERSION }}
+            API_URL=${{ vars.PUBLIC_API_URL }}
+            NEXT_PUBLIC_SITE_BASE_URL=${{ vars.SITE_BASE_URL }}
+
+      - name: Copy docker-compose.yml to VPS
+        uses: appleboy/scp-action@v1.0.0
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USERNAME }}
+          key: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
+          port: 2222
+          source: apps/web/docker-compose.yml
+          target: ${{ env.DEPLOY_DIR }}
+          strip_components: 2
+
+      - name: Deploy via Docker Compose
+        uses: appleboy/ssh-action@v1.2.5
+        env:
+          DOCKER_IMAGE: ${{ vars.DOCKER_IMAGE }}
+          VERSION: ${{ steps.version.outputs.VERSION }}
+          API_URL: ${{ env.INTERNAL_API_URL }}
+          DRAFT_MODE_SECRET: ${{ secrets.DRAFT_MODE_SECRET }}
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USERNAME }}
+          key: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
+          port: 2222
+          envs: DEPLOY_DIR,DOCKER_CONTAINER_NAME,DOCKER_IMAGE,VERSION,API_URL,DRAFT_MODE_SECRET
+          script: |
+            set -e
+
+            cd "$DEPLOY_DIR"
+
+            docker compose pull
+            docker compose up -d
+
+            docker images "$DOCKER_IMAGE" --format "{{.Tag}}\t{{.ID}}" \
+              | tail -n +4 | awk '{print $2}' | xargs -r docker rmi || true
+
+            docker compose ps

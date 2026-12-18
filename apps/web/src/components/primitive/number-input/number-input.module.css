@@ -1,0 +1,74 @@
+:where(.group) {
+  display: flex;
+  overflow: clip;
+  background: #ffffff;
+  border: 1px solid var(--cms-gray-500);
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 2px var(--cms-gray-300);
+}
+
+.group {
+  &:has(.input:focus-visible) {
+    border-color: var(--cms-black);
+    outline: var(--cms-focus-ring);
+  }
+
+  &:has(.input[aria-invalid='true']) {
+    border-color: var(--cms-red-800);
+  }
+
+  &[data-disabled] {
+    background: var(--cms-gray-50);
+    cursor: not-allowed;
+  }
+}
+
+:where(.group .input) {
+  flex: 1;
+  min-width: 0;
+  padding: 0.5rem 0.25rem;
+  color: var(--cms-black);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  background: transparent;
+  border: none;
+  outline: none;
+}
+
+:where(.decrement, .increment) {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  padding: 0;
+  color: var(--cms-black);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+
+  svg {
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+  }
+}
+
+:where(.decrement) {
+  border-right: 1px solid var(--cms-gray-500);
+}
+
+:where(.increment) {
+  border-left: 1px solid var(--cms-gray-500);
+}
+
+.decrement,
+.increment {
+  &:hover:not(:disabled) {
+    background: var(--cms-gray-50);
+  }
+
+  &:disabled {
+    color: var(--cms-gray-400);
+    cursor: not-allowed;
+  }
+}

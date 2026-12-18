@@ -1,0 +1,54 @@
+name: Super Admin Reset - API
+
+# Run when the Super Admin's email or password is lost or exposed: SUPADMIN_EMAIL becomes an active
+# Super Admin signing in with SUPADMIN_PASSWORD, and that account is signed out everywhere.
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type svntravel.com-api to reset the Super Admin'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cd-api
+  cancel-in-progress: false
+
+env:
+  DOCKER_CONTAINER_NAME: svntravel.com-api
+
+jobs:
+  reset:
+    runs-on: ubuntu-latest
+    environment: api
+    timeout-minutes: 10
+
+    steps:
+      - name: Check confirmation
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+        run: |
+          if [ "$CONFIRM" != "$DOCKER_CONTAINER_NAME" ]; then
+            echo "Confirmation does not match $DOCKER_CONTAINER_NAME. Nothing was touched."
+            exit 1
+          fi
+
+      - name: Reset the Super Admin on the VPS
+        uses: appleboy/ssh-action@v1.2.5
+        env:
+          SUPADMIN_EMAIL: ${{ secrets.SUPADMIN_EMAIL }}
+          SUPADMIN_PASSWORD: ${{ secrets.SUPADMIN_PASSWORD }}
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USERNAME }}
+          key: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
+          port: 2222
+          envs: DOCKER_CONTAINER_NAME,SUPADMIN_EMAIL,SUPADMIN_PASSWORD
+          script: |
+            set -e
+
+            # `-e NAME` with no value forwards it from this shell to this one process only.
+            docker exec -e SUPADMIN_EMAIL -e SUPADMIN_PASSWORD "$DOCKER_CONTAINER_NAME" node dist/reset-super-admin.js

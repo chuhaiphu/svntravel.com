@@ -1,0 +1,35 @@
+.notFound {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  min-height: 60vh;
+  padding: 2rem 1rem;
+  text-align: center;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-2xl);
+  font-weight: 700;
+}
+
+.message {
+  margin: 0;
+  font-size: var(--text-lg);
+  color: var(--svntravel-dark-gray);
+}
+
+.homeLink {
+  color: var(--svntravel-black);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.25rem;
+
+  &:focus-visible {
+    outline: 2px solid var(--svntravel-yellow);
+    outline-offset: 1px;
+    box-shadow: 0 0 0 1px var(--svntravel-black);
+  }
+}

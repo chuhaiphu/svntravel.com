@@ -1,0 +1,77 @@
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  max-width: 100%;
+  padding: 0.5rem 0.75rem;
+  font-size: var(--text-sm);
+  color: var(--cms-black);
+  text-align: start;
+  background: #ffffff;
+  border: 1px solid var(--cms-gray-500);
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 2px var(--cms-gray-300);
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+
+  &:focus-visible {
+    border-color: var(--cms-black);
+    outline: var(--cms-focus-ring);
+  }
+
+  &[data-popup-open] {
+    border-color: var(--cms-black);
+  }
+
+  &:disabled {
+    color: var(--cms-gray-400);
+    background: var(--cms-gray-50);
+    cursor: not-allowed;
+  }
+}
+
+.triggerLabel {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: start;
+}
+
+.placeholder {
+  color: var(--cms-gray-400);
+}
+
+.icon {
+  flex: none;
+  color: var(--cms-gray-500);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  width: var(--anchor-width);
+  max-height: var(--available-height);
+  overflow-y: auto;
+  background: #ffffff;
+  border: 1px solid var(--cms-gray-300);
+  border-radius: 0.75rem;
+}
+
+.search {
+  position: sticky;
+  top: 0;
+}
+
+.treeBox {
+  overflow: visible;
+  border: none;
+  border-radius: 0;
+}
+
+.treeList {
+  height: auto;
+  overflow-y: visible;
+  padding: 0.25rem;
+}

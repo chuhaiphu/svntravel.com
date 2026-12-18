@@ -1,0 +1,21 @@
+# compiled output
+/dist
+/node_modules
+
+# prisma generated client (run `npm run prisma:generate`)
+src/persistence/prisma/generated
+
+# logs
+*.log
+logs
+
+# coverage
+/coverage
+
+# misc
+.DS_Store
+*.tsbuildinfo
+.env
+
+# local storage driver output (STORAGE_DRIVER=local)
+/storage

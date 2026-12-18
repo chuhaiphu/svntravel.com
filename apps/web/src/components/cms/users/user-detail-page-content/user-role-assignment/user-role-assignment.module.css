@@ -1,0 +1,72 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--cms-black);
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.card {
+  padding: 0.25rem 1.25rem;
+  box-shadow: 0 1px 2px var(--cms-gray-300);
+  border: 1px solid var(--cms-gray-300);
+  border-radius: 0.75rem;
+  background-color: #ffffff;
+  container: user-role-assignment / inline-size;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.25rem;
+  align-items: baseline;
+  padding: 0.85rem 0;
+
+  & + & {
+    border-top: 1px solid var(--cms-gray-100);
+  }
+}
+
+.label {
+  font-size: var(--text-sm);
+  color: var(--cms-gray-600);
+}
+
+.value {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--cms-gray-800);
+}
+
+@container user-role-assignment (width >= 30rem) {
+  .row {
+    grid-template-columns: 12rem 1fr;
+    gap: 1rem;
+  }
+}

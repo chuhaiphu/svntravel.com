@@ -1,0 +1,22 @@
+# npm ci installs these per stage, and a host copy would carry the wrong platform binaries.
+node_modules
+**/node_modules
+
+# The builder stage compiles these itself.
+dist
+**/dist
+.next
+**/.next
+*.tsbuildinfo
+
+# The api is not built here.
+apps/api
+
+# Secrets stay out of the image, because the container reads its environment from docker-compose.
+.env
+**/.env
+
+.git
+.github
+coverage
+**/.DS_Store

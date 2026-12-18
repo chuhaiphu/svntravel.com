@@ -1,0 +1,37 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.labelRow {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.label {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--cms-gray-600);
+}
+
+.formError {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--cms-red-700);
+  background: var(--cms-red-50);
+  border: 1px solid var(--cms-red-200);
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.7rem;
+}
+
+.control {
+  width: 100%;
+}

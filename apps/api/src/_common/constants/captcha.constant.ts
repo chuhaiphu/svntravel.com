@@ -1,0 +1,1 @@
+export const CAPTCHA_VERIFY_TIMEOUT_MS = 10000;

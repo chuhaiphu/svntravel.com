@@ -1,0 +1,47 @@
+.previewEyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  min-height: 4rem;
+  padding: 0.5rem 1rem;
+  background-color: var(--svntravel-black);
+  color: var(--svntravel-white);
+  font-size: var(--text-base);
+}
+
+.text {
+  margin: 0;
+}
+
+.exitLink {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 2rem;
+  padding-inline: 1rem;
+  border: 2px solid var(--svntravel-white);
+  border-radius: 0.5rem;
+  background-color: var(--svntravel-white);
+  color: var(--svntravel-black);
+  font-size: var(--text-base);
+  font-weight: bold;
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--svntravel-black);
+    color: var(--svntravel-white);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--svntravel-yellow);
+    outline-offset: 1px;
+    box-shadow: 0 0 0 1px var(--svntravel-black);
+  }
+}
+
+.label {
+  text-box: trim-both cap alphabetic;
+  margin-block: calc((1lh - 1cap) / 2);
+}

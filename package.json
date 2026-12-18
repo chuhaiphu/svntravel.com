@@ -1,0 +1,43 @@
+{
+  "name": "svntravel",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build:packages": "npm run build --workspace=@svntravel/permission && npm run build --workspace=@svntravel/contract",
+    "dev:packages": "concurrently \"npm run dev --workspace=@svntravel/permission\" \"npm run dev --workspace=@svntravel/contract\"",
+    "dev:api-web": "concurrently \"npm:dev:packages\" \"npm run start:dev --workspace=apps/api\" \"npm run dev --workspace=apps/web\"",
+    "dev:api": "concurrently \"npm:dev:packages\" \"npm run start:dev --workspace=apps/api\"",
+    "dev:web": "concurrently \"npm:dev:packages\" \"npm run dev --workspace=apps/web\"",
+    "build:api": "npm run build --workspace=apps/api",
+    "build:web": "npm run build --workspace=apps/web",
+    "lint": "npm run lint --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "NODE_OPTIONS=\"--experimental-vm-modules --disable-warning=ExperimentalWarning\" jest",
+    "test:watch": "NODE_OPTIONS=\"--experimental-vm-modules --disable-warning=ExperimentalWarning\" jest --watch",
+    "test:cov": "NODE_OPTIONS=\"--experimental-vm-modules --disable-warning=ExperimentalWarning\" jest --coverage",
+    "test:api": "NODE_OPTIONS=\"--experimental-vm-modules --disable-warning=ExperimentalWarning\" jest --selectProjects api",
+    "test:permission": "NODE_OPTIONS=\"--experimental-vm-modules --disable-warning=ExperimentalWarning\" jest --selectProjects permission",
+    "test:contract": "NODE_OPTIONS=\"--experimental-vm-modules --disable-warning=ExperimentalWarning\" jest --selectProjects contract",
+    "test:web": "NODE_OPTIONS=\"--experimental-vm-modules --disable-warning=ExperimentalWarning\" jest --selectProjects web"
+  },
+  "engines": {
+    "node": ">=24.9.0"
+  },
+  "devDependencies": {
+    "@jest/globals": "30.5.2",
+    "concurrently": "10.0.6",
+    "jest": "30.5.2",
+    "ts-jest": "29.4.15"
+  },
+  "allowScripts": {
+    "@parcel/watcher@2.6.0": true,
+    "@prisma/engines@7.10.1": true,
+    "bcrypt@6.0.0": true,
+    "prisma@7.10.1": true,
+    "unrs-resolver@1.12.2": true
+  }
+}

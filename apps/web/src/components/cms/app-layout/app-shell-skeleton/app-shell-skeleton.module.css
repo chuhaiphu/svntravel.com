@@ -1,0 +1,77 @@
+.shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 100dvh;
+}
+
+.sidebar {
+  display: none;
+  flex-direction: column;
+  border-right: 1px solid var(--cms-gray-800);
+  background: var(--surface-navbar);
+}
+
+.sidebarHeader {
+  display: flex;
+  align-items: center;
+  height: var(--header-height);
+  padding: 0 0.75rem;
+  border-bottom: 1px solid var(--cms-gray-800);
+}
+
+.brand {
+  width: 60%;
+  height: 1.4rem;
+  background: var(--cms-gray-800);
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem;
+}
+
+.navItem {
+  height: 2.25rem;
+  border-radius: 0.75rem;
+  background: var(--cms-gray-800);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: var(--header-height);
+  padding: 0 1rem 0 0.75rem;
+  border-bottom: 1px solid var(--cms-gray-200);
+  background: var(--surface-header);
+}
+
+.headerItem {
+  width: var(--avatar-md);
+  height: var(--avatar-md);
+  border-radius: 50%;
+}
+
+.main {
+  flex: 1;
+  padding: 1.5rem;
+  background: var(--surface-app);
+}
+
+@media (width >= 64rem) {
+  .shell {
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  }
+
+  .sidebar {
+    display: flex;
+  }
+}

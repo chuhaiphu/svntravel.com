@@ -1,0 +1,19 @@
+.popup {
+  width: 20rem;
+  max-width: var(--available-width);
+  padding: 0.75rem;
+  font-size: var(--text-sm);
+  color: var(--cms-black);
+  background: #ffffff;
+  border: 1px solid var(--cms-gray-300);
+  border-radius: 0.75rem;
+
+  &:focus-visible {
+    outline: var(--cms-focus-ring);
+  }
+}
+
+.label {
+  text-box: trim-both cap alphabetic;
+  margin-block: calc((1lh - 1cap) / 2);
+}

@@ -1,0 +1,132 @@
+'use client';
+
+import type { MenuTreeResponse, UpdateMenuRequest } from '@svntravel/contract';
+import { PERMISSION_ACTION, PERMISSION_RESOURCE } from '@svntravel/permission';
+import { useState, useTransition } from 'react';
+import { LuPlus, LuSave, LuTrash2 } from 'react-icons/lu';
+
+import { updateMenuActionPrivate } from '@/actions/menu-actions';
+import { Button } from '@/components/primitive/button/button';
+import { useCurrentActorContext } from '@/providers/cms/current-actor-provider';
+import { useToastContext } from '@/providers/toast-provider';
+import { generateFlatTreeList } from '@/utils/generator/generate-flat-tree-list';
+
+import { DeleteMenuDialog } from './delete-menu-dialog/delete-menu-dialog';
+import { MENU_DETAIL_FORM_ID, MenuDetailPane } from './menu-detail-pane/menu-detail-pane';
+import { MenuFormDialog } from './menu-form-dialog/menu-form-dialog';
+import { MenuTreeItem } from './menu-tree-item/menu-tree-item';
+import styles from './menus-page-content.module.css';
+
+interface MenusPageContentProps {
+  menuTreeList: MenuTreeResponse[];
+  selectedMenuId?: string;
+}
+
+export function MenusPageContent({ menuTreeList, selectedMenuId }: MenusPageContentProps) {
+  const { can } = useCurrentActorContext();
+  const { showToast } = useToastContext();
+  const [isPending, startTransition] = useTransition();
+  const [formError, setFormError] = useState<{ menuId: string; message: string } | null>(null);
+
+  const flatMenuList = generateFlatTreeList(menuTreeList);
+  const selectedMenu = flatMenuList.find((menu) => menu.id === selectedMenuId);
+
+  function handleSubmit(menuId: string, input: UpdateMenuRequest) {
+    setFormError(null);
+
+    startTransition(async () => {
+      const response = await updateMenuActionPrivate(menuId, input);
+
+      if (!response.success) {
+        startTransition(() => setFormError({ menuId, message: response.error }));
+        return;
+      }
+
+      showToast({ variant: 'success', description: 'Menu item saved.' });
+    });
+  }
+
+  const canCreateMenu = can(PERMISSION_ACTION.CREATE, PERMISSION_RESOURCE.MENU);
+  const canUpdateMenu = can(PERMISSION_ACTION.UPDATE, PERMISSION_RESOURCE.MENU);
+  const canDeleteMenu = can(PERMISSION_ACTION.DELETE, PERMISSION_RESOURCE.MENU);
+  const hasActions = canCreateMenu || Boolean(selectedMenu && (canUpdateMenu || canDeleteMenu));
+  const selectedFormError =
+    formError && formError.menuId === selectedMenu?.id ? formError.message : null;
+
+  return (
+    <div className={styles.page}>
+      {hasActions && (
+        <div className={styles.actions}>
+          {canCreateMenu && (
+            <MenuFormDialog
+              flatMenuList={flatMenuList}
+              renderTrigger={() => (
+                <Button tone="brand" variant="solid" leftSection={<LuPlus aria-hidden />}>
+                  Add new
+                </Button>
+              )}
+            />
+          )}
+
+          <div className={styles.group}>
+            {selectedMenu && canDeleteMenu && (
+              <DeleteMenuDialog
+                menu={selectedMenu}
+                renderTrigger={() => (
+                  <Button tone="danger" variant="solid" leftSection={<LuTrash2 aria-hidden />}>
+                    Delete
+                  </Button>
+                )}
+              />
+            )}
+
+            {selectedMenu && canUpdateMenu && (
+              <Button
+                type="submit"
+                form={MENU_DETAIL_FORM_ID}
+                isLoading={isPending}
+                tone="brand"
+                variant="solid"
+                leftSection={<LuSave aria-hidden />}
+              >
+                {isPending ? 'Saving…' : 'Save'}
+              </Button>
+            )}
+          </div>
+        </div>
+      )}
+
+      <div className={styles.sections}>
+        <nav className={styles.panel} aria-label="Menu items">
+          {flatMenuList.length === 0 ? (
+            <p className={styles.empty}>No menu items yet.</p>
+          ) : (
+            <ul className={styles.list}>
+              {flatMenuList.map((menu) => (
+                <MenuTreeItem
+                  key={menu.id}
+                  menu={menu}
+                  isSelected={menu.id === selectedMenu?.id}
+                />
+              ))}
+            </ul>
+          )}
+        </nav>
+
+        <div className={styles.detail}>
+          {selectedMenu ? (
+            <MenuDetailPane
+              key={selectedMenu.id}
+              menu={selectedMenu}
+              flatMenuList={flatMenuList}
+              formError={selectedFormError}
+              onSubmit={(input) => handleSubmit(selectedMenu.id, input)}
+            />
+          ) : (
+            <p className={styles.placeholder}>Select a menu item to edit it.</p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

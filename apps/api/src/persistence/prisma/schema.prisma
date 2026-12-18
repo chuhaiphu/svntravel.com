@@ -1,0 +1,333 @@
+generator client {
+  provider        = "prisma-client"
+  output          = "./generated"
+  moduleFormat    = "esm"
+  previewFeatures = ["partialIndexes"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id         String   @id @default(uuid())
+  userRoleId String
+  userRole   UserRole @relation(fields: [userRoleId], references: [id])
+  email      String   @unique @db.Citext
+  fullName   String?
+  avatarKey  String?
+  status     String   @default("ACTIVE")
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @db.Timestamptz(3)
+
+  userAuths         UserAuth[]
+  userSessions      UserSession[]
+  userVerifications UserVerification[]
+  pages             Page[]
+  articles          Article[]
+  media             Media[]
+
+  @@index([userRoleId])
+  @@index([createdAt])
+  @@index([fullName])
+}
+
+model UserAuth {
+  id                  String    @id @default(uuid())
+  userId              String
+  user                User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  provider            String
+  providerId          String?
+  passwordHash        String?
+  passwordResetSentAt DateTime? @db.Timestamptz(3)
+  isActive            Boolean   @default(true)
+  createdAt           DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt           DateTime  @updatedAt @db.Timestamptz(3)
+
+  @@unique([userId, provider])
+  @@unique([provider, providerId])
+}
+
+model UserRole {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  description String?
+  isOwner     Boolean
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+
+  userRolePermissions UserRolePermission[]
+  users               User[]
+}
+
+model Permission {
+  id       String @id @default(uuid())
+  resource String
+  action   String
+
+  userRolePermissions UserRolePermission[]
+
+  @@unique([resource, action])
+}
+
+model UserRolePermission {
+  id           String     @id @default(uuid())
+  userRoleId   String
+  permissionId String
+  userRole     UserRole   @relation(fields: [userRoleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@unique([userRoleId, permissionId])
+}
+
+model UserSession {
+  id        String    @id @default(uuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String
+  expiresAt DateTime  @db.Timestamptz(3)
+  revokedAt DateTime? @db.Timestamptz(3)
+  ipAddress String
+  userAgent String
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+
+  @@index([userId])
+  @@index([tokenHash])
+}
+
+model UserVerification {
+  id         String    @id @default(uuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind       String
+  tokenHash  String
+  target     String?
+  expiresAt  DateTime  @db.Timestamptz(3)
+  consumedAt DateTime? @db.Timestamptz(3)
+  attempts   Int       @default(0)
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+
+  @@index([userId, kind])
+  @@index([tokenHash])
+}
+
+model Operator {
+  id           String   @id @default(uuid())
+  email        String   @unique @db.Citext
+  fullName     String?
+  isSuperAdmin Boolean  @default(false)
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @db.Timestamptz(3)
+
+  operatorAuths    OperatorAuth[]
+  operatorSessions OperatorSession[]
+
+  @@unique([isSuperAdmin], where: raw("\"isSuperAdmin\" = true"))
+}
+
+model OperatorAuth {
+  id           String   @id @default(uuid())
+  operatorId   String
+  operator     Operator @relation(fields: [operatorId], references: [id], onDelete: Cascade)
+  provider     String
+  providerId   String?
+  passwordHash String?
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @db.Timestamptz(3)
+
+  @@unique([operatorId, provider])
+  @@unique([provider, providerId])
+}
+
+model OperatorSession {
+  id         String    @id @default(uuid())
+  operatorId String
+  operator   Operator  @relation(fields: [operatorId], references: [id], onDelete: Cascade)
+  tokenHash  String
+  expiresAt  DateTime  @db.Timestamptz(3)
+  revokedAt  DateTime? @db.Timestamptz(3)
+  ipAddress  String
+  userAgent  String
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+
+  @@index([operatorId])
+  @@index([tokenHash])
+}
+
+model SmtpSetting {
+  id                 String   @id
+  host               String
+  port               Int
+  secure             Boolean
+  username           String
+  passwordCiphertext String?
+  fromName           String
+  fromEmail          String
+  receiveEmail       String?
+  updatedAt          DateTime @updatedAt @db.Timestamptz(3)
+}
+
+model SiteSetting {
+  id              String   @id
+  maintenanceMode Boolean  @default(false)
+  siteName        String?
+  seoTitle        String?
+  seoDescription  String?
+  faviconKey      String?
+  logoKey         String?
+  contactEmail    String?
+  contactPhone    String?
+  contactAddress  String?
+  openingHours    Json     @default("[]")
+  landingVideoUrl String?
+  socials         Json     @default("[]")
+  banners         Json     @default("[]")
+  brands          Json     @default("[]")
+  updatedAt       DateTime @updatedAt @db.Timestamptz(3)
+}
+
+model Menu {
+  id          String   @id @default(uuid())
+  title       String
+  description String?
+  parentId    String?
+  parent      Menu?    @relation("ParentChildrenMenu", fields: [parentId], references: [id], onDelete: Cascade)
+  children    Menu[]   @relation("ParentChildrenMenu")
+  customUrl   String?
+  position    Int
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+
+  @@unique([parentId, position])
+  @@unique([position], where: { parentId: null })
+}
+
+model ContactSubmission {
+  id        String   @id @default(uuid())
+  name      String
+  email     String
+  phone     String
+  message   String?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([name])
+  @@index([createdAt])
+}
+
+model Page {
+  id              String   @id @default(uuid())
+  title           String
+  type            String   @default("LANDING")
+  content         Json?
+  slug            String   @unique
+  visibility      String   @default("PRIVATE")
+  mainImageKey    String?
+  additionalMedia Json     @default("{}")
+  author          User?    @relation(fields: [authorUserId], references: [id])
+  authorUserId    String?
+  createdAt       DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([title])
+  @@index([updatedAt])
+}
+
+model ArticleCategory {
+  id                      String                   @id @default(uuid())
+  kind                    String
+  title                   String
+  content                 Json?
+  parentId                String?
+  parent                  ArticleCategory?         @relation("ParentChildrenArticleCategory", fields: [parentId], references: [id], onDelete: Restrict)
+  children                ArticleCategory[]        @relation("ParentChildrenArticleCategory")
+  position                Int
+  mainImageKey            String?
+  additionalMedia         Json                     @default("{}")
+  slug                    String
+  createdAt               DateTime                 @default(now()) @db.Timestamptz(3)
+  updatedAt               DateTime                 @updatedAt @db.Timestamptz(3)
+  articleCategoryArticles ArticleCategoryArticle[]
+
+  @@unique([kind, slug])
+  @@unique([parentId, position])
+  @@unique([kind, position], where: { parentId: null })
+}
+
+model ArticleCategoryArticle {
+  id                String          @id @default(uuid())
+  articleCategoryId String
+  articleCategory   ArticleCategory @relation(fields: [articleCategoryId], references: [id], onDelete: Cascade)
+  articleId         String
+  article           Article         @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  position          Int
+
+  @@unique([articleCategoryId, articleId])
+  @@index([articleId])
+}
+
+model Article {
+  id                      String                   @id @default(uuid())
+  kind                    String
+  title                   String
+  content                 Json?
+  provinces               String[]
+  slug                    String
+  visibility              String                   @default("PRIVATE")
+  mainImageKey            String?
+  additionalMedia         Json                     @default("{}")
+  likes                   Int                      @default(0)
+  views                   Int                      @default(0)
+  author                  User?                    @relation(fields: [authorUserId], references: [id])
+  authorUserId            String?
+  createdAt               DateTime                 @default(now()) @db.Timestamptz(3)
+  updatedAt               DateTime                 @updatedAt @db.Timestamptz(3)
+  articleCategoryArticles ArticleCategoryArticle[]
+  articleViews            ArticleView[]
+  articleLikes            ArticleLike[]
+
+  @@unique([kind, slug])
+  @@index([title])
+  @@index([createdAt])
+  @@index([updatedAt])
+  @@index([views])
+  @@index([likes])
+}
+
+model Media {
+  id               String   @id @default(uuid())
+  name             String
+  title            String?
+  description      String?
+  key              String   @unique
+  type             String
+  mimeType         String
+  size             Int?
+  uploadedBy       User?    @relation(fields: [uploadedByUserId], references: [id])
+  uploadedByUserId String?
+  createdAt        DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([createdAt])
+  @@index([name])
+}
+
+model ArticleView {
+  id        String   @id @default(uuid())
+  articleId String
+  article   Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  ipAddress String
+  viewedAt  DateTime @default(now()) @db.Timestamptz(3)
+  viewDate  String
+
+  @@unique([articleId, ipAddress, viewDate])
+}
+
+model ArticleLike {
+  id        String   @id @default(uuid())
+  articleId String
+  article   Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  visitorId String
+  likedAt   DateTime @default(now()) @db.Timestamptz(3)
+
+  @@unique([articleId, visitorId])
+}

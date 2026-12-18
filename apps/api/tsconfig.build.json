@@ -1,0 +1,36 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./dist",
+
+    // ═══════════════════════════════════════════════════════════════════════════════════════
+    //  rootDir
+    // ═══════════════════════════════════════════════════════════════════════════════════════
+    //   rootDir is the root of the INPUT tree. It decides only the OUTPUT directory layout:
+    //       output path = outDir + (file path − rootDir)
+    //
+    //   Left unset, TypeScript INFERS it: the longest common parent directory of all input files.
+    //
+    // ── WHICH FILES COUNT AS "INPUT" ──────────────────────────────────────────────────────
+    //   The input set comes from "files" / "include" / "exclude".
+    //   This file narrows `include` back to "src" alone, so the defaults do not apply.
+    //   If left to the defaults it would be:
+    //
+    //       include : (unset → "**/*")   ← NOT "every file" — see below
+    //       exclude : ["dist"]           ← TypeScript automatically excludes the outDir
+    //       allowJs : (unset → false)
+    //
+    //   "**/*" means "every file" with only supported extensions that the compiler can parse:
+    //       **/*   ≡   **/*.ts  +  **/*.tsx  +  **/*.d.ts          (allowJs is false)
+    //
+    //   Since TypeScript 6.0, an unset rootDir is the folder holding this file: apps/api.
+    //   package.json `start:prod` runs ./dist/main.js, and only rootDir "./src" puts the entry point there:
+    //
+    //       **outDir**       **file path**       **rootDir**       **output path**
+    //       ./dist       +   src/main.ts     −   . (unset)     →   ./dist/src/main.js
+    //       ./dist       +   src/main.ts     −   ./src         →   ./dist/main.js
+    "rootDir": "./src"
+  },
+  "include": ["src"],
+  "exclude": ["node_modules", "dist", "test", "**/*spec.ts"]
+}

@@ -1,0 +1,4 @@
+/* Headless control — the caller supplies the visible trigger, the input stays hidden. */
+.input {
+  display: none;
+}

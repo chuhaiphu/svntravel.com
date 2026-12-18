@@ -1,0 +1,19 @@
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 0.75rem;
+  font-size: var(--text-sm);
+  color: var(--cms-gray-600);
+  width: fit-content;
+
+  &:hover {
+    color: var(--cms-black);
+  }
+
+  &:focus-visible {
+    outline: var(--cms-focus-ring);
+    outline-offset: var(--cms-focus-ring-offset);
+    box-shadow: var(--cms-focus-halo);
+  }
+}

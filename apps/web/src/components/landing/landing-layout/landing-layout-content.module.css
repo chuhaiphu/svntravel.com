@@ -1,0 +1,13 @@
+.landingLayout {
+  min-height: 100vh;
+  background-color: var(--svntravel-white);
+  color: var(--svntravel-black);
+  font-weight: 400;
+  line-height: normal;
+}
+
+.main {
+  &:focus {
+    outline: none;
+  }
+}

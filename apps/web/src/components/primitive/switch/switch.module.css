@@ -1,0 +1,40 @@
+.root {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  width: 2rem;
+  height: 1rem;
+  padding: 0.05rem;
+  background: var(--cms-gray-500);
+  border: none;
+  border-radius: 0.75rem;
+  cursor: pointer;
+
+  &[data-checked] {
+    background: var(--cms-black);
+  }
+
+  &:focus-visible {
+    outline: var(--cms-focus-ring);
+    outline-offset: var(--cms-focus-ring-offset);
+    box-shadow: var(--cms-focus-halo);
+  }
+
+  &[data-disabled] {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.thumb {
+  display: block;
+  width: 0.875rem;
+  height: 0.875rem;
+  background: #ffffff;
+  border-radius: 50%;
+  transition: transform 0.15s ease;
+
+  &[data-checked] {
+    transform: translateX(1rem);
+  }
+}
