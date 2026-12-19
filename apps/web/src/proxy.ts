@@ -38,7 +38,7 @@ export async function proxy(request: NextRequest) {
   // - "cms.svntravel.com"     <- from https://cms.svntravel.com/topics
   // - "cms-sup.svntravel.com" <- from https://cms-sup.svntravel.com/login
   // - "svntravel.com"         <- from https://svntravel.com/blogs
-  // - "cms.localhost:3000"   <- from http://cms.localhost:3000/topics
+  // - "cms.localhost:3000"    <- from http://cms.localhost:3000/topics
   const host = request.headers.get('host') ?? '';
 
   if (host === OPERATOR_HOST) return handleOperatorRequest(request);

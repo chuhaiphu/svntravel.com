@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals
 import {
   ACTOR_KIND,
   CUSTOM_TOUR_REQUEST_STATUS,
+  PAGE_SIZE_DEFAULT,
   PROVINCE,
   type CreateCustomTourRequestRequest,
 } from '@svntravel/contract';
@@ -73,37 +74,49 @@ const buildCustomTourRequest = (
   updatedAt: NOW.toISOString(),
 });
 
+const STORED_CUSTOM_TOUR_REQUEST = buildCustomTourRequest({
+  departureDate: '2027-01-15',
+  returnDate: '2027-01-20',
+  adultCount: 2,
+  childCount: 1,
+  provinces: [PROVINCE.LAO_CAI],
+  tourCategoryTitles: ['Trekking'],
+  hotelStarRating: null,
+  roomType: null,
+  customerName: 'Emma Wilson',
+  customerEmail: 'emma@example.com',
+  customerPhone: '+44 20 7946 0958',
+  customerNote: null,
+});
+
 function createService(isHuman = true) {
   const captchaInputList: CaptchaVerifyInput[] = [];
   const customTourRequestInputList: CustomTourRequestRecordInput[] = [];
   const updateInputList: unknown[] = [];
   const notifiedDepartureDateList: string[] = [];
   const confirmedEmailList: string[] = [];
-
-  const storedCustomTourRequest = buildCustomTourRequest({
-    departureDate: '2027-01-15',
-    returnDate: '2027-01-20',
-    adultCount: 2,
-    childCount: 1,
-    provinces: [PROVINCE.LAO_CAI],
-    tourCategoryTitles: ['Trekking'],
-    hotelStarRating: null,
-    roomType: null,
-    customerName: 'Emma Wilson',
-    customerEmail: 'emma@example.com',
-    customerPhone: '+44 20 7946 0958',
-    customerNote: null,
-  });
+  const removedIdList: string[] = [];
 
   const customTourRequestRepository = {
     create: (customTourRequestInput: CustomTourRequestRecordInput) => {
       customTourRequestInputList.push(customTourRequestInput);
       return Promise.resolve(buildCustomTourRequest(customTourRequestInput));
     },
-    findDetail: () => Promise.resolve(storedCustomTourRequest),
+    count: () => Promise.resolve(1),
+    findAll: () => Promise.resolve([STORED_CUSTOM_TOUR_REQUEST]),
+    findDetail: (customTourRequestId: string) =>
+      Promise.resolve(
+        customTourRequestId === STORED_CUSTOM_TOUR_REQUEST.id
+          ? STORED_CUSTOM_TOUR_REQUEST
+          : null,
+      ),
     update: (_customTourRequestId: string, updateInput: Partial<CustomTourRequestPayload>) => {
       updateInputList.push(updateInput);
-      return Promise.resolve({ ...storedCustomTourRequest, ...updateInput });
+      return Promise.resolve({ ...STORED_CUSTOM_TOUR_REQUEST, ...updateInput });
+    },
+    remove: (customTourRequestId: string) => {
+      removedIdList.push(customTourRequestId);
+      return Promise.resolve();
     },
   } as unknown as CustomTourRequestRepository;
 
@@ -143,6 +156,7 @@ function createService(isHuman = true) {
     updateInputList,
     notifiedDepartureDateList,
     confirmedEmailList,
+    removedIdList,
   };
 }
 
@@ -242,6 +256,27 @@ describe('CustomTourRequestService.submit — a refused request stores nothing a
   });
 });
 
+describe('CustomTourRequestService.findAll', () => {
+  it('returns the custom tour requests and the page count', async () => {
+    const { customTourRequestService } = createService();
+
+    await expect(customTourRequestService.findAll(ACTOR, {})).resolves.toEqual({
+      items: [STORED_CUSTOM_TOUR_REQUEST],
+      meta: { page: 1, limit: PAGE_SIZE_DEFAULT, total: 1, totalPages: 1 },
+    });
+  });
+});
+
+describe('CustomTourRequestService.findOne', () => {
+  it('returns the custom tour request', async () => {
+    const { customTourRequestService } = createService();
+
+    await expect(
+      customTourRequestService.findOne(CUSTOM_TOUR_REQUEST_ID, ACTOR),
+    ).resolves.toEqual(STORED_CUSTOM_TOUR_REQUEST);
+  });
+});
+
 describe('CustomTourRequestService.update', () => {
   it('writes the status and the staff note', async () => {
     const { customTourRequestService, updateInputList } = createService();
@@ -256,5 +291,15 @@ describe('CustomTourRequestService.update', () => {
       { status: CUSTOM_TOUR_REQUEST_STATUS.CONFIRMED, staffNote: 'Sent a 6-day itinerary' },
     ]);
     expect(customTourRequest.status).toBe(CUSTOM_TOUR_REQUEST_STATUS.CONFIRMED);
+  });
+});
+
+describe('CustomTourRequestService.remove', () => {
+  it('removes the custom tour request', async () => {
+    const { customTourRequestService, removedIdList } = createService();
+
+    await customTourRequestService.remove(CUSTOM_TOUR_REQUEST_ID, ACTOR);
+
+    expect(removedIdList).toEqual([CUSTOM_TOUR_REQUEST_ID]);
   });
 });

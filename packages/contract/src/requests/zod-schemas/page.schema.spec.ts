@@ -67,7 +67,7 @@ describe('updatePageSchema', () => {
     },
   );
 
-  it.each(['chu-de', 'nhat-ky'])('accepts %p, a landing path of jenahair.com only', (slug) => {
+  it.each(['chu-de', 'nhat-ky'])('accepts %p, since no landing path starts with it', (slug) => {
     expect(updatePageSchema.safeParse({ slug }).success).toBe(true);
   });
 });

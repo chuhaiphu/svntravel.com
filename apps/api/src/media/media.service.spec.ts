@@ -38,12 +38,23 @@ const tourHolder: ErrorViolation = {
   name: 'Sa Pa Trekking',
 };
 
+const tourCategoryHolder: ErrorViolation = {
+  resource: ERROR_RESOURCE.TOUR_CATEGORY,
+  id: 'tour-category-uuid',
+  name: 'Northern Vietnam',
+};
+
 interface ServiceOption {
   isWornAsAvatar?: boolean;
   isShownInTour?: boolean;
+  isShownInTourCategory?: boolean;
 }
 
-function createService({ isWornAsAvatar = true, isShownInTour = false }: ServiceOption = {}) {
+function createService({
+  isWornAsAvatar = true,
+  isShownInTour = false,
+  isShownInTourCategory = false,
+}: ServiceOption = {}) {
   const removedMediaIdList: string[] = [];
   const createdMediaKeyList: string[] = [];
 
@@ -82,6 +93,11 @@ function createService({ isWornAsAvatar = true, isShownInTour = false }: Service
     findByMediaKey: () => Promise.resolve(isShownInTour ? [tourHolder] : []),
   } as unknown as TourRepository;
 
+  const tourCategoryRepository = {
+    countByMediaKey: () => Promise.resolve(isShownInTourCategory ? 1 : 0),
+    findByMediaKey: () => Promise.resolve(isShownInTourCategory ? [tourCategoryHolder] : []),
+  } as unknown as TourCategoryRepository;
+
   const userRepository = {
     countByMediaKey: () => Promise.resolve(isWornAsAvatar ? 1 : 0),
     findByMediaKey: () => Promise.resolve(isWornAsAvatar ? [ownerHolder] : []),
@@ -97,7 +113,7 @@ function createService({ isWornAsAvatar = true, isShownInTour = false }: Service
     unusedRepository as unknown as ArticleRepository,
     unusedRepository as unknown as ArticleCategoryRepository,
     tourRepository,
-    unusedRepository as unknown as TourCategoryRepository,
+    tourCategoryRepository,
     { findByMediaKey: () => Promise.resolve([]) } as unknown as SiteSettingRepository,
     userRepository,
     {
@@ -135,6 +151,23 @@ describe('MediaService.remove — an image a tour shows', () => {
     expect(error).toBeInstanceOf(MediaInUseException);
     expect((error as MediaInUseException).getResponse()).toMatchObject({
       errorDetail: { violationList: [tourHolder], violationTotal: 1 },
+    });
+    expect(removedMediaIdList).toEqual([]);
+  });
+});
+
+describe('MediaService.remove — an image a tour category shows', () => {
+  it('blocks the removal and names the tour category', async () => {
+    const { mediaService, removedMediaIdList } = createService({
+      isWornAsAvatar: false,
+      isShownInTourCategory: true,
+    });
+
+    const error = await mediaService.remove(MEDIA_ID, ACTOR).catch((e: unknown) => e);
+
+    expect(error).toBeInstanceOf(MediaInUseException);
+    expect((error as MediaInUseException).getResponse()).toMatchObject({
+      errorDetail: { violationList: [tourCategoryHolder], violationTotal: 1 },
     });
     expect(removedMediaIdList).toEqual([]);
   });

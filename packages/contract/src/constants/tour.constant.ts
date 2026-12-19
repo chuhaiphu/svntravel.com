@@ -6,6 +6,5 @@ export const TOUR_DURATION_DAYS_STEP = 0.5;
 
 export const TOUR_HOME_POSITION_MAX = 10;
 
-// The most adults, and separately the most children, that one booking
-// or one custom tour request can count.
+// The upper limit of adultCount and of childCount in a booking or a custom tour request.
 export const TRAVELER_COUNT_MAX = 50;

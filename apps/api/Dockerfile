@@ -5,7 +5,7 @@
 #
 #   STAGE 1 builder     npm ci, compile .ts ─► .js       ──┐
 #   STAGE 2 deps        npm ci --omit=dev                ──┼──►  STAGE 3 production
-#   svntravel.com/       apps/api/prisma.config.ts        ──┤
+#   svntravel.com/      apps/api/prisma.config.ts        ──┤
 #                       apps/api/start.sh                ──┘
 # ==============================================================================
 
@@ -47,7 +47,6 @@ RUN npm run build:packages && npm run build --workspace=apps/api
 # │       ├── .prettierignore
 # │       ├── .prettierrc
 # │       ├── Dockerfile
-# │       ├── README.md
 # │       ├── dist/                       <-- new: src/ compiled to .js
 # │       │   ├── main.js
 # │       │   ├── persistence/

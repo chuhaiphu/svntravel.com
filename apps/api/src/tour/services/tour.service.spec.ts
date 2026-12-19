@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { ACTOR_KIND, VISIBILITY } from '@svntravel/contract';
+import { ACTOR_KIND, BLOCK_POSITION, VISIBILITY } from '@svntravel/contract';
 import { PERMISSION_ACTION, PERMISSION_RESOURCE } from '@svntravel/permission';
 
 import { MediaNotFoundException } from '#src/_common/exceptions/media.exception.js';
@@ -59,6 +59,7 @@ interface ServiceOption {
   takenSlugList?: string[];
   hasSlugConflict?: boolean;
   isAuthorFound?: boolean;
+  hasLiked?: boolean;
 }
 
 interface CreateViewCall {
@@ -73,6 +74,7 @@ function createService({
   takenSlugList = [],
   hasSlugConflict = false,
   isAuthorFound = true,
+  hasLiked = false,
 }: ServiceOption = {}) {
   const createdSlugList: string[] = [];
   const updateInputList: unknown[] = [];
@@ -96,10 +98,14 @@ function createService({
       createViewCallList.push({ tourId, ipAddress, viewedAt, viewDate });
       return Promise.resolve(VIEWS + 1);
     },
-    hasLiked: () => Promise.resolve(false),
+    hasLiked: () => Promise.resolve(hasLiked),
     createLike: (tourId: string, visitorId: string) => {
       likeCallList.push(`like ${tourId} by ${visitorId}`);
       return Promise.resolve(LIKES + 1);
+    },
+    removeLike: (tourId: string, visitorId: string) => {
+      likeCallList.push(`unlike ${tourId} by ${visitorId}`);
+      return Promise.resolve(LIKES - 1);
     },
   } as unknown as TourRepository;
 
@@ -248,6 +254,49 @@ describe('TourService.update — the author', () => {
     ).rejects.toBeInstanceOf(UserNotFoundException);
     expect(updateInputList).toEqual([]);
   });
+
+  it('skips the lookup when the request names the current author', async () => {
+    const { tourService, updateInputList, authorLookupList } = createService({
+      storedTour: buildTour({
+        author: { id: AUTHOR_ID, email: 'author@svntravel.com', fullName: null },
+      }),
+      isAuthorFound: false,
+    });
+
+    await tourService.update(TOUR_ID, ACTOR, { authorUserId: AUTHOR_ID });
+
+    expect(authorLookupList).toEqual([]);
+    expect(updateInputList).toEqual([{ authorUserId: AUTHOR_ID }]);
+  });
+
+  it('leaves the author alone when the request names none', async () => {
+    const { tourService, updateInputList, authorLookupList } = createService({
+      isAuthorFound: false,
+    });
+
+    await tourService.update(TOUR_ID, ACTOR, { title: 'Sa Pa Trekking in Spring' });
+
+    expect(authorLookupList).toEqual([]);
+    expect(updateInputList).toEqual([{ title: 'Sa Pa Trekking in Spring' }]);
+  });
+});
+
+describe('TourService.update — the images', () => {
+  it('answers MEDIA_NOT_FOUND for a gallery image the library does not hold, and writes nothing', async () => {
+    const { tourService, updateInputList } = createService();
+
+    await expect(
+      tourService.update(TOUR_ID, ACTOR, {
+        additionalMedia: {
+          gallery: {
+            imageUrls: [`${MEDIA_BASE_URL}missing.jpg`],
+            position: BLOCK_POSITION.TOP,
+          },
+        },
+      }),
+    ).rejects.toBeInstanceOf(MediaNotFoundException);
+    expect(updateInputList).toEqual([]);
+  });
 });
 
 describe('TourService.registerView', () => {
@@ -277,6 +326,28 @@ describe('TourService.registerView', () => {
   );
 });
 
+describe('TourService.findLike', () => {
+  it.each([true, false])('reports liked %p with the tour like count', async (hasLiked) => {
+    const { tourService, likeCallList } = createService({ hasLiked });
+
+    await expect(tourService.findLike(TOUR_ID, VISITOR_ID)).resolves.toEqual({
+      liked: hasLiked,
+      likes: LIKES,
+    });
+    expect(likeCallList).toEqual([]);
+  });
+
+  it('answers TOUR_NOT_FOUND for a private tour', async () => {
+    const { tourService } = createService({
+      storedTour: buildTour({ visibility: VISIBILITY.PRIVATE }),
+    });
+
+    await expect(tourService.findLike(TOUR_ID, VISITOR_ID)).rejects.toBeInstanceOf(
+      TourNotFoundException,
+    );
+  });
+});
+
 describe('TourService.like', () => {
   it('records the like for the visitor and returns the new count as liked', async () => {
     const { tourService, likeCallList } = createService();
@@ -288,12 +359,36 @@ describe('TourService.like', () => {
     expect(likeCallList).toEqual([`like ${TOUR_ID} by ${VISITOR_ID}`]);
   });
 
+  it.each([buildTour({ visibility: VISIBILITY.PRIVATE }), null])(
+    'answers TOUR_NOT_FOUND for a tour that is private or missing, and writes nothing',
+    async (storedTour) => {
+      const { tourService, likeCallList } = createService({ storedTour });
+
+      await expect(tourService.like(TOUR_ID, VISITOR_ID)).rejects.toBeInstanceOf(
+        TourNotFoundException,
+      );
+      expect(likeCallList).toEqual([]);
+    },
+  );
+});
+
+describe('TourService.unlike', () => {
+  it('removes the like of the visitor and returns the new count as not liked', async () => {
+    const { tourService, likeCallList } = createService({ hasLiked: true });
+
+    await expect(tourService.unlike(TOUR_ID, VISITOR_ID)).resolves.toEqual({
+      liked: false,
+      likes: LIKES - 1,
+    });
+    expect(likeCallList).toEqual([`unlike ${TOUR_ID} by ${VISITOR_ID}`]);
+  });
+
   it('answers TOUR_NOT_FOUND for a private tour, and writes nothing', async () => {
     const { tourService, likeCallList } = createService({
       storedTour: buildTour({ visibility: VISIBILITY.PRIVATE }),
     });
 
-    await expect(tourService.like(TOUR_ID, VISITOR_ID)).rejects.toBeInstanceOf(
+    await expect(tourService.unlike(TOUR_ID, VISITOR_ID)).rejects.toBeInstanceOf(
       TourNotFoundException,
     );
     expect(likeCallList).toEqual([]);

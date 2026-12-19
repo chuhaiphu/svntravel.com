@@ -8,7 +8,7 @@ import type {
   RenderedEmailBody,
 } from '../../notifier.interface.js';
 
-// The Vietnamese names that the landing of jenahair.com shows for each province.
+// The Vietnamese name of each province, with diacritics, that the staff notification shows.
 const VIETNAMESE_NAME_BY_PROVINCE: Record<Province, string> = {
   [PROVINCE.HA_NOI]: 'Hà Nội',
   [PROVINCE.HUE]: 'Huế',

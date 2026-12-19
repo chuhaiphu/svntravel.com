@@ -36,7 +36,7 @@ export function parseNavHref(customUrl: string | null): string {
   const url = parseUrl(customUrl);
   // Return immediately if it's already a relative path, a mailto: or tel: link, or an external link
   // Input: '/products'                     return  '/products'
-  // Input: 'mailto:contact@svntravel.com'   return  'mailto:contact@svntravel.com'
+  // Input: 'mailto:contact@svntravel.com'  return  'mailto:contact@svntravel.com'
   // Input: 'https://facebook.com'          return  'https://facebook.com'
   if (url.startsWith('/') || isMailtoOrTelUrl(url) || isOffSiteUrl(url)) return url;
 

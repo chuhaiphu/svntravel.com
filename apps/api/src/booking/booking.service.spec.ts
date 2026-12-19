@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals
 import {
   ACTOR_KIND,
   BOOKING_STATUS,
+  PAGE_SIZE_DEFAULT,
   VISIBILITY,
   type CreateBookingRequest,
 } from '@svntravel/contract';
@@ -81,6 +82,20 @@ const buildBooking = (bookingInput: BookingRecordInput): BookingPayload => ({
   updatedAt: NOW.toISOString(),
 });
 
+const STORED_BOOKING = buildBooking({
+  tourId: TOUR_ID,
+  tourTitle: 'Sa Pa Trekking',
+  departureDate: '2027-01-15',
+  adultCount: 2,
+  childCount: 1,
+  adultUnitPrice: 2_990_000,
+  childUnitPrice: 2_000_000,
+  customerName: 'Emma Wilson',
+  customerEmail: 'emma@example.com',
+  customerPhone: '+44 20 7946 0958',
+  customerNote: null,
+});
+
 interface ServiceOption {
   storedTour?: TourPayload | null;
   isHuman?: boolean;
@@ -92,33 +107,26 @@ function createService({ storedTour = buildTour(), isHuman = true }: ServiceOpti
   const updateInputList: unknown[] = [];
   const notifiedTotalPriceList: number[] = [];
   const confirmedEmailList: string[] = [];
+  const removedIdList: string[] = [];
 
   const bookingRepository = {
     create: (bookingInput: BookingRecordInput) => {
       bookingInputList.push(bookingInput);
       return Promise.resolve(buildBooking(bookingInput));
     },
-    findDetail: () =>
-      Promise.resolve(
-        buildBooking({
-          tourId: TOUR_ID,
-          tourTitle: 'Sa Pa Trekking',
-          departureDate: '2027-01-15',
-          adultCount: 2,
-          childCount: 1,
-          adultUnitPrice: 2_990_000,
-          childUnitPrice: 2_000_000,
-          customerName: 'Emma Wilson',
-          customerEmail: 'emma@example.com',
-          customerPhone: '+44 20 7946 0958',
-          customerNote: null,
-        }),
-      ),
+    count: () => Promise.resolve(1),
+    findAll: () => Promise.resolve([STORED_BOOKING]),
+    findDetail: (bookingId: string) =>
+      Promise.resolve(bookingId === STORED_BOOKING.id ? STORED_BOOKING : null),
     update: (_bookingId: string, updateInput: Partial<BookingPayload>) => {
       updateInputList.push(updateInput);
-      return bookingRepository.findDetail().then((booking) => ({ ...booking, ...updateInput }));
+      return Promise.resolve({ ...STORED_BOOKING, ...updateInput });
     },
-  };
+    remove: (bookingId: string) => {
+      removedIdList.push(bookingId);
+      return Promise.resolve();
+    },
+  } as unknown as BookingRepository;
 
   const captchaService = {
     verifyToken: (captchaVerifyInput: CaptchaVerifyInput) => {
@@ -137,7 +145,7 @@ function createService({ storedTour = buildTour(), isHuman = true }: ServiceOpti
   } as unknown as NotifierService;
 
   const bookingService = new BookingService(
-    bookingRepository as unknown as BookingRepository,
+    bookingRepository,
     { findDetail: () => Promise.resolve(storedTour) } as unknown as TourRepository,
     {
       findGrantedPermissionCells: () =>
@@ -156,6 +164,7 @@ function createService({ storedTour = buildTour(), isHuman = true }: ServiceOpti
     updateInputList,
     notifiedTotalPriceList,
     confirmedEmailList,
+    removedIdList,
   };
 }
 
@@ -299,6 +308,28 @@ describe('BookingService.submit — a refused booking stores nothing and sends n
   });
 });
 
+describe('BookingService.findAll', () => {
+  it('returns the bookings with their total prices and the page count', async () => {
+    const { bookingService } = createService();
+
+    await expect(bookingService.findAll(ACTOR, {})).resolves.toEqual({
+      items: [{ ...STORED_BOOKING, totalPrice: 7_980_000 }],
+      meta: { page: 1, limit: PAGE_SIZE_DEFAULT, total: 1, totalPages: 1 },
+    });
+  });
+});
+
+describe('BookingService.findOne', () => {
+  it('returns the booking with its total price', async () => {
+    const { bookingService } = createService();
+
+    await expect(bookingService.findOne(BOOKING_ID, ACTOR)).resolves.toEqual({
+      ...STORED_BOOKING,
+      totalPrice: 7_980_000,
+    });
+  });
+});
+
 describe('BookingService.update', () => {
   it('writes the status and the staff note, and answers the total of the stored unit prices', async () => {
     const { bookingService, updateInputList } = createService();
@@ -312,5 +343,15 @@ describe('BookingService.update', () => {
       { status: BOOKING_STATUS.CONFIRMED, staffNote: 'Deposit received by bank transfer' },
     ]);
     expect(booking).toMatchObject({ status: BOOKING_STATUS.CONFIRMED, totalPrice: 7_980_000 });
+  });
+});
+
+describe('BookingService.remove', () => {
+  it('removes the booking', async () => {
+    const { bookingService, removedIdList } = createService();
+
+    await bookingService.remove(BOOKING_ID, ACTOR);
+
+    expect(removedIdList).toEqual([BOOKING_ID]);
   });
 });
