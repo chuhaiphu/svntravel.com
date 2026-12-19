@@ -1,4 +1,33 @@
-import type { MailDeliveryFailureReason } from '@svntravel/contract';
+import type { MailDeliveryFailureReason, Province, RoomType } from '@svntravel/contract';
+
+export interface BookingMailContent {
+  tourTitle: string;
+  departureDate: string;
+  adultCount: number;
+  childCount: number;
+  adultUnitPrice: number;
+  childUnitPrice: number | null;
+  totalPrice: number;
+  customerName: string;
+  customerEmail: string;
+  customerPhone: string;
+  customerNote: string | null;
+}
+
+export interface CustomTourRequestMailContent {
+  departureDate: string;
+  returnDate: string;
+  adultCount: number;
+  childCount: number;
+  provinces: Province[];
+  tourCategoryTitles: string[];
+  hotelStarRating: number | null;
+  roomType: RoomType | null;
+  customerName: string;
+  customerEmail: string;
+  customerPhone: string;
+  customerNote: string | null;
+}
 
 export type MailIntent =
   | { kind: 'PASSWORD_RESET_LINK'; resetUrl: string }
@@ -14,6 +43,10 @@ export type MailIntent =
       phone: string;
       message: string | null;
     }
+  | ({ kind: 'BOOKING_NOTIFICATION' } & BookingMailContent)
+  | ({ kind: 'BOOKING_CONFIRMATION' } & BookingMailContent)
+  | ({ kind: 'CUSTOM_TOUR_REQUEST_NOTIFICATION' } & CustomTourRequestMailContent)
+  | ({ kind: 'CUSTOM_TOUR_REQUEST_CONFIRMATION' } & CustomTourRequestMailContent)
   | { kind: 'SMTP_TEST' };
 
 export type SendOutcome =

@@ -39,6 +39,8 @@ import type { Actor } from '#src/auth/auth.interface.js';
 import { PageRepository } from '#src/page/repositories/page.repository.js';
 import { SiteSettingRepository } from '#src/site-setting/repositories/site-setting.repository.js';
 import { StorageService } from '#src/storage/storage.service.js';
+import { TourCategoryRepository } from '#src/tour/repositories/tour-category.repository.js';
+import { TourRepository } from '#src/tour/repositories/tour.repository.js';
 import { UserRepository } from '#src/user/repositories/user.repository.js';
 
 import type { MediaListParam } from './media.interface.js';
@@ -56,6 +58,8 @@ export class MediaService {
     private readonly pageRepository: PageRepository,
     private readonly articleRepository: ArticleRepository,
     private readonly articleCategoryRepository: ArticleCategoryRepository,
+    private readonly tourRepository: TourRepository,
+    private readonly tourCategoryRepository: TourCategoryRepository,
     private readonly siteSettingRepository: SiteSettingRepository,
     private readonly userRepository: UserRepository,
     private readonly storageService: StorageService,
@@ -178,18 +182,29 @@ export class MediaService {
   }
 
   private async assertMediaUnused(mediaKey: string): Promise<void> {
-    const [pageTotal, articleTotal, articleCategoryTotal, userTotal, siteSettingViolationList] =
-      await Promise.all([
-        this.pageRepository.countByMediaKey(mediaKey),
-        this.articleRepository.countByMediaKey(mediaKey),
-        this.articleCategoryRepository.countByMediaKey(mediaKey),
-        this.userRepository.countByMediaKey(mediaKey),
-        this.siteSettingRepository.findByMediaKey(mediaKey),
-      ]);
+    const [
+      pageTotal,
+      articleTotal,
+      articleCategoryTotal,
+      tourTotal,
+      tourCategoryTotal,
+      userTotal,
+      siteSettingViolationList,
+    ] = await Promise.all([
+      this.pageRepository.countByMediaKey(mediaKey),
+      this.articleRepository.countByMediaKey(mediaKey),
+      this.articleCategoryRepository.countByMediaKey(mediaKey),
+      this.tourRepository.countByMediaKey(mediaKey),
+      this.tourCategoryRepository.countByMediaKey(mediaKey),
+      this.userRepository.countByMediaKey(mediaKey),
+      this.siteSettingRepository.findByMediaKey(mediaKey),
+    ]);
     const violationTotal =
       pageTotal +
       articleTotal +
       articleCategoryTotal +
+      tourTotal +
+      tourCategoryTotal +
       userTotal +
       siteSettingViolationList.length;
     if (violationTotal === 0) return;
@@ -198,17 +213,23 @@ export class MediaService {
       pageViolationList,
       articleViolationList,
       articleCategoryViolationList,
+      tourViolationList,
+      tourCategoryViolationList,
       userViolationList,
     ] = await Promise.all([
       this.pageRepository.findByMediaKey(mediaKey, VIOLATION_LIST_LIMIT),
       this.articleRepository.findByMediaKey(mediaKey, VIOLATION_LIST_LIMIT),
       this.articleCategoryRepository.findByMediaKey(mediaKey, VIOLATION_LIST_LIMIT),
+      this.tourRepository.findByMediaKey(mediaKey, VIOLATION_LIST_LIMIT),
+      this.tourCategoryRepository.findByMediaKey(mediaKey, VIOLATION_LIST_LIMIT),
       this.userRepository.findByMediaKey(mediaKey, VIOLATION_LIST_LIMIT),
     ]);
     const violationList = [
       ...pageViolationList,
       ...articleViolationList,
       ...articleCategoryViolationList,
+      ...tourViolationList,
+      ...tourCategoryViolationList,
       ...userViolationList,
       ...siteSettingViolationList,
     ]

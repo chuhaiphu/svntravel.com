@@ -9,6 +9,9 @@ import { VISIBILITY } from '../../constants/visibility.constant.js';
 const firstIssueCode = (result: z.ZodSafeParseResult<unknown>) =>
   result.success ? undefined : result.error.issues[0].code;
 
+const firstIssueMessage = (result: z.ZodSafeParseResult<unknown>) =>
+  result.success ? undefined : result.error.issues[0].message;
+
 describe('createPageSchema', () => {
   it('accepts a page with a title alone', () => {
     expect(createPageSchema.safeParse({ title: 'Bảng giá' }).success).toBe(true);
@@ -52,6 +55,20 @@ describe('updatePageSchema', () => {
     const result = updatePageSchema.safeParse({ videoUrl: 'https://youtu.be/abc' });
 
     expect(firstIssueCode(result)).toBe('unrecognized_keys');
+  });
+
+  // A page lives at /<slug>, so its slug cannot be the first segment of a landing path.
+  it.each(['tours', 'custom-tour', 'blogs', 'services'])(
+    'refuses %p, the first segment of a landing path',
+    (slug) => {
+      const result = updatePageSchema.safeParse({ slug });
+
+      expect(firstIssueMessage(result)).toBe('URL is already used by a system page');
+    },
+  );
+
+  it.each(['chu-de', 'nhat-ky'])('accepts %p, a landing path of jenahair.com only', (slug) => {
+    expect(updatePageSchema.safeParse({ slug }).success).toBe(true);
   });
 });
 

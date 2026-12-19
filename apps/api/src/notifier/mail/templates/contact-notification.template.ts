@@ -1,3 +1,5 @@
+import { generateEscapedHtml } from '#src/_common/utils/generator/string-generator/generate-escaped-html.js';
+
 import type { RenderedEmailBody } from '../../notifier.interface.js';
 
 interface ContactNotificationInput {
@@ -6,13 +8,6 @@ interface ContactNotificationInput {
   phone: string;
   message: string | null;
 }
-
-const escapeHtml = (value: string): string =>
-  value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;');
 
 export function renderContactNotification({
   name,
@@ -32,19 +27,19 @@ export function renderContactNotification({
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;font-size:14px;line-height:1.8;color:#121212;">
             <tr>
               <td style="padding:0 12px 0 0;color:#515151;white-space:nowrap;">Họ tên</td>
-              <td style="font-weight:700;">${escapeHtml(name)}</td>
+              <td style="font-weight:700;">${generateEscapedHtml(name)}</td>
             </tr>
             <tr>
               <td style="padding:0 12px 0 0;color:#515151;white-space:nowrap;">Email</td>
-              <td style="font-weight:700;">${escapeHtml(email)}</td>
+              <td style="font-weight:700;">${generateEscapedHtml(email)}</td>
             </tr>
             <tr>
               <td style="padding:0 12px 0 0;color:#515151;white-space:nowrap;">Điện thoại</td>
-              <td style="font-weight:700;">${escapeHtml(phone)}</td>
+              <td style="font-weight:700;">${generateEscapedHtml(phone)}</td>
             </tr>
             <tr>
               <td style="padding:0 12px 0 0;color:#515151;white-space:nowrap;vertical-align:top;">Nội dung</td>
-              <td>${escapeHtml(messageLine)}</td>
+              <td>${generateEscapedHtml(messageLine)}</td>
             </tr>
           </table>
           <p style="margin:0;font-size:12px;line-height:1.6;color:#a2a2a2;">

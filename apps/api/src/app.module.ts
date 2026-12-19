@@ -8,8 +8,10 @@ import { AppExceptionFilter } from '#src/_common/filters/app-exception.filter.js
 import { ArticleModule } from '#src/article/article.module.js';
 import authConfig from '#src/auth/auth.config.js';
 import { AuthModule } from '#src/auth/auth.module.js';
+import { BookingModule } from '#src/booking/booking.module.js';
 import captchaConfig from '#src/captcha/captcha.config.js';
 import { ContactSubmissionModule } from '#src/contact-submission/contact-submission.module.js';
+import { CustomTourRequestModule } from '#src/custom-tour-request/custom-tour-request.module.js';
 import { MediaModule } from '#src/media/media.module.js';
 import { MenuModule } from '#src/menu/menu.module.js';
 import notifierConfig from '#src/notifier/notifier.config.js';
@@ -20,6 +22,7 @@ import databaseConfig from '#src/persistence/prisma/database.config.js';
 import { SiteSettingModule } from '#src/site-setting/site-setting.module.js';
 import { SmtpSettingModule } from '#src/smtp-setting/smtp-setting.module.js';
 import storageConfig from '#src/storage/storage.config.js';
+import { TourModule } from '#src/tour/tour.module.js';
 import { UserModule } from '#src/user/user.module.js';
 
 import appConfig from './app.config.js';
@@ -42,10 +45,13 @@ import { AppService } from './app.service.js';
     ThrottlerModule.forRoot({ throttlers: [DEFAULT_THROTTLE] }),
     AuthModule,
     ArticleModule,
+    TourModule,
     PageModule,
     SmtpSettingModule,
     MenuModule,
     ContactSubmissionModule,
+    BookingModule,
+    CustomTourRequestModule,
     MediaModule,
     UserModule,
     PermissionModule,

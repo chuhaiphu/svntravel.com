@@ -180,6 +180,19 @@ describe('PageService.create', () => {
     expect(writeList).toEqual(['create gioi-thieu-2 by actor-uuid']);
   });
 
+  // A page lives at /<slug>, so its slug skips the first segment of every landing path.
+  it.each([
+    ['Tours', 'tours-2'],
+    ['Custom tour', 'custom-tour-2'],
+  ])('gives the title %s the slug %s, past the landing path', async (title, slug) => {
+    const { pageService, writeList } = createService();
+
+    const page = await pageService.create(ACTOR, { title });
+
+    expect(page.slug).toBe(slug);
+    expect(writeList).toEqual([`create ${slug} by actor-uuid`]);
+  });
+
   it('leaves the author empty for a page the Super Admin writes', async () => {
     const { pageService, writeList } = createService();
 

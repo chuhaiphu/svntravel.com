@@ -23,6 +23,12 @@ export class LogMailService extends MailService {
         return intent.newEmail;
       case 'CONTACT_NOTIFICATION':
         return `${intent.name} / ${intent.email} / ${intent.phone}`;
+      case 'BOOKING_NOTIFICATION':
+      case 'BOOKING_CONFIRMATION':
+        return `${intent.tourTitle} / ${intent.departureDate} / ${intent.customerName}`;
+      case 'CUSTOM_TOUR_REQUEST_NOTIFICATION':
+      case 'CUSTOM_TOUR_REQUEST_CONFIRMATION':
+        return `${intent.departureDate} / ${intent.returnDate} / ${intent.customerName}`;
       case 'ACCOUNT_CREATED':
         return `${intent.email} / ${intent.loginUrl}`;
       case 'PASSWORD_RESET_BY_ADMIN':

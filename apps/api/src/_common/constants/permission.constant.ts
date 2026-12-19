@@ -25,6 +25,9 @@ export interface GrantablePermissionGroup {
 const { CREATE, READ, UPDATE, DELETE } = PERMISSION_ACTION;
 const {
   CONTACT_SUBMISSION,
+  BOOKING,
+  CUSTOM_TOUR_REQUEST,
+  TOUR,
   TOPIC,
   SERVICE,
   PAGE,
@@ -42,6 +45,31 @@ export const GRANTABLE_PERMISSION_GROUP_LIST: GrantablePermissionGroup[] = [
     permissionList: [
       { action: READ, resource: CONTACT_SUBMISSION, label: 'View contacts' },
       { action: DELETE, resource: CONTACT_SUBMISSION, label: 'Delete contacts' },
+    ],
+  },
+  {
+    label: 'Bookings',
+    permissionList: [
+      { action: READ, resource: BOOKING, label: 'View bookings' },
+      { action: UPDATE, resource: BOOKING, label: 'Edit bookings' },
+      { action: DELETE, resource: BOOKING, label: 'Delete bookings' },
+    ],
+  },
+  {
+    label: 'Custom tour requests',
+    permissionList: [
+      { action: READ, resource: CUSTOM_TOUR_REQUEST, label: 'View custom tour requests' },
+      { action: UPDATE, resource: CUSTOM_TOUR_REQUEST, label: 'Edit custom tour requests' },
+      { action: DELETE, resource: CUSTOM_TOUR_REQUEST, label: 'Delete custom tour requests' },
+    ],
+  },
+  {
+    label: 'Tours',
+    permissionList: [
+      { action: READ, resource: TOUR, label: 'View tours' },
+      { action: CREATE, resource: TOUR, label: 'Create tours' },
+      { action: UPDATE, resource: TOUR, label: 'Edit tours' },
+      { action: DELETE, resource: TOUR, label: 'Delete tours' },
     ],
   },
   {

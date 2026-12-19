@@ -31,7 +31,7 @@ describe('the grantable subset', () => {
 
   it('leaves ALL out of the resources a role screen may tick', () => {
     expect(RESOURCE_LIST_EXCLUDING_ALL).not.toContain(PERMISSION_RESOURCE.ALL);
-    expect(RESOURCE_LIST_EXCLUDING_ALL).toHaveLength(10);
+    expect(RESOURCE_LIST_EXCLUDING_ALL).toHaveLength(13);
   });
 });
 

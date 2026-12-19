@@ -2,8 +2,19 @@ import { PERMISSION_ACTION, PERMISSION_RESOURCE } from './permission.constant.js
 import type { PermissionAction, PermissionResource } from './permission.constant.js';
 
 const { CREATE, READ, UPDATE, DELETE } = PERMISSION_ACTION;
-const { CONTACT_SUBMISSION, TOPIC, SERVICE, PAGE, MENU, SITE_SETTING, MEDIA, SMTP_SETTING } =
-  PERMISSION_RESOURCE;
+const {
+  CONTACT_SUBMISSION,
+  BOOKING,
+  CUSTOM_TOUR_REQUEST,
+  TOUR,
+  TOPIC,
+  SERVICE,
+  PAGE,
+  MENU,
+  SITE_SETTING,
+  MEDIA,
+  SMTP_SETTING,
+} = PERMISSION_RESOURCE;
 
 export interface DefaultUserRolePermissionCell {
   action: PermissionAction;
@@ -14,6 +25,19 @@ export const DEFAULT_USER_ROLE_PERMISSIONS: Record<'ADMIN', DefaultUserRolePermi
   ADMIN: [
     { action: READ, resource: CONTACT_SUBMISSION },
     { action: DELETE, resource: CONTACT_SUBMISSION },
+
+    { action: READ, resource: BOOKING },
+    { action: UPDATE, resource: BOOKING },
+    { action: DELETE, resource: BOOKING },
+
+    { action: READ, resource: CUSTOM_TOUR_REQUEST },
+    { action: UPDATE, resource: CUSTOM_TOUR_REQUEST },
+    { action: DELETE, resource: CUSTOM_TOUR_REQUEST },
+
+    { action: CREATE, resource: TOUR },
+    { action: READ, resource: TOUR },
+    { action: UPDATE, resource: TOUR },
+    { action: DELETE, resource: TOUR },
 
     { action: CREATE, resource: TOPIC },
     { action: READ, resource: TOPIC },

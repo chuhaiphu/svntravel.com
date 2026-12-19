@@ -15,7 +15,11 @@ import smtpSettingConfig from '#src/smtp-setting/smtp-setting.config.js';
 import type { MailIntent, RenderedEmailBody, SendOutcome } from '../notifier.interface.js';
 import { MailService } from './mail.service.js';
 import { renderAccountCreated } from './templates/account-created.template.js';
+import { renderBookingConfirmation } from './templates/booking-confirmation.template.js';
+import { renderBookingNotification } from './templates/booking-notification.template.js';
 import { renderContactNotification } from './templates/contact-notification.template.js';
+import { renderCustomTourRequestConfirmation } from './templates/custom-tour-request-confirmation.template.js';
+import { renderCustomTourRequestNotification } from './templates/custom-tour-request-notification.template.js';
 import { renderEmailChangeByAdmin } from './templates/email-change-by-admin.template.js';
 import { renderEmailChangeNotice } from './templates/email-change-notice.template.js';
 import { renderEmailChangeOtp } from './templates/email-change-otp.template.js';
@@ -157,6 +161,26 @@ export class SmtpMailService extends MailService {
         return {
           subject: `Liên hệ mới từ ${intent.name}`,
           ...renderContactNotification(intent),
+        };
+      case 'BOOKING_NOTIFICATION':
+        return {
+          subject: `Booking mới từ ${intent.customerName}`,
+          ...renderBookingNotification(intent),
+        };
+      case 'BOOKING_CONFIRMATION':
+        return {
+          subject: 'We have received your booking',
+          ...renderBookingConfirmation(intent),
+        };
+      case 'CUSTOM_TOUR_REQUEST_NOTIFICATION':
+        return {
+          subject: `Yêu cầu thiết kế tour mới từ ${intent.customerName}`,
+          ...renderCustomTourRequestNotification(intent),
+        };
+      case 'CUSTOM_TOUR_REQUEST_CONFIRMATION':
+        return {
+          subject: 'We have received your custom tour request',
+          ...renderCustomTourRequestConfirmation(intent),
         };
       case 'SMTP_TEST':
         return { subject: 'Thử cấu hình email', ...renderSmtpTest() };

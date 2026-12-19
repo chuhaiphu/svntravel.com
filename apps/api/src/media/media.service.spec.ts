@@ -15,6 +15,8 @@ import type { Actor } from '#src/auth/auth.interface.js';
 import type { PageRepository } from '#src/page/repositories/page.repository.js';
 import type { SiteSettingRepository } from '#src/site-setting/repositories/site-setting.repository.js';
 import type { StorageService } from '#src/storage/storage.service.js';
+import type { TourCategoryRepository } from '#src/tour/repositories/tour-category.repository.js';
+import type { TourRepository } from '#src/tour/repositories/tour.repository.js';
 import type { UserRepository } from '#src/user/repositories/user.repository.js';
 
 import { MediaService } from './media.service.js';
@@ -30,7 +32,18 @@ const ownerHolder: ErrorViolation = {
   name: 'owner@svntravel.com',
 };
 
-function createService() {
+const tourHolder: ErrorViolation = {
+  resource: ERROR_RESOURCE.TOUR,
+  id: 'tour-uuid',
+  name: 'Sa Pa Trekking',
+};
+
+interface ServiceOption {
+  isWornAsAvatar?: boolean;
+  isShownInTour?: boolean;
+}
+
+function createService({ isWornAsAvatar = true, isShownInTour = false }: ServiceOption = {}) {
   const removedMediaIdList: string[] = [];
   const createdMediaKeyList: string[] = [];
 
@@ -64,9 +77,14 @@ function createService() {
     findByMediaKey: () => Promise.resolve([]),
   };
 
+  const tourRepository = {
+    countByMediaKey: () => Promise.resolve(isShownInTour ? 1 : 0),
+    findByMediaKey: () => Promise.resolve(isShownInTour ? [tourHolder] : []),
+  } as unknown as TourRepository;
+
   const userRepository = {
-    countByMediaKey: () => Promise.resolve(1),
-    findByMediaKey: () => Promise.resolve([ownerHolder]),
+    countByMediaKey: () => Promise.resolve(isWornAsAvatar ? 1 : 0),
+    findByMediaKey: () => Promise.resolve(isWornAsAvatar ? [ownerHolder] : []),
     findGrantedPermissionCells: () =>
       Promise.resolve([
         { action: PERMISSION_ACTION.MANAGE, resource: PERMISSION_RESOURCE.ALL },
@@ -78,6 +96,8 @@ function createService() {
     unusedRepository as unknown as PageRepository,
     unusedRepository as unknown as ArticleRepository,
     unusedRepository as unknown as ArticleCategoryRepository,
+    tourRepository,
+    unusedRepository as unknown as TourCategoryRepository,
     { findByMediaKey: () => Promise.resolve([]) } as unknown as SiteSettingRepository,
     userRepository,
     {
@@ -98,6 +118,23 @@ describe('MediaService.remove — an image an owner role holder wears as avatar'
     expect(error).toBeInstanceOf(MediaInUseException);
     expect((error as MediaInUseException).getResponse()).toMatchObject({
       errorDetail: { violationList: [ownerHolder], violationTotal: 1 },
+    });
+    expect(removedMediaIdList).toEqual([]);
+  });
+});
+
+describe('MediaService.remove — an image a tour shows', () => {
+  it('blocks the removal and names the tour', async () => {
+    const { mediaService, removedMediaIdList } = createService({
+      isWornAsAvatar: false,
+      isShownInTour: true,
+    });
+
+    const error = await mediaService.remove(MEDIA_ID, ACTOR).catch((e: unknown) => e);
+
+    expect(error).toBeInstanceOf(MediaInUseException);
+    expect((error as MediaInUseException).getResponse()).toMatchObject({
+      errorDetail: { violationList: [tourHolder], violationTotal: 1 },
     });
     expect(removedMediaIdList).toEqual([]);
   });

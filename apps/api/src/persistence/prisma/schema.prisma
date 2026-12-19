@@ -25,6 +25,7 @@ model User {
   userVerifications UserVerification[]
   pages             Page[]
   articles          Article[]
+  tours             Tour[]
   media             Media[]
 
   @@index([userRoleId])
@@ -214,6 +215,55 @@ model ContactSubmission {
   @@index([createdAt])
 }
 
+model Booking {
+  id             String   @id @default(uuid())
+  tourId         String?
+  tour           Tour?    @relation(fields: [tourId], references: [id])
+  tourTitle      String
+  departureDate  String
+  adultCount     Int
+  childCount     Int
+  adultUnitPrice Int
+  childUnitPrice Int?
+  customerName   String
+  customerEmail  String
+  customerPhone  String
+  customerNote   String?
+  status         String   @default("PENDING")
+  staffNote      String?
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([tourId])
+  @@index([departureDate])
+  @@index([customerName])
+  @@index([createdAt])
+}
+
+model CustomTourRequest {
+  id                 String   @id @default(uuid())
+  departureDate      String
+  returnDate         String
+  adultCount         Int
+  childCount         Int
+  provinces          String[]
+  tourCategoryTitles String[]
+  hotelStarRating    Int?
+  roomType           String?
+  customerName       String
+  customerEmail      String
+  customerPhone      String
+  customerNote       String?
+  status             String   @default("PENDING")
+  staffNote          String?
+  createdAt          DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([departureDate])
+  @@index([customerName])
+  @@index([createdAt])
+}
+
 model Page {
   id              String   @id @default(uuid())
   title           String
@@ -330,4 +380,89 @@ model ArticleLike {
   likedAt   DateTime @default(now()) @db.Timestamptz(3)
 
   @@unique([articleId, visitorId])
+}
+
+model TourCategory {
+  id                String             @id @default(uuid())
+  title             String
+  content           Json?
+  parentId          String?
+  parent            TourCategory?      @relation("ParentChildrenTourCategory", fields: [parentId], references: [id], onDelete: Restrict)
+  children          TourCategory[]     @relation("ParentChildrenTourCategory")
+  position          Int
+  mainImageKey      String?
+  additionalMedia   Json               @default("{}")
+  slug              String             @unique
+  createdAt         DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime           @updatedAt @db.Timestamptz(3)
+  tourCategoryTours TourCategoryTour[]
+
+  @@unique([parentId, position])
+  @@unique([position], where: { parentId: null })
+}
+
+model TourCategoryTour {
+  id             String       @id @default(uuid())
+  tourCategoryId String
+  tourCategory   TourCategory @relation(fields: [tourCategoryId], references: [id], onDelete: Cascade)
+  tourId         String
+  tour           Tour         @relation(fields: [tourId], references: [id], onDelete: Cascade)
+  position       Int
+
+  @@unique([tourCategoryId, tourId])
+  @@index([tourId])
+}
+
+model Tour {
+  id                String             @id @default(uuid())
+  title             String
+  content           Json?
+  provinces         String[]
+  slug              String             @unique
+  visibility        String             @default("PRIVATE")
+  mainImageKey      String?
+  additionalMedia   Json               @default("{}")
+  durationDays      Float?
+  adultPrice        Int?
+  discountPrice     Int?
+  childPrice        Int?
+  homePosition      Int?
+  likes             Int                @default(0)
+  views             Int                @default(0)
+  author            User?              @relation(fields: [authorUserId], references: [id])
+  authorUserId      String?
+  createdAt         DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime           @updatedAt @db.Timestamptz(3)
+  tourCategoryTours TourCategoryTour[]
+  tourViews         TourView[]
+  tourLikes         TourLike[]
+  bookings          Booking[]
+
+  @@index([title])
+  @@index([createdAt])
+  @@index([updatedAt])
+  @@index([views])
+  @@index([likes])
+  @@index([homePosition])
+}
+
+model TourView {
+  id        String   @id @default(uuid())
+  tourId    String
+  tour      Tour     @relation(fields: [tourId], references: [id], onDelete: Cascade)
+  ipAddress String
+  viewedAt  DateTime @default(now()) @db.Timestamptz(3)
+  viewDate  String
+
+  @@unique([tourId, ipAddress, viewDate])
+}
+
+model TourLike {
+  id        String   @id @default(uuid())
+  tourId    String
+  tour      Tour     @relation(fields: [tourId], references: [id], onDelete: Cascade)
+  visitorId String
+  likedAt   DateTime @default(now()) @db.Timestamptz(3)
+
+  @@unique([tourId, visitorId])
 }

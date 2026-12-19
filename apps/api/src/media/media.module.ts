@@ -7,6 +7,7 @@ import { PageRepositoryModule } from '#src/page/repositories/page-repository.mod
 import { SiteSettingRepositoryModule } from '#src/site-setting/repositories/site-setting-repository.module.js';
 import storageConfig from '#src/storage/storage.config.js';
 import { StorageModule } from '#src/storage/storage.module.js';
+import { TourRepositoryModule } from '#src/tour/repositories/tour-repository.module.js';
 import { UserRepositoryModule } from '#src/user/repositories/user-repository.module.js';
 
 import { MediaCmsController } from './media.cms.controller.js';
@@ -18,6 +19,7 @@ import { MediaRepositoryModule } from './repositories/media-repository.module.js
     MediaRepositoryModule,
     PageRepositoryModule,
     ArticleRepositoryModule,
+    TourRepositoryModule,
     SiteSettingRepositoryModule,
     UserRepositoryModule,
     AuthModule,
