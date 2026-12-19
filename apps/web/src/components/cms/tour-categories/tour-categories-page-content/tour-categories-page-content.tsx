@@ -1,0 +1,147 @@
+'use client';
+
+import type { TourCategoryResponse, UpdateTourCategoryRequest } from '@svntravel/contract';
+import { PERMISSION_ACTION, PERMISSION_RESOURCE } from '@svntravel/permission';
+import { useState, useTransition } from 'react';
+import { LuPlus, LuSave, LuTrash2 } from 'react-icons/lu';
+
+import { updateTourCategoryActionPrivate } from '@/actions/tour-category-actions';
+import { Button } from '@/components/primitive/button/button';
+import { useCurrentActorContext } from '@/providers/cms/current-actor-provider';
+import { useToastContext } from '@/providers/toast-provider';
+import { generateFlatTreeList } from '@/utils/generator/generate-flat-tree-list';
+import { generateTreeList } from '@/utils/generator/generate-tree-list';
+
+import { DeleteTourCategoryDialog } from './delete-tour-category-dialog/delete-tour-category-dialog';
+import styles from './tour-categories-page-content.module.css';
+import {
+  TOUR_CATEGORY_DETAIL_FORM_ID,
+  TourCategoryDetailPane,
+} from './tour-category-detail-pane/tour-category-detail-pane';
+import { TourCategoryFormDialog } from './tour-category-form-dialog/tour-category-form-dialog';
+import { TourCategoryTreeItem } from './tour-category-tree-item/tour-category-tree-item';
+
+interface TourCategoriesPageContentProps {
+  tourCategoryList: TourCategoryResponse[];
+  selectedTourCategoryId?: string;
+}
+
+export function TourCategoriesPageContent({
+  tourCategoryList,
+  selectedTourCategoryId,
+}: TourCategoriesPageContentProps) {
+  const { can } = useCurrentActorContext();
+  const { showToast } = useToastContext();
+  const [isPending, startTransition] = useTransition();
+  const [formError, setFormError] = useState<{
+    tourCategoryId: string;
+    message: string;
+  } | null>(null);
+
+  const flatTourCategoryList = generateFlatTreeList(generateTreeList(tourCategoryList));
+  const selectedTourCategory = flatTourCategoryList.find(
+    (tourCategory) => tourCategory.id === selectedTourCategoryId,
+  );
+
+  function handleSubmit(tourCategoryId: string, input: UpdateTourCategoryRequest) {
+    setFormError(null);
+
+    startTransition(async () => {
+      const response = await updateTourCategoryActionPrivate(tourCategoryId, input);
+
+      if (!response.success) {
+        startTransition(() => setFormError({ tourCategoryId, message: response.error }));
+        return;
+      }
+
+      showToast({ variant: 'success', description: 'Tour category saved.' });
+    });
+  }
+
+  const canCreateTour = can(PERMISSION_ACTION.CREATE, PERMISSION_RESOURCE.TOUR);
+  const canUpdateTour = can(PERMISSION_ACTION.UPDATE, PERMISSION_RESOURCE.TOUR);
+  const canDeleteTour = can(PERMISSION_ACTION.DELETE, PERMISSION_RESOURCE.TOUR);
+  const hasActions =
+    canCreateTour || Boolean(selectedTourCategory && (canUpdateTour || canDeleteTour));
+  const selectedFormError =
+    formError && formError.tourCategoryId === selectedTourCategory?.id
+      ? formError.message
+      : null;
+
+  return (
+    <div className={styles.page}>
+      {hasActions && (
+        <div className={styles.actions}>
+          {canCreateTour && (
+            <TourCategoryFormDialog
+              flatTourCategoryList={flatTourCategoryList}
+              renderTrigger={() => (
+                <Button tone="brand" variant="solid" leftSection={<LuPlus aria-hidden />}>
+                  Add new
+                </Button>
+              )}
+            />
+          )}
+
+          <div className={styles.group}>
+            {selectedTourCategory && canDeleteTour && (
+              <DeleteTourCategoryDialog
+                tourCategory={selectedTourCategory}
+                renderTrigger={() => (
+                  <Button tone="danger" variant="solid" leftSection={<LuTrash2 aria-hidden />}>
+                    Delete
+                  </Button>
+                )}
+              />
+            )}
+
+            {selectedTourCategory && canUpdateTour && (
+              <Button
+                type="submit"
+                form={TOUR_CATEGORY_DETAIL_FORM_ID}
+                isLoading={isPending}
+                tone="brand"
+                variant="solid"
+                leftSection={<LuSave aria-hidden />}
+              >
+                {isPending ? 'Saving…' : 'Save'}
+              </Button>
+            )}
+          </div>
+        </div>
+      )}
+
+      <div className={styles.sections}>
+        <nav className={styles.panel} aria-label="Tour categories">
+          {flatTourCategoryList.length === 0 ? (
+            <p className={styles.empty}>No tour categories yet.</p>
+          ) : (
+            <ul className={styles.list}>
+              {flatTourCategoryList.map((tourCategory) => (
+                <TourCategoryTreeItem
+                  key={tourCategory.id}
+                  tourCategory={tourCategory}
+                  isSelected={tourCategory.id === selectedTourCategory?.id}
+                />
+              ))}
+            </ul>
+          )}
+        </nav>
+
+        <div className={styles.detail}>
+          {selectedTourCategory ? (
+            <TourCategoryDetailPane
+              key={selectedTourCategory.id}
+              tourCategory={selectedTourCategory}
+              flatTourCategoryList={flatTourCategoryList}
+              formError={selectedFormError}
+              onSubmit={(input) => handleSubmit(selectedTourCategory.id, input)}
+            />
+          ) : (
+            <p className={styles.placeholder}>Select a tour category to edit it.</p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

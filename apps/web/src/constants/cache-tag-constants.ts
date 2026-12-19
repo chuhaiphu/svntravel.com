@@ -4,6 +4,7 @@ export const CACHE_TAG = {
   menus: 'menus',
   pages: 'pages',
   siteSettings: 'site-settings',
+  tourCategories: 'tour-categories',
   articleByArticleId: (articleId: string) => `article:${articleId}`,
   articleCategoryByArticleCategoryId: (articleCategoryId: string) =>
     `article-category:${articleCategoryId}`,

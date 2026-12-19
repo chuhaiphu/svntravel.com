@@ -1,0 +1,136 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1rem;
+  background: #ffffff;
+  border: 1px solid var(--cms-gray-300);
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 2px var(--cms-gray-300);
+  container: tour-info-section / inline-size;
+}
+
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.imageField {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  width: min-content;
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.labelRow {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.label {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--cms-gray-600);
+}
+
+.input {
+  width: 100%;
+  color: var(--cms-black);
+  background: #ffffff;
+  border: 1px solid var(--cms-gray-500);
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 2px var(--cms-gray-300);
+  padding: 0.5rem 0.75rem;
+
+  &:focus-visible {
+    border-color: var(--cms-black);
+    outline: var(--cms-focus-ring);
+  }
+
+  &:disabled {
+    color: var(--cms-gray-400);
+    background: var(--cms-gray-50);
+    cursor: not-allowed;
+  }
+}
+
+.error {
+  font-size: var(--text-xs);
+  color: var(--cms-red-700);
+}
+
+.address {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.addressText {
+  min-width: 0;
+  font-size: var(--text-sm);
+  color: var(--cms-gray-600);
+  overflow-wrap: anywhere;
+}
+
+.iconAction {
+  display: inline-flex;
+  flex: none;
+  font-size: var(--icon-sm);
+  color: var(--cms-black);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--cms-yellow-50);
+  }
+
+  &:focus-visible {
+    outline: var(--cms-focus-ring);
+    outline-offset: var(--cms-focus-ring-offset);
+    box-shadow: var(--cms-focus-halo);
+  }
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.85rem;
+}
+
+.control {
+  width: 100%;
+}
+
+.updated {
+  font-size: var(--text-xs);
+  color: var(--cms-gray-600);
+}
+
+@container tour-info-section (width >= 29rem) {
+  .body {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+}
+
+@container tour-info-section (width >= 39rem) {
+  .row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

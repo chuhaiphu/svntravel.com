@@ -4,6 +4,7 @@ import {
 } from '@svntravel/permission';
 import type { IconType } from 'react-icons';
 import {
+  LuCalendar,
   LuFileText,
   LuFolderOpen,
   LuGalleryHorizontalEnd,
@@ -13,9 +14,11 @@ import {
   LuLayoutTemplate,
   LuListChecks,
   LuMail,
+  LuMap,
   LuMenu,
   LuNewspaper,
   LuNotebookPen,
+  LuRoute,
   LuSearch,
   LuSettings,
   LuShare2,
@@ -49,6 +52,37 @@ export const CMS_NAV_ENTRIES: NavEntry[] = [
     href: '/contacts',
     icon: LuInbox,
     resource: PERMISSION_RESOURCE.CONTACT_SUBMISSION,
+  },
+  {
+    label: 'Bookings',
+    href: '/bookings',
+    icon: LuCalendar,
+    resource: PERMISSION_RESOURCE.BOOKING,
+  },
+  {
+    label: 'Custom Tour Requests',
+    href: '/custom-tour-requests',
+    icon: LuRoute,
+    resource: PERMISSION_RESOURCE.CUSTOM_TOUR_REQUEST,
+  },
+  {
+    id: 'tour',
+    heading: 'Tour',
+    icon: LuMap,
+    items: [
+      {
+        label: 'All Tours',
+        href: '/tours',
+        icon: LuListChecks,
+        resource: PERMISSION_RESOURCE.TOUR,
+      },
+      {
+        label: 'Tour Categories',
+        href: '/tour-categories',
+        icon: LuFolderOpen,
+        resource: PERMISSION_RESOURCE.TOUR,
+      },
+    ],
   },
   {
     id: 'topic',

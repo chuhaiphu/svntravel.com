@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { MultiSelect } from '@/components/primitive/multi-select/multi-select';
 import { ProvinceDisplay } from '@/constants/province-constants';
 
-import styles from './article-province-section.module.css';
+import styles from './province-section.module.css';
 
 const PROVINCE_OPTION_LIST = Object.values(PROVINCE).map((province) => ({
   value: province,
@@ -23,19 +23,19 @@ function narrowProvinceOptionList(searchTerm: string) {
     : PROVINCE_OPTION_LIST;
 }
 
-interface ArticleProvinceSectionProps {
+interface ProvinceSectionProps {
   provinces: Province[];
   provincesError?: string;
   disabled: boolean;
   onProvincesChange: (provinces: Province[]) => void;
 }
 
-export function ArticleProvinceSection({
+export function ProvinceSection({
   provinces,
   provincesError,
   disabled,
   onProvincesChange,
-}: ArticleProvinceSectionProps) {
+}: ProvinceSectionProps) {
   const [provinceSearchTerm, setProvinceSearchTerm] = useState('');
 
   function handleProvincesChange(valueList: string[]) {

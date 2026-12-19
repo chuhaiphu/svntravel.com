@@ -1,0 +1,11 @@
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.message {
+  margin: 0;
+  font-size: var(--text-base);
+  color: var(--cms-gray-800);
+}

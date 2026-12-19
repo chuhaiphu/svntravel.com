@@ -252,7 +252,8 @@ export function EmailPageContent({ smtpSetting }: EmailPageContentProps) {
                 Receive email
               </label>
               <Hint ariaLabel="Explain the Receive email field">
-                Contact form submissions are sent to this address.
+                New contact form submissions, bookings and custom tour requests are sent to this
+                address.
               </Hint>
             </div>
             <TextInput

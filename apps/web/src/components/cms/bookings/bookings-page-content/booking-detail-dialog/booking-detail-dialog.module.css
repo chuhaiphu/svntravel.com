@@ -1,0 +1,32 @@
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 13fr);
+  gap: 1rem;
+  align-items: baseline;
+  padding: 0.85rem 0;
+
+  &:first-child {
+    padding-top: 0;
+  }
+
+  &:last-child {
+    padding-bottom: 0;
+  }
+
+  & + & {
+    border-top: 1px solid var(--cms-gray-100);
+  }
+}
+
+.label {
+  font-size: var(--text-sm);
+  color: var(--cms-gray-600);
+}
+
+.value {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  text-align: right;
+  font-size: var(--text-sm);
+  color: var(--cms-gray-800);
+}

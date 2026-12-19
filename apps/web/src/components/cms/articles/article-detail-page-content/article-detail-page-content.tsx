@@ -26,6 +26,7 @@ import {
 } from '@/actions/article-actions';
 import { AdditionalImagesSection } from '@/components/cms/_shared/additional-images-section/additional-images-section';
 import { MediaPickerFormDialog } from '@/components/cms/_shared/media-picker-form-dialog/media-picker-form-dialog';
+import { ProvinceSection } from '@/components/cms/_shared/province-section/province-section';
 import { SeoPreviewSection } from '@/components/cms/_shared/seo-preview-section/seo-preview-section';
 import type { TextEditorHandle } from '@/components/cms/_shared/text-editor/text-editor';
 import { VideoEditorSection } from '@/components/cms/_shared/video-editor-section/video-editor-section';
@@ -51,7 +52,6 @@ import { generateAdditionalMediaFieldValues } from '@/utils/generator/generate-a
 import { ArticleContentSection } from './article-content-section/article-content-section';
 import styles from './article-detail-page-content.module.css';
 import { ArticleInfoSection } from './article-info-section/article-info-section';
-import { ArticleProvinceSection } from './article-province-section/article-province-section';
 
 const ADDITIONAL_IMAGE_TRIGGER_ID_PREFIX = 'additionalImageUrls-';
 const CONTENT_TRIGGER_ID = 'content';
@@ -338,7 +338,7 @@ export function ArticleDetailPageContent({
         }
       />
 
-      <ArticleProvinceSection
+      <ProvinceSection
         provinces={fieldValues.provinces}
         provincesError={fieldErrors.provinces}
         disabled={isDisabled}
