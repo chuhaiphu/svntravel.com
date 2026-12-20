@@ -25,13 +25,8 @@ const nextConfig: NextConfig = {
   },
   images: {
     // For `/_next/image?url=https://cms-media.svntravel.com/a.jpg&w=256&q=75`,
-    // this app downloads a.jpg on the host resolved from https://cms-media.svntravel.com and resizes it.
-    // Next.js blocks hosts that resolve to a private IP by default.
-    // But in our docker-compose.yml extra_hosts configuration,
-    // cms-media.svntravel.com is pointed to the host's private IP.
-    // So for the images to be served successfully, this flag need to be set to "true".
-    // remotePatterns then decides which hosts this app may download from.
-    dangerouslyAllowLocalIP: true,
+    // this app downloads a.jpg from https://cms-media.svntravel.com and resizes it.
+    // remotePatterns decides which hosts this app may download from.
     remotePatterns: [
       {
         protocol: 'http',

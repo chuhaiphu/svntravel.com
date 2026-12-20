@@ -11,12 +11,6 @@ services:
     restart: unless-stopped
     logging:
       driver: local
-    # Docker replaces host-gateway with the Docker host IP,
-    # so /etc/hosts in this container gets a line like "172.17.0.1 cms-media.svntravel.com".
-    # The image optimizer then downloads originals straight from Nginx Proxy Manager on this VPS.
-    # next.config.ts enables images.dangerouslyAllowLocalIP because 172.17.0.1 is a private IP.
-    extra_hosts:
-      cms-media.svntravel.com: host-gateway
     networks:
       - nginx-proxy-manager
 
