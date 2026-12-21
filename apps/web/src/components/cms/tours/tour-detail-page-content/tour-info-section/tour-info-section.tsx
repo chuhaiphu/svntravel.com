@@ -2,6 +2,10 @@
 
 import {
   generateSlug,
+  TOUR_DURATION_DAYS_MAX,
+  TOUR_DURATION_DAYS_MIN,
+  TOUR_DURATION_DAYS_STEP,
+  TOUR_HOME_POSITION_MAX,
   type EmbeddedTourCategoryResponse,
   type TourCategoryResponse,
   type TourResponse,
@@ -19,6 +23,7 @@ import {
 import { CopyButton } from '@/components/primitive/copy-button/copy-button';
 import { Hint } from '@/components/primitive/hint/hint';
 import { MultiSelect } from '@/components/primitive/multi-select/multi-select';
+import { NumberInput } from '@/components/primitive/number-input/number-input';
 import { RequiredMark } from '@/components/primitive/required-mark/required-mark';
 import {
   SingleSelect,
@@ -31,6 +36,7 @@ import { VisibilityOptions } from '@/constants/visibility-constants';
 import { useCurrentActorContext } from '@/providers/cms/current-actor-provider';
 import { useToastContext } from '@/providers/toast-provider';
 import { formatDate } from '@/utils/formatter/format-date';
+import { formatDurationDays } from '@/utils/formatter/format-duration-days';
 import { generateFlatTreeList } from '@/utils/generator/generate-flat-tree-list';
 import { generateTreeList } from '@/utils/generator/generate-tree-list';
 import { generateTreeOptionList } from '@/utils/generator/generate-tree-option-list';
@@ -69,6 +75,37 @@ const generateAuthorOption = (author: NonNullable<TourResponse['author']>): Sele
   label: author.fullName ?? author.email,
 });
 
+const UNSET_OPTION_VALUE = 'NONE';
+
+const DURATION_DAYS_OPTION_COUNT =
+  (TOUR_DURATION_DAYS_MAX - TOUR_DURATION_DAYS_MIN) / TOUR_DURATION_DAYS_STEP + 1;
+
+// Example: the 60 durations run 'Half day', '1 day', '1.5 days' and so on up to '30 days'.
+const DURATION_DAYS_OPTION_LIST = [
+  { value: UNSET_OPTION_VALUE, label: 'Not set' },
+  ...Array.from({ length: DURATION_DAYS_OPTION_COUNT }, (_, index) => {
+    const durationDays = TOUR_DURATION_DAYS_MIN + index * TOUR_DURATION_DAYS_STEP;
+    return { value: String(durationDays), label: formatDurationDays(durationDays) };
+  }),
+];
+
+const HOME_POSITION_OPTION_LIST = [
+  { value: UNSET_OPTION_VALUE, label: 'Not pinned' },
+  ...Array.from({ length: TOUR_HOME_POSITION_MAX }, (_, index) => ({
+    value: String(index + 1),
+    label: String(index + 1),
+  })),
+];
+
+// A select holds string values, so UNSET_OPTION_VALUE stands for a column left empty.
+// Example: null maps to 'NONE', and 1.5 maps to '1.5'.
+const generateOptionValue = (columnValue: number | null) =>
+  columnValue === null ? UNSET_OPTION_VALUE : String(columnValue);
+
+// Example: 'NONE' maps back to null, and '1.5' maps back to 1.5.
+const parseOptionValue = (optionValue: string) =>
+  optionValue === UNSET_OPTION_VALUE ? null : Number(optionValue);
+
 interface TourInfoSectionProps {
   tourCategoryList: TourCategoryResponse[] | null;
   userList: UserResponse[] | null;
@@ -82,6 +119,16 @@ interface TourInfoSectionProps {
   authorUserId: string | null;
   tourCategoryIdList: string[];
   tourCategoryIdListError?: string;
+  durationDays: number | null;
+  durationDaysError?: string;
+  homePosition: number | null;
+  homePositionError?: string;
+  adultPrice: number | null;
+  adultPriceError?: string;
+  discountPrice: number | null;
+  discountPriceError?: string;
+  childPrice: number | null;
+  childPriceError?: string;
   mainImageUrl: string | null;
   updatedAt: string;
   disabled: boolean;
@@ -90,6 +137,11 @@ interface TourInfoSectionProps {
   onVisibilityChange: (visibility: Visibility) => void;
   onAuthorUserIdChange?: (authorUserId: string) => void;
   onTourCategoryIdListChange: (tourCategoryIdList: string[]) => void;
+  onDurationDaysChange: (durationDays: number | null) => void;
+  onHomePositionChange: (homePosition: number | null) => void;
+  onAdultPriceChange: (adultPrice: number | null) => void;
+  onDiscountPriceChange: (discountPrice: number | null) => void;
+  onChildPriceChange: (childPrice: number | null) => void;
   mainImagePickerTrigger?: ImageUploadPickerTrigger;
   onMainImagePickerOpen?: () => void;
   onMainImageChange?: (imageUrl: string | null) => void;
@@ -108,6 +160,16 @@ export function TourInfoSection({
   authorUserId,
   tourCategoryIdList,
   tourCategoryIdListError,
+  durationDays,
+  durationDaysError,
+  homePosition,
+  homePositionError,
+  adultPrice,
+  adultPriceError,
+  discountPrice,
+  discountPriceError,
+  childPrice,
+  childPriceError,
   mainImageUrl,
   updatedAt,
   disabled,
@@ -116,6 +178,11 @@ export function TourInfoSection({
   onVisibilityChange,
   onAuthorUserIdChange,
   onTourCategoryIdListChange,
+  onDurationDaysChange,
+  onHomePositionChange,
+  onAdultPriceChange,
+  onDiscountPriceChange,
+  onChildPriceChange,
   mainImagePickerTrigger,
   onMainImagePickerOpen,
   onMainImageChange,
@@ -125,6 +192,8 @@ export function TourInfoSection({
   const titleId = useId();
   const authorSelectId = useId();
   const categorySelectId = useId();
+  const adultPriceId = useId();
+  const childPriceId = useId();
   const [authorSearchTerm, setAuthorSearchTerm] = useState('');
   const [categorySearchTerm, setCategorySearchTerm] = useState('');
 
@@ -172,6 +241,16 @@ export function TourInfoSection({
     trigger: styles.control,
     error: styles.error,
   };
+
+  const priceClassNames = {
+    wrapper: styles.field,
+    label: styles.label,
+    field: styles.priceField,
+    input: styles.input,
+    error: styles.error,
+  };
+
+  const currencyAdornment = <span className={styles.currency}>VND</span>;
 
   return (
     <section className={styles.section}>
@@ -319,6 +398,83 @@ export function TourInfoSection({
                 placeholder="Select an author"
                 disabled={disabled || !userList || !onAuthorUserIdChange}
                 classNames={selectClassNames}
+              />
+            </div>
+
+            <SingleSelect
+              label="Pin to home"
+              value={generateOptionValue(homePosition)}
+              onValueChange={(value) => onHomePositionChange(parseOptionValue(value))}
+              options={HOME_POSITION_OPTION_LIST}
+              error={homePositionError}
+              disabled={disabled}
+              classNames={selectClassNames}
+            />
+          </div>
+
+          <div className={styles.row}>
+            <SingleSelect
+              label="Duration"
+              value={generateOptionValue(durationDays)}
+              onValueChange={(value) => onDurationDaysChange(parseOptionValue(value))}
+              options={DURATION_DAYS_OPTION_LIST}
+              error={durationDaysError}
+              disabled={disabled}
+              classNames={selectClassNames}
+            />
+
+            <div className={styles.field}>
+              <div className={styles.labelRow}>
+                <label className={styles.label} htmlFor={adultPriceId}>
+                  Adult price
+                </label>
+                <Hint ariaLabel="Explain the Adult price field">
+                  Only public tours with an adult price accept bookings.
+                </Hint>
+              </div>
+              <NumberInput
+                id={adultPriceId}
+                ariaLabel="Adult price"
+                format="integer"
+                value={adultPrice}
+                onValueChange={onAdultPriceChange}
+                error={adultPriceError}
+                disabled={disabled}
+                adornment={currencyAdornment}
+                classNames={priceClassNames}
+              />
+            </div>
+
+            <NumberInput
+              label="Discount price"
+              format="integer"
+              value={discountPrice}
+              onValueChange={onDiscountPriceChange}
+              error={discountPriceError}
+              disabled={disabled}
+              adornment={currencyAdornment}
+              classNames={priceClassNames}
+            />
+
+            <div className={styles.field}>
+              <div className={styles.labelRow}>
+                <label className={styles.label} htmlFor={childPriceId}>
+                  Child price
+                </label>
+                <Hint ariaLabel="Explain the Child price field">
+                  Enter 0 if children travel free. Leave it empty to accept adults only.
+                </Hint>
+              </div>
+              <NumberInput
+                id={childPriceId}
+                ariaLabel="Child price"
+                format="integer"
+                value={childPrice}
+                onValueChange={onChildPriceChange}
+                error={childPriceError}
+                disabled={disabled}
+                adornment={currencyAdornment}
+                classNames={priceClassNames}
               />
             </div>
           </div>

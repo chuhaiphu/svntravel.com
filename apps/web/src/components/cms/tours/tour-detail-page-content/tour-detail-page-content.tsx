@@ -44,7 +44,6 @@ import { generateAdditionalMediaFieldValues } from '@/utils/generator/generate-a
 
 import { TourContentSection } from './tour-content-section/tour-content-section';
 import styles from './tour-detail-page-content.module.css';
-import { TourDetailsSection } from './tour-details-section/tour-details-section';
 import { TourInfoSection } from './tour-info-section/tour-info-section';
 
 const ADDITIONAL_IMAGE_TRIGGER_ID_PREFIX = 'additionalImageUrls-';
@@ -291,6 +290,16 @@ export function TourDetailPageContent({
         authorUserId={fieldValues.authorUserId}
         tourCategoryIdList={fieldValues.tourCategoryIdList}
         tourCategoryIdListError={fieldErrors.tourCategoryIdList}
+        durationDays={fieldValues.durationDays}
+        durationDaysError={fieldErrors.durationDays}
+        homePosition={fieldValues.homePosition}
+        homePositionError={fieldErrors.homePosition}
+        adultPrice={fieldValues.adultPrice}
+        adultPriceError={fieldErrors.adultPrice}
+        discountPrice={fieldValues.discountPrice}
+        discountPriceError={fieldErrors.discountPrice}
+        childPrice={fieldValues.childPrice}
+        childPriceError={fieldErrors.childPrice}
         mainImageUrl={fieldValues.mainImageUrl}
         updatedAt={tour.updatedAt}
         disabled={isDisabled}
@@ -305,6 +314,11 @@ export function TourDetailPageContent({
         onTourCategoryIdListChange={(tourCategoryIdList) =>
           setFieldValue('tourCategoryIdList', tourCategoryIdList)
         }
+        onDurationDaysChange={(durationDays) => setFieldValue('durationDays', durationDays)}
+        onHomePositionChange={(homePosition) => setFieldValue('homePosition', homePosition)}
+        onAdultPriceChange={(adultPrice) => setFieldValue('adultPrice', adultPrice)}
+        onDiscountPriceChange={(discountPrice) => setFieldValue('discountPrice', discountPrice)}
+        onChildPriceChange={(childPrice) => setFieldValue('childPrice', childPrice)}
         mainImagePickerTrigger={
           canUpdateTour ? { handle: pickerHandle, id: 'mainImageUrl' } : undefined
         }
@@ -314,25 +328,6 @@ export function TourDetailPageContent({
         onMainImageChange={
           canUpdateTour ? (imageUrl) => setFieldValue('mainImageUrl', imageUrl) : undefined
         }
-      />
-
-      <TourDetailsSection
-        durationDays={fieldValues.durationDays}
-        durationDaysError={fieldErrors.durationDays}
-        homePosition={fieldValues.homePosition}
-        homePositionError={fieldErrors.homePosition}
-        adultPrice={fieldValues.adultPrice}
-        adultPriceError={fieldErrors.adultPrice}
-        discountPrice={fieldValues.discountPrice}
-        discountPriceError={fieldErrors.discountPrice}
-        childPrice={fieldValues.childPrice}
-        childPriceError={fieldErrors.childPrice}
-        disabled={isDisabled}
-        onDurationDaysChange={(durationDays) => setFieldValue('durationDays', durationDays)}
-        onHomePositionChange={(homePosition) => setFieldValue('homePosition', homePosition)}
-        onAdultPriceChange={(adultPrice) => setFieldValue('adultPrice', adultPrice)}
-        onDiscountPriceChange={(discountPrice) => setFieldValue('discountPrice', discountPrice)}
-        onChildPriceChange={(childPrice) => setFieldValue('childPrice', childPrice)}
       />
 
       <TourContentSection
