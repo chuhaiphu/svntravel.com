@@ -58,7 +58,7 @@ describe('updatePageSchema', () => {
   });
 
   // A page lives at /<slug>, so its slug cannot be the first segment of a landing path.
-  it.each(['tours', 'custom-tour', 'blogs', 'services'])(
+  it.each(['tours', 'custom-tour', 'blogs'])(
     'refuses %p, the first segment of a landing path',
     (slug) => {
       const result = updatePageSchema.safeParse({ slug });
@@ -67,9 +67,12 @@ describe('updatePageSchema', () => {
     },
   );
 
-  it.each(['chu-de', 'nhat-ky'])('accepts %p, since no landing path starts with it', (slug) => {
-    expect(updatePageSchema.safeParse({ slug }).success).toBe(true);
-  });
+  it.each(['services', 'chu-de', 'nhat-ky'])(
+    'accepts %p, since no landing path starts with it',
+    (slug) => {
+      expect(updatePageSchema.safeParse({ slug }).success).toBe(true);
+    },
+  );
 });
 
 describe('pageFilterSchema', () => {

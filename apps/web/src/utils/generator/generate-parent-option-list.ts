@@ -4,20 +4,20 @@ import { generateTreeOptionList, type TreeOptionSource } from './generate-tree-o
 
 /**
  * @param nodeList - Nodes with `id`, `parentId` and `title`, e.g.
- *   `[{ id: 'services', parentId: null, title: 'Services' }, { id: 'visa', parentId: 'services', title: 'Visa' }]`.
- * @param excludedIdSet - Ids the node may not take as its parent, e.g. `new Set(['visa'])`.
+ *   `[{ id: 'destinations', parentId: null, title: 'Destinations' }, { id: 'north', parentId: 'destinations', title: 'North' }]`.
+ * @param excludedIdSet - Ids the node may not take as its parent, e.g. `new Set(['north'])`.
  * @returns `ROOT_PARENT_OPTION` first, then every other node labelled by its title path, e.g.
- *   `[{ value: 'NONE', label: 'None' }, { value: 'services', label: 'Services' }]`.
+ *   `[{ value: 'NONE', label: 'None' }, { value: 'destinations', label: 'Destinations' }]`.
  *
  * @example
  * generateParentOptionList(
  *   [
- *     { id: 'services', parentId: null, title: 'Services' },
- *     { id: 'visa', parentId: 'services', title: 'Visa' },
+ *     { id: 'destinations', parentId: null, title: 'Destinations' },
+ *     { id: 'north', parentId: 'destinations', title: 'North' },
  *   ],
- *   new Set(['visa']),
+ *   new Set(['north']),
  * );
- * // → [{ value: 'NONE', label: 'None' }, { value: 'services', label: 'Services' }]
+ * // → [{ value: 'NONE', label: 'None' }, { value: 'destinations', label: 'Destinations' }]
  */
 export function generateParentOptionList<T extends TreeOptionSource>(
   nodeList: T[],

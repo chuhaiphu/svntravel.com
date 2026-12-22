@@ -8,22 +8,14 @@ interface ErrorResourceTarget {
 export const ERROR_RESOURCE_TARGET_MAP: Record<ErrorResource, ErrorResourceTarget> = {
   [ERROR_RESOURCE.PAGE]: { label: 'Page', href: (id) => `/pages/${id}` },
   [ERROR_RESOURCE.TOUR]: { label: 'Tour', href: (id) => `/tours/${id}` },
-  [ERROR_RESOURCE.TOPIC]: { label: 'Topic', href: (id) => `/topics/${id}` },
-  [ERROR_RESOURCE.SERVICE]: {
-    label: 'Service',
-    href: (id) => `/services/${id}`,
-  },
+  [ERROR_RESOURCE.BLOG]: { label: 'Blog', href: (id) => `/blogs/${id}` },
   [ERROR_RESOURCE.TOUR_CATEGORY]: {
     label: 'Tour category',
     href: (id) => `/tour-categories?id=${id}`,
   },
-  [ERROR_RESOURCE.TOPIC_CATEGORY]: {
-    label: 'Topic category',
-    href: (id) => `/topic-categories?id=${id}`,
-  },
-  [ERROR_RESOURCE.SERVICE_CATEGORY]: {
-    label: 'Service category',
-    href: (id) => `/service-categories?id=${id}`,
+  [ERROR_RESOURCE.BLOG_CATEGORY]: {
+    label: 'Blog category',
+    href: (id) => `/blog-categories?id=${id}`,
   },
   [ERROR_RESOURCE.GENERAL]: { label: 'General', href: () => '/general' },
   [ERROR_RESOURCE.BANNERS]: { label: 'Banners', href: () => '/banners' },

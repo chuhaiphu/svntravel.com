@@ -48,7 +48,7 @@ describe('createTourCategorySchema', () => {
   });
 
   it.each([
-    ['kind', 'TOPIC'],
+    ['kind', 'BLOG'],
     ['additionalMedia', {}],
   ])('refuses %s, which a tour category does not take', (field, value) => {
     const result = createTourCategorySchema.safeParse({
@@ -82,7 +82,7 @@ describe('createTourSchema', () => {
   it.each([
     ['visibility', VISIBILITY.PUBLIC],
     ['additionalMedia', {}],
-    ['kind', 'TOPIC'],
+    ['kind', 'BLOG'],
   ])('refuses %s, which a new tour does not take', (field, value) => {
     const result = createTourSchema.safeParse({ ...CREATE_TOUR_INPUT, [field]: value });
 
@@ -218,7 +218,7 @@ describe('tourFilterSchema', () => {
   );
 
   it('refuses a kind, which a tour does not have', () => {
-    expect(firstIssueCode(tourFilterSchema.safeParse({ kind: 'TOPIC' }))).toBe(
+    expect(firstIssueCode(tourFilterSchema.safeParse({ kind: 'BLOG' }))).toBe(
       'unrecognized_keys',
     );
   });

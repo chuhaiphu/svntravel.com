@@ -17,9 +17,9 @@ const SORTABLE_FIELD_LIST = ['title', 'updatedAt'] as const;
 
 const VISIBILITY_LIST = Object.values(VISIBILITY);
 
-type TopicSortField = (typeof SORTABLE_FIELD_LIST)[number];
+type BlogSortField = (typeof SORTABLE_FIELD_LIST)[number];
 
-interface TopicListParam {
+interface BlogListParam {
   page?: string;
   limit?: string;
   search?: string;
@@ -30,28 +30,28 @@ interface TopicListParam {
   visibility?: string;
 }
 
-interface CmsTopicsPageProps {
-  searchParams: Promise<TopicListParam>;
+interface CmsBlogsPageProps {
+  searchParams: Promise<BlogListParam>;
 }
 
-export default function CmsTopicsPage({ searchParams }: CmsTopicsPageProps) {
+export default function CmsBlogsPage({ searchParams }: CmsBlogsPageProps) {
   return (
     <Suspense fallback={<AppContentSkeleton layout="table" />}>
-      <TopicsSection searchParams={searchParams} />
+      <BlogsSection searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function TopicsSection({ searchParams }: CmsTopicsPageProps) {
+async function BlogsSection({ searchParams }: CmsBlogsPageProps) {
   const currentActorResponse = await getCurrentActorApiPrivate();
   if (!currentActorResponse.data) throw generateApiError(currentActorResponse);
 
-  const canReadTopic = isPermissionGranted(
+  const canReadBlog = isPermissionGranted(
     currentActorResponse.data.ability.permissions,
     PERMISSION_ACTION.READ,
-    PERMISSION_RESOURCE.TOPIC,
+    PERMISSION_RESOURCE.BLOG,
   );
-  if (!canReadTopic) redirect('/');
+  if (!canReadBlog) redirect('/');
 
   const canReadUser = isPermissionGranted(
     currentActorResponse.data.ability.permissions,
@@ -66,7 +66,7 @@ async function TopicsSection({ searchParams }: CmsTopicsPageProps) {
 
   const [articlePageResponse, articleCategoryResponse, userResponse] = await Promise.all([
     getArticlesApiPrivate({
-      kind: ARTICLE_KIND.TOPIC,
+      kind: ARTICLE_KIND.BLOG,
       page: Number(param.page) || undefined,
       limit: Number(param.limit) || undefined,
       search: param.search,
@@ -76,14 +76,14 @@ async function TopicsSection({ searchParams }: CmsTopicsPageProps) {
       authorUserId,
       visibility,
     }),
-    getArticleCategoriesApiPublic(ARTICLE_KIND.TOPIC).catch(() => null),
+    getArticleCategoriesApiPublic(ARTICLE_KIND.BLOG).catch(() => null),
     canReadUser ? getAllUsersApiPrivate({ sortBy: 'fullName', sortOrder: 'asc' }) : undefined,
   ]);
   if (!articlePageResponse.data) throw generateApiError(articlePageResponse);
 
   return (
     <ArticlesPageContent
-      kind={ARTICLE_KIND.TOPIC}
+      kind={ARTICLE_KIND.BLOG}
       articlePage={articlePageResponse.data}
       articleCategoryList={articleCategoryResponse?.data ?? null}
       userList={userResponse?.data ?? null}
@@ -92,7 +92,7 @@ async function TopicsSection({ searchParams }: CmsTopicsPageProps) {
   );
 }
 
-function parseSortBy(value?: string): TopicSortField | undefined {
+function parseSortBy(value?: string): BlogSortField | undefined {
   return SORTABLE_FIELD_LIST.find((field) => field === value);
 }
 

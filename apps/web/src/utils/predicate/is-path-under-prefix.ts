@@ -1,11 +1,11 @@
 /**
- * @param pathname - A URL's path, e.g. `'/cms/topics'`.
+ * @param pathname - A URL's path, e.g. `'/cms/blogs'`.
  * @param pathPrefix - e.g. `'/cms'`.
  * @returns `true` when the path is the prefix itself or a path below it.
  *   The root prefix `'/'` matches only `'/'` itself.
  *
  * @example
- * isPathUnderPrefix('/cms/topics', '/cms');
+ * isPathUnderPrefix('/cms/blogs', '/cms');
  * // → true
  *
  * isPathUnderPrefix('/cms-tips', '/cms');

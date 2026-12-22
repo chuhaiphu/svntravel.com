@@ -1,6 +1,5 @@
 export const ARTICLE_KIND = {
-  TOPIC: 'TOPIC',
-  SERVICE: 'SERVICE',
+  BLOG: 'BLOG',
 } as const;
 
 export type ArticleKind = (typeof ARTICLE_KIND)[keyof typeof ARTICLE_KIND];

@@ -10,40 +10,40 @@ import { ArticleCategoriesPageContent } from '@/components/cms/article-categorie
 import { generateApiError } from '@/utils/generator/generate-api-error';
 import { isPermissionGranted } from '@/utils/predicate/is-permission-granted';
 
-interface TopicCategoryListParam {
+interface BlogCategoryListParam {
   id?: string;
 }
 
-interface CmsTopicCategoriesPageProps {
-  searchParams: Promise<TopicCategoryListParam>;
+interface CmsBlogCategoriesPageProps {
+  searchParams: Promise<BlogCategoryListParam>;
 }
 
-export default function CmsTopicCategoriesPage({ searchParams }: CmsTopicCategoriesPageProps) {
+export default function CmsBlogCategoriesPage({ searchParams }: CmsBlogCategoriesPageProps) {
   return (
     <Suspense fallback={<AppContentSkeleton layout="listDetail" />}>
-      <TopicCategoriesSection searchParams={searchParams} />
+      <BlogCategoriesSection searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function TopicCategoriesSection({ searchParams }: CmsTopicCategoriesPageProps) {
+async function BlogCategoriesSection({ searchParams }: CmsBlogCategoriesPageProps) {
   const currentActorResponse = await getCurrentActorApiPrivate();
   if (!currentActorResponse.data) throw generateApiError(currentActorResponse);
 
-  const canReadTopic = isPermissionGranted(
+  const canReadBlog = isPermissionGranted(
     currentActorResponse.data.ability.permissions,
     PERMISSION_ACTION.READ,
-    PERMISSION_RESOURCE.TOPIC,
+    PERMISSION_RESOURCE.BLOG,
   );
-  if (!canReadTopic) redirect('/');
+  if (!canReadBlog) redirect('/');
 
   const param = await searchParams;
-  const articleCategoriesResponse = await getArticleCategoriesApiPublic(ARTICLE_KIND.TOPIC);
+  const articleCategoriesResponse = await getArticleCategoriesApiPublic(ARTICLE_KIND.BLOG);
   if (!articleCategoriesResponse.data) throw generateApiError(articleCategoriesResponse);
 
   return (
     <ArticleCategoriesPageContent
-      kind={ARTICLE_KIND.TOPIC}
+      kind={ARTICLE_KIND.BLOG}
       articleCategoryList={articleCategoriesResponse.data}
       selectedArticleCategoryId={param.id}
     />

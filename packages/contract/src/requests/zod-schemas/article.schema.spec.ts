@@ -14,9 +14,9 @@ import { BLOCK_POSITION } from '../../constants/block-position.constant.js';
 import { PROVINCE, PROVINCE_COUNT_MAX } from '../../constants/province.constant.js';
 import { VISIBILITY } from '../../constants/visibility.constant.js';
 
-const CREATE_ARTICLE_CATEGORY_INPUT = { title: 'Thủ tục visa', kind: ARTICLE_KIND.SERVICE };
+const CREATE_ARTICLE_CATEGORY_INPUT = { title: 'Cẩm nang du lịch', kind: ARTICLE_KIND.BLOG };
 
-const CREATE_ARTICLE_INPUT = { title: 'Kinh nghiệm du lịch', kind: ARTICLE_KIND.TOPIC };
+const CREATE_ARTICLE_INPUT = { title: 'Kinh nghiệm du lịch', kind: ARTICLE_KIND.BLOG };
 
 const PARAGRAPH = {
   type: 'paragraph',
@@ -56,7 +56,7 @@ const firstIssueCode = (result: z.ZodSafeParseResult<unknown>) =>
 
 describe('createArticleCategorySchema', () => {
   it('asks for a kind', () => {
-    const result = createArticleCategorySchema.safeParse({ title: 'Thủ tục visa' });
+    const result = createArticleCategorySchema.safeParse({ title: 'Cẩm nang du lịch' });
 
     expect(firstIssuePath(result)).toEqual(['kind']);
   });
@@ -108,7 +108,7 @@ describe('updateArticleCategorySchema', () => {
   });
 
   it('refuses a kind in the update body', () => {
-    expect(updateArticleCategorySchema.safeParse({ kind: ARTICLE_KIND.TOPIC }).success).toBe(
+    expect(updateArticleCategorySchema.safeParse({ kind: ARTICLE_KIND.BLOG }).success).toBe(
       false,
     );
   });
@@ -171,7 +171,7 @@ describe('updateArticleSchema', () => {
   });
 
   it('refuses a kind in the update body', () => {
-    expect(updateArticleSchema.safeParse({ kind: ARTICLE_KIND.SERVICE }).success).toBe(false);
+    expect(updateArticleSchema.safeParse({ kind: ARTICLE_KIND.BLOG }).success).toBe(false);
   });
 
   it('accepts a visibility and an additional media', () => {
@@ -219,8 +219,6 @@ describe('publicArticleFilterSchema', () => {
   });
 
   it('accepts a kind alone', () => {
-    expect(publicArticleFilterSchema.safeParse({ kind: ARTICLE_KIND.SERVICE }).success).toBe(
-      true,
-    );
+    expect(publicArticleFilterSchema.safeParse({ kind: ARTICLE_KIND.BLOG }).success).toBe(true);
   });
 });

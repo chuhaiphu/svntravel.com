@@ -9,8 +9,7 @@ import { isSiteActionAllowed } from './is-site-action-allowed.js';
 import type { Access } from '../../constants/access.constant.js';
 
 const PERMISSION_RESOURCE_BY_ARTICLE_KIND: Record<ArticleKind, PermissionResource> = {
-  [ARTICLE_KIND.TOPIC]: PERMISSION_RESOURCE.TOPIC,
-  [ARTICLE_KIND.SERVICE]: PERMISSION_RESOURCE.SERVICE,
+  [ARTICLE_KIND.BLOG]: PERMISSION_RESOURCE.BLOG,
 };
 
 export const isArticleActionAllowed = (

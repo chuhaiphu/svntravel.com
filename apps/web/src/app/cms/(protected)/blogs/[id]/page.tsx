@@ -12,28 +12,28 @@ import { ArticleDetailPageContent } from '@/components/cms/articles/article-deta
 import { generateApiError } from '@/utils/generator/generate-api-error';
 import { isPermissionGranted } from '@/utils/predicate/is-permission-granted';
 
-interface CmsServiceDetailPageProps {
+interface CmsBlogDetailPageProps {
   params: Promise<{ id: string }>;
 }
 
-export default function CmsServiceDetailPage({ params }: CmsServiceDetailPageProps) {
+export default function CmsBlogDetailPage({ params }: CmsBlogDetailPageProps) {
   return (
     <Suspense fallback={<AppContentSkeleton layout="panel" />}>
-      <ServiceDetailSection params={params} />
+      <BlogDetailSection params={params} />
     </Suspense>
   );
 }
 
-async function ServiceDetailSection({ params }: CmsServiceDetailPageProps) {
+async function BlogDetailSection({ params }: CmsBlogDetailPageProps) {
   const currentActorResponse = await getCurrentActorApiPrivate();
   if (!currentActorResponse.data) throw generateApiError(currentActorResponse);
 
-  const canReadService = isPermissionGranted(
+  const canReadBlog = isPermissionGranted(
     currentActorResponse.data.ability.permissions,
     PERMISSION_ACTION.READ,
-    PERMISSION_RESOURCE.SERVICE,
+    PERMISSION_RESOURCE.BLOG,
   );
-  if (!canReadService) redirect('/');
+  if (!canReadBlog) redirect('/');
 
   const canReadUser = isPermissionGranted(
     currentActorResponse.data.ability.permissions,
@@ -43,20 +43,20 @@ async function ServiceDetailSection({ params }: CmsServiceDetailPageProps) {
 
   const { id } = await params;
 
-  const [serviceResponse, serviceCategoriesResponse, userResponse] = await Promise.all([
+  const [blogResponse, blogCategoriesResponse, userResponse] = await Promise.all([
     getArticleApiPrivate(id),
-    getArticleCategoriesApiPublic(ARTICLE_KIND.SERVICE).catch(() => null),
+    getArticleCategoriesApiPublic(ARTICLE_KIND.BLOG).catch(() => null),
     canReadUser ? getAllUsersApiPrivate({ sortBy: 'fullName', sortOrder: 'asc' }) : undefined,
   ]);
-  if (serviceResponse.error === 'ARTICLE_NOT_FOUND') notFound();
-  if (!serviceResponse.data) throw generateApiError(serviceResponse);
-  if (serviceResponse.data.kind !== ARTICLE_KIND.SERVICE) notFound();
+  if (blogResponse.error === 'ARTICLE_NOT_FOUND') notFound();
+  if (!blogResponse.data) throw generateApiError(blogResponse);
+  if (blogResponse.data.kind !== ARTICLE_KIND.BLOG) notFound();
 
   return (
     <ArticleDetailPageContent
-      kind={ARTICLE_KIND.SERVICE}
-      article={serviceResponse.data}
-      articleCategoryList={serviceCategoriesResponse?.data ?? null}
+      kind={ARTICLE_KIND.BLOG}
+      article={blogResponse.data}
+      articleCategoryList={blogCategoriesResponse?.data ?? null}
       userList={userResponse?.data ?? null}
     />
   );

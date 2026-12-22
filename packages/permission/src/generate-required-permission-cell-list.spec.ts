@@ -4,13 +4,13 @@ import { generateRequiredPermissionCellList } from './generate-required-permissi
 import { PERMISSION_ACTION, PERMISSION_RESOURCE } from './permission.constant.js';
 
 const { CREATE, READ, UPDATE } = PERMISSION_ACTION;
-const { MENU, TOPIC, USER, USER_ROLE } = PERMISSION_RESOURCE;
+const { MENU, BLOG, USER, USER_ROLE } = PERMISSION_RESOURCE;
 
 describe('generateRequiredPermissionCellList', () => {
   it('requires nothing for READ of a whole resource', () => {
     const requiredCellList = generateRequiredPermissionCellList({
       action: READ,
-      resource: TOPIC,
+      resource: BLOG,
     });
 
     expect(requiredCellList).toEqual([]);

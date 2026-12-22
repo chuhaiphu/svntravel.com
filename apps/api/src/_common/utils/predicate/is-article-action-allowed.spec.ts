@@ -9,16 +9,15 @@ import { isArticleActionAllowed } from './is-article-action-allowed.js';
 const { READ, UPDATE } = PERMISSION_ACTION;
 
 const writerAccess: Access = {
-  grantedCellKeySet: new Set(['READ:TOPIC', 'UPDATE:TOPIC', 'READ:SERVICE']),
+  grantedCellKeySet: new Set(['READ:BLOG', 'READ:TOUR', 'UPDATE:TOUR']),
 };
 
 describe('isArticleActionAllowed', () => {
-  it('asks the TOPIC cells for a topic', () => {
-    expect(isArticleActionAllowed(writerAccess, UPDATE, ARTICLE_KIND.TOPIC)).toBe(true);
+  it('asks the BLOG cells for a blog', () => {
+    expect(isArticleActionAllowed(writerAccess, READ, ARTICLE_KIND.BLOG)).toBe(true);
   });
 
-  it('asks the SERVICE cells for a service', () => {
-    expect(isArticleActionAllowed(writerAccess, READ, ARTICLE_KIND.SERVICE)).toBe(true);
-    expect(isArticleActionAllowed(writerAccess, UPDATE, ARTICLE_KIND.SERVICE)).toBe(false);
+  it('ignores the cells of another resource', () => {
+    expect(isArticleActionAllowed(writerAccess, UPDATE, ARTICLE_KIND.BLOG)).toBe(false);
   });
 });

@@ -12,17 +12,17 @@ export interface PermissionCell {
 }
 
 /**
- * @param cellList - The cells a role holds, e.g. `[{ action: 'MANAGE', resource: 'SERVICE' }]`.
+ * @param cellList - The cells a role holds, e.g. `[{ action: 'MANAGE', resource: 'BLOG' }]`.
  * @returns The flat `ACTION:RESOURCE` list a client gates its controls with. `MANAGE` stands for
  *   every concrete action and `ALL` for every concrete resource, so neither ever appears in it, e.g.
- *   `['CREATE:SERVICE', 'READ:SERVICE', 'UPDATE:SERVICE', 'DELETE:SERVICE']`.
+ *   `['CREATE:BLOG', 'READ:BLOG', 'UPDATE:BLOG', 'DELETE:BLOG']`.
  *
  * @example
- * expandPermissionCells([{ action: 'READ', resource: 'SERVICE' }]);
- * // → ['READ:SERVICE']
+ * expandPermissionCells([{ action: 'READ', resource: 'BLOG' }]);
+ * // → ['READ:BLOG']
  *
- * expandPermissionCells([{ action: 'MANAGE', resource: 'SERVICE' }]);
- * // → ['CREATE:SERVICE', 'READ:SERVICE', 'UPDATE:SERVICE', 'DELETE:SERVICE']
+ * expandPermissionCells([{ action: 'MANAGE', resource: 'BLOG' }]);
+ * // → ['CREATE:BLOG', 'READ:BLOG', 'UPDATE:BLOG', 'DELETE:BLOG']
  */
 export const expandPermissionCells = (cellList: PermissionCell[]): string[] => {
   const grantedPermissionList: string[] = [];

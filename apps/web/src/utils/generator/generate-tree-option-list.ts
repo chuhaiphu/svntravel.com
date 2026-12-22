@@ -6,20 +6,20 @@ export interface TreeOptionSource {
 
 /**
  * @param nodeList - Nodes with `id`, `parentId` and `title`, e.g.
- *   `[{ id: 'services', parentId: null, title: 'services' }, { id: 'visa', parentId: 'services', title: 'visa' }]`.
+ *   `[{ id: 'destinations', parentId: null, title: 'destinations' }, { id: 'north', parentId: 'destinations', title: 'north' }]`.
  * @returns One option per node in the given order, labelled by its title path, e.g.
- *   `[{ value: 'services', label: 'services' }, { value: 'visa', label: 'services › visa' }]`.
+ *   `[{ value: 'destinations', label: 'destinations' }, { value: 'north', label: 'destinations › north' }]`.
  *
  * @example
  * generateTreeOptionList([
- *   { id: 'services', parentId: null, title: 'services' },
- *   { id: 'visa', parentId: 'services', title: 'visa' },
- *   { id: 'e-visa', parentId: 'visa', title: 'e-visa' },
+ *   { id: 'destinations', parentId: null, title: 'destinations' },
+ *   { id: 'north', parentId: 'destinations', title: 'north' },
+ *   { id: 'ha-giang', parentId: 'north', title: 'ha-giang' },
  * ]);
  * // → [
- * //   { value: 'services', label: 'services' },
- * //   { value: 'visa', label: 'services › visa' },
- * //   { value: 'e-visa', label: 'services › visa › e-visa' },
+ * //   { value: 'destinations', label: 'destinations' },
+ * //   { value: 'north', label: 'destinations › north' },
+ * //   { value: 'ha-giang', label: 'destinations › north › ha-giang' },
  * // ]
  */
 export function generateTreeOptionList<T extends TreeOptionSource>(

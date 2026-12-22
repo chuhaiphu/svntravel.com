@@ -5,18 +5,18 @@ import { generateAccess } from './generate-access.js';
 
 describe('generateAccess', () => {
   it('writes MANAGE out into every action, and ALL into every resource', () => {
-    const { grantedCellKeySet: topicCellKeySet } = generateAccess([
-      { action: PERMISSION_ACTION.MANAGE, resource: PERMISSION_RESOURCE.TOPIC },
+    const { grantedCellKeySet: blogCellKeySet } = generateAccess([
+      { action: PERMISSION_ACTION.MANAGE, resource: PERMISSION_RESOURCE.BLOG },
     ]);
     const { grantedCellKeySet: ownerCellKeySet } = generateAccess([
       { action: PERMISSION_ACTION.MANAGE, resource: PERMISSION_RESOURCE.ALL },
     ]);
 
-    expect([...topicCellKeySet]).toEqual([
-      'CREATE:TOPIC',
-      'READ:TOPIC',
-      'UPDATE:TOPIC',
-      'DELETE:TOPIC',
+    expect([...blogCellKeySet]).toEqual([
+      'CREATE:BLOG',
+      'READ:BLOG',
+      'UPDATE:BLOG',
+      'DELETE:BLOG',
     ]);
     expect(ownerCellKeySet.has('UPDATE:SMTP_SETTING')).toBe(true);
     expect(ownerCellKeySet.has('MANAGE:ALL')).toBe(false);

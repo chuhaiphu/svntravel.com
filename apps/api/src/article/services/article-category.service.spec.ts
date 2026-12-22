@@ -34,7 +34,7 @@ const buildArticleCategory = (
   articleCategoryField: Partial<ArticleCategoryPayload> = {},
 ): ArticleCategoryPayload => ({
   id: articleCategoryId,
-  kind: ARTICLE_KIND.TOPIC,
+  kind: ARTICLE_KIND.BLOG,
   title: 'Travel tips',
   slug: articleCategoryId,
   position: 0,
@@ -54,7 +54,7 @@ const CHILD_CATEGORY = buildArticleCategory('packing', {
 });
 
 const CHILD_VIOLATION: ErrorViolation = {
-  resource: ERROR_RESOURCE.TOPIC_CATEGORY,
+  resource: ERROR_RESOURCE.BLOG_CATEGORY,
   id: 'packing',
   name: 'Packing',
 };
@@ -148,7 +148,7 @@ describe('ArticleCategoryService.findPublicList', () => {
   it('returns every category of the kind with public image URLs', async () => {
     const { articleCategoryService } = createService();
 
-    const articleCategoryList = await articleCategoryService.findPublicList(ARTICLE_KIND.TOPIC);
+    const articleCategoryList = await articleCategoryService.findPublicList(ARTICLE_KIND.BLOG);
 
     expect(articleCategoryList.map((articleCategory) => articleCategory.id)).toEqual([
       'travel-tips',
@@ -163,7 +163,7 @@ describe('ArticleCategoryService.findPublicDetailBySlug', () => {
     const { articleCategoryService } = createService();
 
     await expect(
-      articleCategoryService.findPublicDetailBySlug(ARTICLE_KIND.TOPIC, 'packing'),
+      articleCategoryService.findPublicDetailBySlug(ARTICLE_KIND.BLOG, 'packing'),
     ).resolves.toMatchObject({ id: 'packing', parentId: 'travel-tips' });
   });
 
@@ -171,7 +171,7 @@ describe('ArticleCategoryService.findPublicDetailBySlug', () => {
     const { articleCategoryService } = createService();
 
     await expect(
-      articleCategoryService.findPublicDetailBySlug(ARTICLE_KIND.TOPIC, 'colouring'),
+      articleCategoryService.findPublicDetailBySlug(ARTICLE_KIND.BLOG, 'colouring'),
     ).rejects.toBeInstanceOf(ArticleCategoryNotFoundException);
   });
 });
@@ -182,7 +182,7 @@ describe('ArticleCategoryService.create', () => {
 
     const articleCategory = await articleCategoryService.create(ACTOR, {
       title: 'Styling',
-      kind: ARTICLE_KIND.TOPIC,
+      kind: ARTICLE_KIND.BLOG,
     });
 
     expect(articleCategory.slug).toBe('styling-2');
@@ -195,7 +195,7 @@ describe('ArticleCategoryService.create', () => {
     await expect(
       articleCategoryService.create(ACTOR, {
         title: 'Styling',
-        kind: ARTICLE_KIND.TOPIC,
+        kind: ARTICLE_KIND.BLOG,
         slug: 'styling',
       }),
     ).rejects.toBeInstanceOf(ArticleCategorySlugTakenException);
@@ -207,7 +207,7 @@ describe('ArticleCategoryService.create', () => {
     await expect(
       articleCategoryService.create(ACTOR, {
         title: 'Styling',
-        kind: ARTICLE_KIND.TOPIC,
+        kind: ARTICLE_KIND.BLOG,
         mainImageUrl: `${MEDIA_BASE_URL}missing.jpg`,
       }),
     ).rejects.toBeInstanceOf(MediaNotFoundException);

@@ -6,18 +6,18 @@ import {
 } from './permission.constant.js';
 
 /**
- * @param cell - e.g. `{ action: 'UPDATE', resource: 'TOPIC' }`.
+ * @param cell - e.g. `{ action: 'UPDATE', resource: 'BLOG' }`.
  * @returns The `READ` cells a role must hold to hold this cell: `READ` of the same resource for any
  *   cell other than `READ`, `READ` of the parent for a cell of a part
  *   (`PERMISSION_RESOURCE_PARENT_MAP`), and `READ USER_ROLE` for `CREATE USER`, whose form picks a
- *   role, e.g. `[{ action: 'READ', resource: 'TOPIC' }]`.
+ *   role, e.g. `[{ action: 'READ', resource: 'BLOG' }]`.
  *
  * @example
- * generateRequiredPermissionCellList({ action: 'READ', resource: 'TOPIC' });
+ * generateRequiredPermissionCellList({ action: 'READ', resource: 'BLOG' });
  * // → []
  *
- * generateRequiredPermissionCellList({ action: 'UPDATE', resource: 'TOPIC' });
- * // → [{ action: 'READ', resource: 'TOPIC' }]
+ * generateRequiredPermissionCellList({ action: 'UPDATE', resource: 'BLOG' });
+ * // → [{ action: 'READ', resource: 'BLOG' }]
  *
  * generateRequiredPermissionCellList({ action: 'CREATE', resource: 'USER' });
  * // → [{ action: 'READ', resource: 'USER' }, { action: 'READ', resource: 'USER_ROLE' }]

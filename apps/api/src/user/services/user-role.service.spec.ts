@@ -140,7 +140,7 @@ const buildService = (fixture: ServiceFixture = {}) => {
 const validCreateRequest = {
   name: 'Editor',
   isOwner: false,
-  permissionCellList: [{ action: PERMISSION_ACTION.READ, resource: PERMISSION_RESOURCE.TOPIC }],
+  permissionCellList: [{ action: PERMISSION_ACTION.READ, resource: PERMISSION_RESOURCE.BLOG }],
 };
 
 describe('UserRoleService — an owner role is a role with the Owner flag', () => {
@@ -188,7 +188,7 @@ describe('UserRoleService — an owner role is a role with the Owner flag', () =
       permissionCellList: validCreateRequest.permissionCellList,
     });
 
-    expect(service.writtenPermissionIdListList).toEqual([['READ:TOPIC']]);
+    expect(service.writtenPermissionIdListList).toEqual([['READ:BLOG']]);
   });
 
   it('refuses a holder turning Owner off on their own role, and writes nothing', async () => {

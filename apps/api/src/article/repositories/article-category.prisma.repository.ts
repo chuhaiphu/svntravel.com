@@ -24,8 +24,7 @@ import type { ArticleCategoryPayload } from './article-category.payload.js';
 import { ArticleCategoryRepository } from './article-category.repository.js';
 
 const ERROR_RESOURCE_BY_ARTICLE_KIND: Record<ArticleKind, ErrorResource> = {
-  [ARTICLE_KIND.TOPIC]: ERROR_RESOURCE.TOPIC_CATEGORY,
-  [ARTICLE_KIND.SERVICE]: ERROR_RESOURCE.SERVICE_CATEGORY,
+  [ARTICLE_KIND.BLOG]: ERROR_RESOURCE.BLOG_CATEGORY,
 };
 
 const ARTICLE_CATEGORY_MEDIA_KEY_COLUMN_GROUP = {

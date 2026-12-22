@@ -21,7 +21,7 @@ const CREATE_USER_INPUT = {
   userRoleId: 'role-editor',
 };
 
-const READ_TOPIC_CELL = { action: PERMISSION_ACTION.READ, resource: PERMISSION_RESOURCE.TOPIC };
+const READ_BLOG_CELL = { action: PERMISSION_ACTION.READ, resource: PERMISSION_RESOURCE.BLOG };
 
 const firstIssueMessage = (result: z.ZodSafeParseResult<unknown>) =>
   result.success ? undefined : result.error.issues[0].message;
@@ -141,7 +141,7 @@ describe('createUserRoleSchema — the permission cells', () => {
     const result = createUserRoleSchema.safeParse({
       name: 'Editor',
       isOwner: false,
-      permissionCellList: [READ_TOPIC_CELL, READ_TOPIC_CELL],
+      permissionCellList: [READ_BLOG_CELL, READ_BLOG_CELL],
     });
 
     expect(firstIssueMessage(result)).toBe('Select each permission only once');

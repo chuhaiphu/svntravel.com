@@ -28,8 +28,7 @@ const {
   BOOKING,
   CUSTOM_TOUR_REQUEST,
   TOUR,
-  TOPIC,
-  SERVICE,
+  BLOG,
   PAGE,
   MEDIA,
   USER,
@@ -73,21 +72,12 @@ export const GRANTABLE_PERMISSION_GROUP_LIST: GrantablePermissionGroup[] = [
     ],
   },
   {
-    label: 'Topics',
+    label: 'Blogs',
     permissionList: [
-      { action: READ, resource: TOPIC, label: 'View topics' },
-      { action: CREATE, resource: TOPIC, label: 'Create topics' },
-      { action: UPDATE, resource: TOPIC, label: 'Edit topics' },
-      { action: DELETE, resource: TOPIC, label: 'Delete topics' },
-    ],
-  },
-  {
-    label: 'Services',
-    permissionList: [
-      { action: READ, resource: SERVICE, label: 'View services' },
-      { action: CREATE, resource: SERVICE, label: 'Create services' },
-      { action: UPDATE, resource: SERVICE, label: 'Edit services' },
-      { action: DELETE, resource: SERVICE, label: 'Delete services' },
+      { action: READ, resource: BLOG, label: 'View blogs' },
+      { action: CREATE, resource: BLOG, label: 'Create blogs' },
+      { action: UPDATE, resource: BLOG, label: 'Edit blogs' },
+      { action: DELETE, resource: BLOG, label: 'Delete blogs' },
     ],
   },
   {

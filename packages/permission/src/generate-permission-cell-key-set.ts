@@ -4,23 +4,23 @@ import { generateRequiredPermissionCellList } from './generate-required-permissi
 /**
  * @param previousCellKeySet - The ticked cells before one change, e.g. `new Set(['READ:MENU'])`.
  * @param nextCellKeySet - The ticked cells right after it, e.g.
- *   `new Set(['READ:MENU', 'UPDATE:TOPIC'])`.
+ *   `new Set(['READ:MENU', 'UPDATE:BLOG'])`.
  * @returns The ticked cells to keep: a cell just added brings the cells it requires
  *   (`generateRequiredPermissionCellList`), and a cell just removed takes away every cell that
- *   requires it, e.g. `new Set(['READ:MENU', 'UPDATE:TOPIC', 'READ:TOPIC'])`.
+ *   requires it, e.g. `new Set(['READ:MENU', 'UPDATE:BLOG', 'READ:BLOG'])`.
  *
  * @example
  * generatePermissionCellKeySet(
  *   new Set(['READ:MENU']),
- *   new Set(['READ:MENU', 'UPDATE:TOPIC']),
+ *   new Set(['READ:MENU', 'UPDATE:BLOG']),
  * );
- * // → Set { 'READ:MENU', 'UPDATE:TOPIC', 'READ:TOPIC' }
+ * // → Set { 'READ:MENU', 'UPDATE:BLOG', 'READ:BLOG' }
  *
  * generatePermissionCellKeySet(
- *   new Set(['READ:TOPIC', 'UPDATE:TOPIC', 'DELETE:TOPIC', 'READ:MENU']),
- *   new Set(['UPDATE:TOPIC', 'DELETE:TOPIC', 'READ:MENU']),
+ *   new Set(['READ:BLOG', 'UPDATE:BLOG', 'DELETE:BLOG', 'READ:MENU']),
+ *   new Set(['UPDATE:BLOG', 'DELETE:BLOG', 'READ:MENU']),
  * );
- * // → Set { 'READ:MENU' }  both other cells require READ:TOPIC
+ * // → Set { 'READ:MENU' }  both other cells require READ:BLOG
  */
 export const generatePermissionCellKeySet = (
   previousCellKeySet: ReadonlySet<string>,

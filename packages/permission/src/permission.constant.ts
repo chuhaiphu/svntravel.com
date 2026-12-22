@@ -15,8 +15,7 @@ export const PERMISSION_RESOURCE = {
   USER_ROLE: 'USER_ROLE',
 
   TOUR: 'TOUR',
-  TOPIC: 'TOPIC',
-  SERVICE: 'SERVICE',
+  BLOG: 'BLOG',
   PAGE: 'PAGE',
   MENU: 'MENU',
   MEDIA: 'MEDIA',

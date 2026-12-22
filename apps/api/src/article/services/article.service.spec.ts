@@ -194,7 +194,7 @@ describe('ArticleService.update', () => {
     const authorLookupList: string[] = [];
     const article = {
       id: ARTICLE_ID,
-      kind: ARTICLE_KIND.TOPIC,
+      kind: ARTICLE_KIND.BLOG,
       title: 'Travel tips',
       slug: 'travel-tips',
       mainImageKey: null,

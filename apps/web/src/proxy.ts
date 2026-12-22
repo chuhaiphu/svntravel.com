@@ -35,10 +35,10 @@ type SessionResult = {
 
 export async function proxy(request: NextRequest) {
   // host output (string), the request's `Host` header:
-  // - "cms.svntravel.com"     <- from https://cms.svntravel.com/topics
+  // - "cms.svntravel.com"     <- from https://cms.svntravel.com/blogs
   // - "cms-sup.svntravel.com" <- from https://cms-sup.svntravel.com/login
   // - "svntravel.com"         <- from https://svntravel.com/blogs
-  // - "cms.localhost:3000"    <- from http://cms.localhost:3000/topics
+  // - "cms.localhost:3000"    <- from http://cms.localhost:3000/blogs
   const host = request.headers.get('host') ?? '';
 
   if (host === OPERATOR_HOST) return handleOperatorRequest(request);
@@ -52,14 +52,14 @@ export const config = {
   ],
 };
 
-// "cms.svntravel.com/topics" renders app/cms/(protected)/topics/page.tsx.
+// "cms.svntravel.com/blogs" renders app/cms/(protected)/blogs/page.tsx.
 async function handleCmsRequest(request: NextRequest): Promise<NextResponse> {
   const session = await refreshSession(request, userRefreshAccessTokenApi);
 
   // redirectPath output:
-  // - "/login" <- from pathname: "/topics", signed out
+  // - "/login" <- from pathname: "/blogs", signed out
   // - "/"      <- from pathname: "/login", signed in
-  // - null     <- from pathname: "/topics", signed in
+  // - null     <- from pathname: "/blogs", signed in
   const redirectPath = generateRedirectPath(
     request.nextUrl.pathname,
     session.isAuthenticated,
@@ -111,7 +111,7 @@ async function handleOperatorRequest(request: NextRequest): Promise<NextResponse
 function handleLandingRequest(request: NextRequest): NextResponse {
   // isValidPathPrefix output (boolean):
   // - true  <- from pathname: "/", "/cms-tips", a landing page slug
-  // - false <- from pathname: "/cms", "/cms/topics"
+  // - false <- from pathname: "/cms", "/cms/blogs"
   const isValidPathPrefix = !isPathUnderPrefix(request.nextUrl.pathname, CMS_PATH_PREFIX);
   if (!isValidPathPrefix) return new NextResponse(null, { status: 404 });
 
@@ -226,14 +226,14 @@ function rewriteWithPathPrefix(
   requestHeaders: Headers,
 ): NextResponse {
   // rewrittenUrl output, which is a clone so `request.nextUrl` keeps the URL the browser sent:
-  // - "https://cms.svntravel.com/topics?page=2" <- from request.nextUrl
+  // - "https://cms.svntravel.com/blogs?page=2" <- from request.nextUrl
   const rewrittenUrl = request.nextUrl.clone();
 
-  // rewrittenUrl output after this step, with pathPrefix: "/cms" and pathname: "/topics":
-  // - "https://cms.svntravel.com/cms/topics?page=2"
+  // rewrittenUrl output after this step, with pathPrefix: "/cms" and pathname: "/blogs":
+  // - "https://cms.svntravel.com/cms/blogs?page=2"
   rewrittenUrl.pathname = `${pathPrefix}${rewrittenUrl.pathname}`;
 
-  // Next.js renders the page of "/cms/topics", the URL in the browser keeps "/topics?page=2".
+  // Next.js renders the page of "/cms/blogs", the URL in the browser keeps "/blogs?page=2".
   return NextResponse.rewrite(rewrittenUrl, { request: { headers: requestHeaders } });
 }
 

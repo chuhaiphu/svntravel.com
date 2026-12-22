@@ -145,7 +145,7 @@ describe('PrismaUserRepository — the role question', () => {
         isOwner: true,
         userRolePermissions: [
           {
-            permission: { action: PERMISSION_ACTION.READ, resource: PERMISSION_RESOURCE.TOPIC },
+            permission: { action: PERMISSION_ACTION.READ, resource: PERMISSION_RESOURCE.BLOG },
           },
         ],
       },
@@ -162,14 +162,14 @@ describe('PrismaUserRepository — the role question', () => {
         isOwner: false,
         userRolePermissions: [
           {
-            permission: { action: PERMISSION_ACTION.READ, resource: PERMISSION_RESOURCE.TOPIC },
+            permission: { action: PERMISSION_ACTION.READ, resource: PERMISSION_RESOURCE.BLOG },
           },
         ],
       },
     });
 
     await expect(userRepository.findGrantedPermissionCells(actorId)).resolves.toEqual([
-      { action: PERMISSION_ACTION.READ, resource: PERMISSION_RESOURCE.TOPIC },
+      { action: PERMISSION_ACTION.READ, resource: PERMISSION_RESOURCE.BLOG },
     ]);
   });
 

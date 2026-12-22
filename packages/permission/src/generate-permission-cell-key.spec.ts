@@ -7,9 +7,9 @@ describe('generatePermissionCellKey', () => {
   it('spells a cell the way /auth/user/me spells a permission', () => {
     const cellKey = generatePermissionCellKey({
       action: PERMISSION_ACTION.READ,
-      resource: PERMISSION_RESOURCE.SERVICE,
+      resource: PERMISSION_RESOURCE.BLOG,
     });
 
-    expect(cellKey).toBe('READ:SERVICE');
+    expect(cellKey).toBe('READ:BLOG');
   });
 });

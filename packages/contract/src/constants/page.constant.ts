@@ -13,6 +13,5 @@ export const RESERVED_PAGE_SLUG_SET = new Set([
   'login',
   'maintenance',
   'reset-password',
-  'services',
   'tours',
 ]);

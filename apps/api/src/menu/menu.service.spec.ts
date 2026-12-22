@@ -26,11 +26,11 @@ const buildMenu = (menuId: string, parentId: string | null): MenuPayload => ({
   updatedAt: '2026-01-01T00:00:00.000Z',
 });
 
-const SERVICES_MENU = buildMenu('services', null);
-const VISA_MENU = buildMenu('visa', 'services');
+const DESTINATIONS_MENU = buildMenu('destinations', null);
+const NORTH_MENU = buildMenu('north', 'destinations');
 
 function createService() {
-  const menuList = [SERVICES_MENU, VISA_MENU];
+  const menuList = [DESTINATIONS_MENU, NORTH_MENU];
   const writeList: string[] = [];
 
   const menuRepository = {
@@ -78,7 +78,7 @@ describe('MenuService.findPublicTree', () => {
     const menuTreeList = await menuService.findPublicTree();
 
     expect(menuTreeList).toMatchObject([
-      { id: 'services', children: [{ id: 'visa', children: [] }] },
+      { id: 'destinations', children: [{ id: 'north', children: [] }] },
     ]);
   });
 });
@@ -87,7 +87,7 @@ describe('MenuService.findOne', () => {
   it('returns the menu', async () => {
     const { menuService } = createService();
 
-    await expect(menuService.findOne('visa', ACTOR)).resolves.toEqual(VISA_MENU);
+    await expect(menuService.findOne('north', ACTOR)).resolves.toEqual(NORTH_MENU);
   });
 });
 
@@ -95,9 +95,9 @@ describe('MenuService.create', () => {
   it('creates a menu under its parent, after the last child', async () => {
     const { menuService, writeList } = createService();
 
-    await menuService.create(ACTOR, { title: 'colouring', parentId: 'services' });
+    await menuService.create(ACTOR, { title: 'colouring', parentId: 'destinations' });
 
-    expect(writeList).toEqual(['create colouring under services at 1']);
+    expect(writeList).toEqual(['create colouring under destinations at 1']);
   });
 
   it('answers MENU_NOT_FOUND for a parent that does not exist, and writes nothing', async () => {
@@ -114,16 +114,16 @@ describe('MenuService.update', () => {
   it('moves a menu to the top level, after the last one there', async () => {
     const { menuService, writeList } = createService();
 
-    await menuService.update('visa', ACTOR, { parentId: null });
+    await menuService.update('north', ACTOR, { parentId: null });
 
-    expect(writeList).toEqual(['move visa under null at 1', 'update visa']);
+    expect(writeList).toEqual(['move north under null at 1', 'update north']);
   });
 
   it('answers MENU_CYCLE for a move under its own descendant, and writes nothing', async () => {
     const { menuService, writeList } = createService();
 
     await expect(
-      menuService.update('services', ACTOR, { parentId: 'visa' }),
+      menuService.update('destinations', ACTOR, { parentId: 'north' }),
     ).rejects.toBeInstanceOf(MenuCycleException);
     expect(writeList).toEqual([]);
   });
@@ -133,8 +133,8 @@ describe('MenuService.remove', () => {
   it('removes the menu', async () => {
     const { menuService, writeList } = createService();
 
-    await menuService.remove('visa', ACTOR);
+    await menuService.remove('north', ACTOR);
 
-    expect(writeList).toEqual(['remove visa']);
+    expect(writeList).toEqual(['remove north']);
   });
 });

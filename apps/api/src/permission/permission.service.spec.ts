@@ -10,10 +10,10 @@ import type { PermissionCellPayload } from './repositories/permission.payload.js
 
 const tableCellList: PermissionCellPayload[] = [
   { resource: PERMISSION_RESOURCE.ALL, action: PERMISSION_ACTION.MANAGE },
-  { resource: PERMISSION_RESOURCE.TOPIC, action: PERMISSION_ACTION.DELETE },
-  { resource: PERMISSION_RESOURCE.TOPIC, action: PERMISSION_ACTION.CREATE },
-  { resource: PERMISSION_RESOURCE.TOPIC, action: PERMISSION_ACTION.READ },
-  { resource: PERMISSION_RESOURCE.TOPIC, action: PERMISSION_ACTION.UPDATE },
+  { resource: PERMISSION_RESOURCE.BLOG, action: PERMISSION_ACTION.DELETE },
+  { resource: PERMISSION_RESOURCE.BLOG, action: PERMISSION_ACTION.CREATE },
+  { resource: PERMISSION_RESOURCE.BLOG, action: PERMISSION_ACTION.READ },
+  { resource: PERMISSION_RESOURCE.BLOG, action: PERMISSION_ACTION.UPDATE },
   { resource: PERMISSION_RESOURCE.CONTACT_SUBMISSION, action: PERMISSION_ACTION.READ },
 ];
 
@@ -54,15 +54,15 @@ describe('PermissionService.findAll', () => {
     const { service } = buildService();
     const permissionGroupList = await service.findAll();
 
-    expect(permissionGroupList.map((group) => group.label)).toEqual(['Contacts', 'Topics']);
+    expect(permissionGroupList.map((group) => group.label)).toEqual(['Contacts', 'Blogs']);
   });
 
   it('orders the permissions the way the catalogue does, whatever order the rows arrive in', async () => {
     const { service } = buildService();
     const permissionGroupList = await service.findAll();
-    const topicGroup = permissionGroupList.find((group) => group.label === 'Topics');
+    const blogGroup = permissionGroupList.find((group) => group.label === 'Blogs');
 
-    expect(topicGroup?.permissionList.map((permission) => permission.action)).toEqual([
+    expect(blogGroup?.permissionList.map((permission) => permission.action)).toEqual([
       'READ',
       'CREATE',
       'UPDATE',
@@ -113,7 +113,7 @@ describe('PermissionService.assertCellListGrantable', () => {
 
     await expect(
       service.assertCellListGrantable([
-        { action: PERMISSION_ACTION.READ, resource: PERMISSION_RESOURCE.TOPIC },
+        { action: PERMISSION_ACTION.READ, resource: PERMISSION_RESOURCE.BLOG },
       ]),
     ).resolves.toBeUndefined();
   });
@@ -149,7 +149,7 @@ describe('PermissionService.assertCellListGrantable', () => {
 
     await expect(
       service.assertCellListGrantable([
-        { action: PERMISSION_ACTION.UPDATE, resource: PERMISSION_RESOURCE.TOPIC },
+        { action: PERMISSION_ACTION.UPDATE, resource: PERMISSION_RESOURCE.BLOG },
       ]),
     ).rejects.toThrow(UserRolePermissionReadRequiredException);
   });
@@ -159,8 +159,8 @@ describe('PermissionService.assertCellListGrantable', () => {
 
     await expect(
       service.assertCellListGrantable([
-        { action: PERMISSION_ACTION.READ, resource: PERMISSION_RESOURCE.TOPIC },
-        { action: PERMISSION_ACTION.UPDATE, resource: PERMISSION_RESOURCE.TOPIC },
+        { action: PERMISSION_ACTION.READ, resource: PERMISSION_RESOURCE.BLOG },
+        { action: PERMISSION_ACTION.UPDATE, resource: PERMISSION_RESOURCE.BLOG },
       ]),
     ).resolves.toBeUndefined();
   });

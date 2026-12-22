@@ -9,7 +9,7 @@ import {
 } from './permission.constant.js';
 
 const { CREATE, READ, UPDATE, DELETE, MANAGE } = PERMISSION_ACTION;
-const { ALL, TOPIC, USER } = PERMISSION_RESOURCE;
+const { ALL, BLOG, USER } = PERMISSION_RESOURCE;
 
 const GRANTABLE_CELL_TOTAL =
   RESOURCE_LIST_EXCLUDING_ALL.length * ACTION_LIST_EXCLUDING_MANAGE.length;
@@ -21,15 +21,15 @@ describe('expandPermissionCells', () => {
     expect(permissionList).toHaveLength(GRANTABLE_CELL_TOTAL);
     expect(permissionList.some((permission) => permission.includes(MANAGE))).toBe(false);
     expect(permissionList.some((permission) => permission.includes(ALL))).toBe(false);
-    expect(permissionList).toContain(`${UPDATE}:${TOPIC}`);
+    expect(permissionList).toContain(`${UPDATE}:${BLOG}`);
   });
 
   it('lets MANAGE cover every action on one resource', () => {
-    expect(expandPermissionCells([{ action: MANAGE, resource: TOPIC }])).toEqual([
-      `${CREATE}:${TOPIC}`,
-      `${READ}:${TOPIC}`,
-      `${UPDATE}:${TOPIC}`,
-      `${DELETE}:${TOPIC}`,
+    expect(expandPermissionCells([{ action: MANAGE, resource: BLOG }])).toEqual([
+      `${CREATE}:${BLOG}`,
+      `${READ}:${BLOG}`,
+      `${UPDATE}:${BLOG}`,
+      `${DELETE}:${BLOG}`,
     ]);
   });
 
@@ -41,8 +41,8 @@ describe('expandPermissionCells', () => {
   });
 
   it('returns the cells a narrow role holds, and only those', () => {
-    expect(expandPermissionCells([{ action: READ, resource: TOPIC }])).toEqual([
-      `${READ}:${TOPIC}`,
+    expect(expandPermissionCells([{ action: READ, resource: BLOG }])).toEqual([
+      `${READ}:${BLOG}`,
     ]);
   });
 

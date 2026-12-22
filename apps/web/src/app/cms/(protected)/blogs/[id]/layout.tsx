@@ -11,14 +11,14 @@ import {
 
 import styles from './layout.module.css';
 
-const TOPIC_LIST_HREF = CMS_ARTICLES_PATH_BY_ARTICLE_KIND[ARTICLE_KIND.TOPIC] as Route;
+const BLOG_LIST_HREF = CMS_ARTICLES_PATH_BY_ARTICLE_KIND[ARTICLE_KIND.BLOG] as Route;
 
-export default function CmsTopicDetailLayout({ children }: { children: ReactNode }) {
+export default function CmsBlogDetailLayout({ children }: { children: ReactNode }) {
   return (
     <>
-      <Link href={TOPIC_LIST_HREF} className={styles.back}>
+      <Link href={BLOG_LIST_HREF} className={styles.back}>
         <LuArrowLeft aria-hidden />
-        {ArticleKindPluralDisplay[ARTICLE_KIND.TOPIC]}
+        {ArticleKindPluralDisplay[ARTICLE_KIND.BLOG]}
       </Link>
 
       {children}

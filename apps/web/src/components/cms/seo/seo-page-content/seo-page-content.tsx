@@ -51,7 +51,7 @@ const CRAWLER_FILE_LIST = [
     name: 'sitemap.xml',
     href: `${SITE_BASE_URL}/sitemap.xml`,
     description:
-      'Lists the home page, pages, topics, services and their categories for search engines.',
+      'Lists the home page, pages, tours, blogs and their categories for search engines.',
   },
   {
     name: 'robots.txt',

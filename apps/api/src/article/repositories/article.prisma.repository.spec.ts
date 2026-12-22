@@ -33,14 +33,14 @@ describe('PrismaArticleRepository — the author filter', () => {
   });
 
   it('keeps every author when the caller names none', async () => {
-    await articleRepository.findAll({ filter: { kind: ARTICLE_KIND.TOPIC } }, 1, 10);
+    await articleRepository.findAll({ filter: { kind: ARTICLE_KIND.BLOG } }, 1, 10);
 
     expect(readArgs(tableMock.article.findMany).where.author).toBeUndefined();
   });
 
   it('narrows to the named author', async () => {
     await articleRepository.findAll(
-      { filter: { kind: ARTICLE_KIND.TOPIC, authorUserId: 'user-1' } },
+      { filter: { kind: ARTICLE_KIND.BLOG, authorUserId: 'user-1' } },
       1,
       10,
     );
