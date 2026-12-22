@@ -12,13 +12,13 @@ import {
   signInSchema,
 } from './auth.schema.js';
 
-const SIGN_IN_INPUT = { email: 'mai@svntravel.com', password: 'Jena@2026' };
+const SIGN_IN_INPUT = { email: 'mai@svntravel.com', password: 'Tour@2026' };
 
-const CHANGE_PASSWORD_INPUT = { currentPassword: 'Jena@2026', newPassword: 'Jena@2027' };
+const CHANGE_PASSWORD_INPUT = { currentPassword: 'Tour@2026', newPassword: 'Tour@2027' };
 
 const REQUEST_EMAIL_CHANGE_INPUT = {
   email: 'mai.nguyen@svntravel.com',
-  currentPassword: 'Jena@2026',
+  currentPassword: 'Tour@2026',
 };
 
 const firstIssueMessage = (result: z.ZodSafeParseResult<unknown>) =>
@@ -71,7 +71,7 @@ describe('resetPasswordLinkSchema', () => {
   it('rejects a new password shorter than 8 characters', () => {
     const result = resetPasswordLinkSchema.safeParse({
       token: 'reset-token',
-      newPassword: 'Jena@26',
+      newPassword: 'Tour@26',
     });
 
     expect(firstIssueMessage(result)).toBe('Password must be 8 characters or more');
@@ -80,7 +80,7 @@ describe('resetPasswordLinkSchema', () => {
   it('accepts a new password of 8 characters', () => {
     const result = resetPasswordLinkSchema.safeParse({
       token: 'reset-token',
-      newPassword: 'Jena@202',
+      newPassword: 'Tour@202',
     });
 
     expect(result.success).toBe(true);
@@ -90,7 +90,7 @@ describe('resetPasswordLinkSchema', () => {
 describe('changePasswordSchema', () => {
   it.each([
     ['currentPassword', '', 'Enter your current password'],
-    ['newPassword', 'Jena@26', 'Password must be 8 characters or more'],
+    ['newPassword', 'Tour@26', 'Password must be 8 characters or more'],
   ])('answers %s sent as %p', (field, value, message) => {
     const result = changePasswordSchema.safeParse({ ...CHANGE_PASSWORD_INPUT, [field]: value });
 

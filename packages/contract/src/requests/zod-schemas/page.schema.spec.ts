@@ -67,7 +67,7 @@ describe('updatePageSchema', () => {
     },
   );
 
-  it.each(['services', 'chu-de', 'nhat-ky'])(
+  it.each(['services', 'about-us', 'contact'])(
     'accepts %p, since no landing path starts with it',
     (slug) => {
       expect(updatePageSchema.safeParse({ slug }).success).toBe(true);

@@ -171,22 +171,22 @@ describe('ArticleCategoryService.findPublicDetailBySlug', () => {
     const { articleCategoryService } = createService();
 
     await expect(
-      articleCategoryService.findPublicDetailBySlug(ARTICLE_KIND.BLOG, 'colouring'),
+      articleCategoryService.findPublicDetailBySlug(ARTICLE_KIND.BLOG, 'trekking'),
     ).rejects.toBeInstanceOf(ArticleCategoryNotFoundException);
   });
 });
 
 describe('ArticleCategoryService.create', () => {
   it('gives a title whose slug is taken the next free slug', async () => {
-    const { articleCategoryService, writeList } = createService({ takenSlugList: ['styling'] });
+    const { articleCategoryService, writeList } = createService({ takenSlugList: ['cuisine'] });
 
     const articleCategory = await articleCategoryService.create(ACTOR, {
-      title: 'Styling',
+      title: 'Cuisine',
       kind: ARTICLE_KIND.BLOG,
     });
 
-    expect(articleCategory.slug).toBe('styling-2');
-    expect(writeList).toEqual(['create styling-2']);
+    expect(articleCategory.slug).toBe('cuisine-2');
+    expect(writeList).toEqual(['create cuisine-2']);
   });
 
   it('answers ARTICLE_CATEGORY_SLUG_TAKEN when another write takes the slug first', async () => {
@@ -194,9 +194,9 @@ describe('ArticleCategoryService.create', () => {
 
     await expect(
       articleCategoryService.create(ACTOR, {
-        title: 'Styling',
+        title: 'Cuisine',
         kind: ARTICLE_KIND.BLOG,
-        slug: 'styling',
+        slug: 'cuisine',
       }),
     ).rejects.toBeInstanceOf(ArticleCategorySlugTakenException);
   });
@@ -206,7 +206,7 @@ describe('ArticleCategoryService.create', () => {
 
     await expect(
       articleCategoryService.create(ACTOR, {
-        title: 'Styling',
+        title: 'Cuisine',
         kind: ARTICLE_KIND.BLOG,
         mainImageUrl: `${MEDIA_BASE_URL}missing.jpg`,
       }),

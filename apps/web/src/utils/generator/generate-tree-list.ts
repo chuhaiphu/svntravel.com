@@ -8,20 +8,20 @@ export type TreeNode<T extends TreeNodeSource> = T & { children: TreeNode<T>[] }
 
 /**
  * @param nodeList - Flat nodes with `id`, `parentId` and `position`, e.g.
- *   `[{ id: 'e-visa', parentId: 'visa', position: 0 }, { id: 'visa', parentId: null, position: 0 }]`.
+ *   `[{ id: 'ha-giang', parentId: 'north', position: 0 }, { id: 'north', parentId: null, position: 0 }]`.
  * @returns The root nodes, each holding its `children`, every level sorted by `position`; a node
  *   whose parent is missing becomes a root, e.g.
- *   `[{ id: 'visa', …, children: [{ id: 'e-visa', …, children: [] }] }]`.
+ *   `[{ id: 'north', …, children: [{ id: 'ha-giang', …, children: [] }] }]`.
  *
  * @example
  * generateTreeList([
- *   { id: 'e-visa', parentId: 'visa', position: 0 },
- *   { id: 'visa', parentId: null, position: 0 },
+ *   { id: 'ha-giang', parentId: 'north', position: 0 },
+ *   { id: 'north', parentId: null, position: 0 },
  * ]);
  * // → [
  * //   {
- * //     id: 'visa', parentId: null, position: 0,
- * //     children: [{ id: 'e-visa', parentId: 'visa', position: 0, children: [] }],
+ * //     id: 'north', parentId: null, position: 0,
+ * //     children: [{ id: 'ha-giang', parentId: 'north', position: 0, children: [] }],
  * //   },
  * // ]
  */

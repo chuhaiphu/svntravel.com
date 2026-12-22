@@ -95,16 +95,16 @@ describe('MenuService.create', () => {
   it('creates a menu under its parent, after the last child', async () => {
     const { menuService, writeList } = createService();
 
-    await menuService.create(ACTOR, { title: 'colouring', parentId: 'destinations' });
+    await menuService.create(ACTOR, { title: 'south', parentId: 'destinations' });
 
-    expect(writeList).toEqual(['create colouring under destinations at 1']);
+    expect(writeList).toEqual(['create south under destinations at 1']);
   });
 
   it('answers MENU_NOT_FOUND for a parent that does not exist, and writes nothing', async () => {
     const { menuService, writeList } = createService();
 
     await expect(
-      menuService.create(ACTOR, { title: 'colouring', parentId: 'pricing' }),
+      menuService.create(ACTOR, { title: 'south', parentId: 'pricing' }),
     ).rejects.toBeInstanceOf(MenuNotFoundException);
     expect(writeList).toEqual([]);
   });

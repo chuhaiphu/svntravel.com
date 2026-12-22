@@ -16,7 +16,7 @@ import { PASSWORD_MAX_LENGTH } from '../../constants/auth.constant.js';
 
 const CREATE_USER_INPUT = {
   email: 'mai@svntravel.com',
-  password: 'Jena@2026',
+  password: 'Tour@2026',
   fullName: 'Nguyễn Thị Mai',
   userRoleId: 'role-editor',
 };
@@ -34,7 +34,7 @@ describe('createUserSchema', () => {
     ['fullName', '   ', 'Enter a full name'],
     ['userRoleId', '', 'Select a role'],
     ['email', 'mai@', 'Enter an email address in the correct format'],
-    ['password', 'Jena@26', 'Password must be 8 characters or more'],
+    ['password', 'Tour@26', 'Password must be 8 characters or more'],
   ])('answers %s sent as %p', (field, value, message) => {
     const result = createUserSchema.safeParse({ ...CREATE_USER_INPUT, [field]: value });
 
@@ -75,12 +75,12 @@ describe('changeUserEmailSchema', () => {
 
 describe('resetUserPasswordSchema', () => {
   it.each([
-    ['newPassword', 'Jena@26', 'Password must be 8 characters or more'],
+    ['newPassword', 'Tour@26', 'Password must be 8 characters or more'],
     ['currentPassword', '', 'Enter your current password'],
   ])('answers %s sent as %p', (field, value, message) => {
     const result = resetUserPasswordSchema.safeParse({
-      newPassword: 'Jena@2027',
-      currentPassword: 'Jena@2026',
+      newPassword: 'Tour@2027',
+      currentPassword: 'Tour@2026',
       [field]: value,
     });
 
