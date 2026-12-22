@@ -76,6 +76,8 @@ export function SocialsPageContent({ siteSetting }: SocialsPageContentProps) {
       [SOCIAL_PLATFORM.WHATSAPP]: generateSavedUrl(SOCIAL_PLATFORM.WHATSAPP),
       [SOCIAL_PLATFORM.ZALO]: generateSavedUrl(SOCIAL_PLATFORM.ZALO),
       [SOCIAL_PLATFORM.MESSENGER]: generateSavedUrl(SOCIAL_PLATFORM.MESSENGER),
+      [SOCIAL_PLATFORM.VIATOR]: generateSavedUrl(SOCIAL_PLATFORM.VIATOR),
+      [SOCIAL_PLATFORM.TRIPADVISOR]: generateSavedUrl(SOCIAL_PLATFORM.TRIPADVISOR),
     },
     validateSocialFields,
   );

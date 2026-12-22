@@ -10,6 +10,8 @@ export const SOCIAL_PLATFORM = {
   WHATSAPP: 'WHATSAPP',
   ZALO: 'ZALO',
   MESSENGER: 'MESSENGER',
+  VIATOR: 'VIATOR',
+  TRIPADVISOR: 'TRIPADVISOR',
 } as const;
 
 export type SocialPlatform = (typeof SOCIAL_PLATFORM)[keyof typeof SOCIAL_PLATFORM];

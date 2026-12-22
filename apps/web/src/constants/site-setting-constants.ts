@@ -16,4 +16,6 @@ export const SocialPlatformDisplay: Record<SocialPlatform, string> = {
   [SOCIAL_PLATFORM.WHATSAPP]: 'WhatsApp',
   [SOCIAL_PLATFORM.ZALO]: 'Zalo',
   [SOCIAL_PLATFORM.MESSENGER]: 'Messenger',
+  [SOCIAL_PLATFORM.VIATOR]: 'Viator',
+  [SOCIAL_PLATFORM.TRIPADVISOR]: 'Tripadvisor',
 };
