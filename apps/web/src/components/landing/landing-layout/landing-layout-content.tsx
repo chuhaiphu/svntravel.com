@@ -20,7 +20,7 @@ export function LandingLayoutContent({ children, siteSetting }: LandingLayoutCon
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: siteName,
-    alternateName: 'SVN Travel',
+    alternateName: 'Svntravel',
     url: `${SITE_BASE_URL}/`,
   };
 

@@ -20,4 +20,4 @@ export const CMS_HOST = `${CMS_SUBDOMAIN}.${SITE_HOST}`;
 export const CMS_ORIGIN = `${new URL(siteBaseUrl).protocol}//${CMS_HOST}`;
 export const OPERATOR_HOST = `${OPERATOR_SUBDOMAIN}.${SITE_HOST}`;
 
-export const CMS_TITLE = 'SVN Travel CMS';
+export const CMS_TITLE = 'Svntravel CMS';

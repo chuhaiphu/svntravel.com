@@ -22,7 +22,7 @@ const SMTP_SETTING: SmtpSettingPayload = {
   secure: false,
   username: 'contact@svntravel.com',
   hasPassword: true,
-  fromName: 'SVN Travel',
+  fromName: 'Svntravel',
   fromEmail: 'contact@svntravel.com',
   receiveEmail: null,
   updatedAt: '2026-01-01T00:00:00.000Z',
@@ -33,7 +33,7 @@ const REPLACE_SMTP_SETTING_REQUEST = {
   port: 587,
   secure: false,
   username: 'contact@svntravel.com',
-  fromName: 'SVN Travel',
+  fromName: 'Svntravel',
   fromEmail: 'contact@svntravel.com',
   receiveEmail: null,
 };

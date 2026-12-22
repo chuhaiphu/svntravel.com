@@ -1,6 +1,6 @@
 import { SOCIAL_PLATFORM, type SocialPlatform } from '@svntravel/contract';
 
-export const FALLBACK_SITE_NAME = 'SVN Travel';
+export const FALLBACK_SITE_NAME = 'Svntravel';
 
 export const FALLBACK_SEO_DESCRIPTION = 'Tours and travel services across Vietnam.';
 

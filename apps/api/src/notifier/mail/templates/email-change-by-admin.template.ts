@@ -4,7 +4,7 @@ export function renderEmailChangeByAdmin(newEmail: string): RenderedEmailBody {
   const html = `<!doctype html>
 <html lang="vi">
   <body style="margin:0;padding:24px;background:#f5f5f5;font-family:Arial,Helvetica,sans-serif;color:#121212;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:12px;border-top:3px solid #171717;padding:32px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:12px;border-top:3px solid #0b2e38;padding:32px;">
       <tr>
         <td>
           <h1 style="margin:0 0 16px;font-size:20px;color:#121212;">Email đăng nhập đã được đổi</h1>

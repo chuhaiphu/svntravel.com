@@ -22,7 +22,7 @@ export async function CmsAppLayoutContent({ children }: { children: ReactNode })
   const isOperator = actorResponse.data.kind === ACTOR_KIND.OPERATOR;
   const brand = (
     <>
-      SVN Travel
+      Svntravel
       {isOperator && (
         <ImShield className={styles.operatorShield} role="img" aria-label="Operator" />
       )}

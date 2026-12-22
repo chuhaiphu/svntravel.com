@@ -4,7 +4,7 @@ export function renderAccountCreated(email: string, loginUrl: string): RenderedE
   const html = `<!doctype html>
 <html lang="vi">
   <body style="margin:0;padding:24px;background:#f5f5f5;font-family:Arial,Helvetica,sans-serif;color:#121212;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:12px;border-top:3px solid #171717;padding:32px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:12px;border-top:3px solid #0b2e38;padding:32px;">
       <tr>
         <td>
           <h1 style="margin:0 0 16px;font-size:20px;color:#121212;">Tài khoản của bạn đã được tạo</h1>
@@ -19,7 +19,7 @@ export function renderAccountCreated(email: string, loginUrl: string): RenderedE
             </tr>
           </table>
           <p style="margin:0 0 24px;text-align:center;">
-            <a href="${loginUrl}" style="display:inline-block;padding:12px 24px;background:#171717;color:#ffffff;border-radius:8px;font-size:14px;font-weight:600;text-decoration:none;">
+            <a href="${loginUrl}" style="display:inline-block;padding:12px 24px;background:#0b2e38;color:#ffffff;border-radius:8px;font-size:14px;font-weight:600;text-decoration:none;">
               Đăng nhập
             </a>
           </p>

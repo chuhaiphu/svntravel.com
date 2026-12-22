@@ -42,7 +42,7 @@ describe('richTextField', () => {
         {
           type: 'heading',
           attrs: { textAlign: 'center', level: 1 },
-          content: [{ type: 'text', text: 'SVN Travel' }],
+          content: [{ type: 'text', text: 'Svntravel' }],
         },
         {
           type: 'heading',

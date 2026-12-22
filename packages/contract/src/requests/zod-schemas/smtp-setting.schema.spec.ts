@@ -8,7 +8,7 @@ const REPLACE_SMTP_SETTING_INPUT = {
   port: 587,
   secure: false,
   username: 'contact@svntravel.com',
-  fromName: 'SVN Travel',
+  fromName: 'Svntravel',
   fromEmail: 'contact@svntravel.com',
   receiveEmail: null,
 };

@@ -21,7 +21,7 @@ const STORED_MEDIA_KEY = 'logo.png';
 
 const SITE_SETTING: SiteSettingPayload = {
   maintenanceMode: false,
-  siteName: 'SVN Travel',
+  siteName: 'Svntravel',
   seoTitle: null,
   seoDescription: null,
   faviconKey: null,
@@ -85,7 +85,7 @@ describe('SiteSettingService.find', () => {
     const { siteSettingService } = createService(SITE_SETTING);
 
     await expect(siteSettingService.find()).resolves.toMatchObject({
-      siteName: 'SVN Travel',
+      siteName: 'Svntravel',
       logoUrl: `${MEDIA_BASE_URL}${STORED_MEDIA_KEY}`,
     });
   });
@@ -106,7 +106,7 @@ describe('SiteSettingService.findSettings', () => {
     const { siteSettingService } = createService(SITE_SETTING);
 
     await expect(siteSettingService.findSettings(ACTOR)).resolves.toMatchObject({
-      siteName: 'SVN Travel',
+      siteName: 'Svntravel',
     });
   });
 });
@@ -116,12 +116,12 @@ describe('SiteSettingService.update', () => {
     const { siteSettingService, updateInputList } = createService(SITE_SETTING);
 
     await siteSettingService.update(ACTOR, {
-      siteName: 'SVN Travel Vietnam',
+      siteName: 'Svntravel Vietnam',
       logoUrl: `${MEDIA_BASE_URL}${STORED_MEDIA_KEY}`,
     });
 
     expect(updateInputList).toEqual([
-      { siteName: 'SVN Travel Vietnam', logoKey: STORED_MEDIA_KEY },
+      { siteName: 'Svntravel Vietnam', logoKey: STORED_MEDIA_KEY },
     ]);
   });
 
