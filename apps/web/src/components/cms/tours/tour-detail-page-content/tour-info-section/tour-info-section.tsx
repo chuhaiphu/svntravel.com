@@ -16,6 +16,7 @@ import { PERMISSION_ACTION, PERMISSION_RESOURCE } from '@svntravel/permission';
 import { useId, useState } from 'react';
 import { LuCopy, LuExternalLink } from 'react-icons/lu';
 
+import { HomePositionSelect } from '@/components/cms/_shared/home-position-select/home-position-select';
 import {
   ImageUpload,
   type ImageUploadPickerTrigger,
@@ -87,14 +88,6 @@ const DURATION_DAYS_OPTION_LIST = [
     const durationDays = TOUR_DURATION_DAYS_MIN + index * TOUR_DURATION_DAYS_STEP;
     return { value: String(durationDays), label: formatDurationDays(durationDays) };
   }),
-];
-
-const HOME_POSITION_OPTION_LIST = [
-  { value: UNSET_OPTION_VALUE, label: 'Not pinned' },
-  ...Array.from({ length: TOUR_HOME_POSITION_MAX }, (_, index) => ({
-    value: String(index + 1),
-    label: String(index + 1),
-  })),
 ];
 
 // A select holds string values, so UNSET_OPTION_VALUE stands for a column left empty.
@@ -401,13 +394,12 @@ export function TourInfoSection({
               />
             </div>
 
-            <SingleSelect
-              label="Pin to home"
-              value={generateOptionValue(homePosition)}
-              onValueChange={(value) => onHomePositionChange(parseOptionValue(value))}
-              options={HOME_POSITION_OPTION_LIST}
-              error={homePositionError}
+            <HomePositionSelect
+              homePosition={homePosition}
+              homePositionMax={TOUR_HOME_POSITION_MAX}
+              homePositionError={homePositionError}
               disabled={disabled}
+              onHomePositionChange={onHomePositionChange}
               classNames={selectClassNames}
             />
           </div>

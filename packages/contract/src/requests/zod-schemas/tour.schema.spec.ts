@@ -72,6 +72,20 @@ describe('updateTourCategorySchema', () => {
 
     expect(firstIssueCode(result)).toBe('invalid_type');
   });
+
+  it.each([1, 8, null])('accepts a home position of %p', (homePosition) => {
+    expect(updateTourCategorySchema.safeParse({ homePosition }).success).toBe(true);
+  });
+
+  it.each([
+    [0, 'Position must be at least 1'],
+    [9, 'Position must be at most 8'],
+    [1.5, 'Enter a whole number'],
+  ])('answers a home position of %p', (homePosition, message) => {
+    const result = updateTourCategorySchema.safeParse({ homePosition });
+
+    expect(firstIssueMessage(result)).toBe(message);
+  });
 });
 
 describe('createTourSchema', () => {
@@ -152,7 +166,7 @@ describe('updateTourSchema', () => {
 
   it.each([
     [0, 'Position must be at least 1'],
-    [11, 'Position must be at most 10'],
+    [9, 'Position must be at most 8'],
   ])('answers a home position of %p', (homePosition, message) => {
     expect(firstIssueMessage(updateTourSchema.safeParse({ homePosition }))).toBe(message);
   });

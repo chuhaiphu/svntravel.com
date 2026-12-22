@@ -134,3 +134,9 @@
     grid-template-columns: auto minmax(0, 1fr);
   }
 }
+
+@container tour-category-info-section (width >= 39rem) {
+  .row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

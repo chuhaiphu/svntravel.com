@@ -1,5 +1,6 @@
-import type { ErrorViolation } from '@svntravel/contract';
+import type { ErrorViolation, Visibility } from '@svntravel/contract';
 
+import type { TourCategoryTourLink } from '#src/_common/utils/calculator/calculate-tour-count.js';
 import type { TreeLink } from '#src/_common/utils/generator/generate-ancestor-id-list.js';
 
 import type {
@@ -20,6 +21,8 @@ export abstract class TourCategoryRepository {
   abstract findMaxPosition(parentId: string | null): Promise<number>;
 
   abstract findAllLinks(): Promise<TreeLink[]>;
+
+  abstract findAllTourLinks(visibility: Visibility): Promise<TourCategoryTourLink[]>;
 
   abstract findPlacement(
     tourCategoryId: string,

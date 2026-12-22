@@ -1,9 +1,10 @@
 'use client';
 
-import { generateSlug } from '@svntravel/contract';
+import { generateSlug, TOUR_CATEGORY_HOME_POSITION_MAX } from '@svntravel/contract';
 import { useId, useState } from 'react';
 import { LuCopy, LuExternalLink } from 'react-icons/lu';
 
+import { HomePositionSelect } from '@/components/cms/_shared/home-position-select/home-position-select';
 import {
   ImageUpload,
   type ImageUploadPickerTrigger,
@@ -41,12 +42,15 @@ interface TourCategoryInfoSectionProps {
   parentOptionList: { value: string; label: string }[];
   positionValue: string;
   positionOptionList: { value: string; label: string }[];
+  homePosition: number | null;
+  homePositionError?: string;
   updatedAt: string;
   disabled: boolean;
   onTitleChange: (title: string) => void;
   onSlugChange: (slug: string) => void;
   onParentChange: (parentValue: string) => void;
   onPositionChange: (positionValue: string) => void;
+  onHomePositionChange: (homePosition: number | null) => void;
   mainImagePickerTrigger?: ImageUploadPickerTrigger;
   onMainImagePickerOpen?: () => void;
   onMainImageChange?: (imageUrl: string | null) => void;
@@ -62,12 +66,15 @@ export function TourCategoryInfoSection({
   parentOptionList,
   positionValue,
   positionOptionList,
+  homePosition,
+  homePositionError,
   updatedAt,
   disabled,
   onTitleChange,
   onSlugChange,
   onParentChange,
   onPositionChange,
+  onHomePositionChange,
   mainImagePickerTrigger,
   onMainImagePickerOpen,
   onMainImageChange,
@@ -89,6 +96,8 @@ export function TourCategoryInfoSection({
   };
 
   const selectClassNames = {
+    wrapper: styles.field,
+    label: styles.label,
     trigger: styles.control,
     error: styles.error,
   };
@@ -223,6 +232,15 @@ export function TourCategoryInfoSection({
                 classNames={selectClassNames}
               />
             </div>
+
+            <HomePositionSelect
+              homePosition={homePosition}
+              homePositionMax={TOUR_CATEGORY_HOME_POSITION_MAX}
+              homePositionError={homePositionError}
+              disabled={disabled}
+              onHomePositionChange={onHomePositionChange}
+              classNames={selectClassNames}
+            />
           </div>
 
           <p className={styles.updated}>Updated {formatDate(updatedAt)}</p>

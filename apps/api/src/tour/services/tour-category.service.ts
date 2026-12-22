@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import {
   ACTOR_KIND,
+  VISIBILITY,
   generateSlug,
   type CreateTourCategoryRequest,
   type TourCategoryResponse,
@@ -26,6 +27,7 @@ import {
   TourCategoryNotFoundException,
   TourCategorySlugTakenException,
 } from '#src/_common/exceptions/tour.exception.js';
+import { calculateTourCount } from '#src/_common/utils/calculator/calculate-tour-count.js';
 import { generateAccess } from '#src/_common/utils/generator/generate-access.js';
 import { generateAncestorIdList } from '#src/_common/utils/generator/generate-ancestor-id-list.js';
 import { generateMediaKeyList } from '#src/_common/utils/generator/generate-media-key-list.js';
@@ -62,18 +64,25 @@ export class TourCategoryService {
   }
 
   async findPublicList(): Promise<TourCategoryResponse[]> {
-    const tourCategoryList = await this.tourCategoryRepository.findAll();
+    const [tourCategoryList, tourLinkList] = await Promise.all([
+      this.tourCategoryRepository.findAll(),
+      this.tourCategoryRepository.findAllTourLinks(VISIBILITY.PUBLIC),
+    ]);
 
-    return tourCategoryList.map((tourCategory) =>
-      toTourCategoryResponse(tourCategory, this.storageService),
-    );
+    return tourCategoryList.map((tourCategory) => {
+      const tourCount = calculateTourCount(tourCategoryList, tourLinkList, tourCategory.id);
+
+      return toTourCategoryResponse(tourCategory, tourCount, this.storageService);
+    });
   }
 
   async findPublicDetailBySlug(slug: string): Promise<TourCategoryResponse> {
     const tourCategory = await this.tourCategoryRepository.findDetailBySlug(slug);
     if (!tourCategory) throw new TourCategoryNotFoundException();
 
-    return toTourCategoryResponse(tourCategory, this.storageService);
+    const tourCount = await this.findTourCount(tourCategory.id);
+
+    return toTourCategoryResponse(tourCategory, tourCount, this.storageService);
   }
 
   async create(
@@ -128,7 +137,8 @@ export class TourCategoryService {
         return placed;
       });
 
-      return toTourCategoryResponse(tourCategory, this.storageService);
+      // A new category has no tour and no sub-category.
+      return toTourCategoryResponse(tourCategory, 0, this.storageService);
     } catch (error) {
       if (error instanceof UniqueConstraintViolationError) {
         throw new TourCategorySlugTakenException();
@@ -182,8 +192,9 @@ export class TourCategoryService {
           ...mediaKeyField,
         });
       });
+      const tourCount = await this.findTourCount(tourCategoryId);
 
-      return toTourCategoryResponse(tourCategory, this.storageService);
+      return toTourCategoryResponse(tourCategory, tourCount, this.storageService);
     } catch (error) {
       if (
         error instanceof UniqueConstraintViolationError &&
@@ -208,6 +219,15 @@ export class TourCategoryService {
     }
 
     await this.transactionService.run(() => this.tourCategoryRepository.remove(tourCategoryId));
+  }
+
+  private async findTourCount(tourCategoryId: string): Promise<number> {
+    const [linkList, tourLinkList] = await Promise.all([
+      this.tourCategoryRepository.findAllLinks(),
+      this.tourCategoryRepository.findAllTourLinks(VISIBILITY.PUBLIC),
+    ]);
+
+    return calculateTourCount(linkList, tourLinkList, tourCategoryId);
   }
 
   private async buildAvailableSlug(title: string): Promise<string> {

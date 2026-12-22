@@ -16,8 +16,14 @@ export interface TourCategoryResponse extends EmbeddedTourCategoryResponse {
   parentId: string | null;
   mainImageUrl: string | null;
   additionalMedia: AdditionalMedia;
+  homePosition: number | null;
   createdAt: string;
   updatedAt: string;
+  meta: TourCategoryMeta;
+}
+
+export interface TourCategoryMeta {
+  tourCount: number;
 }
 
 export interface TourPublicResponse {

@@ -50,6 +50,7 @@ export const toTourResponse = (
 
 export const toTourCategoryResponse = (
   tourCategory: TourCategoryPayload,
+  tourCount: number,
   storageService: StorageService,
 ): TourCategoryResponse => {
   const toPublicUrl = (key: string) => storageService.getPublicUrl(key);
@@ -60,5 +61,6 @@ export const toTourCategoryResponse = (
     content: content && generateRichTextWithImageSource(content, toPublicUrl),
     mainImageUrl: mainImageKey ? toPublicUrl(mainImageKey) : null,
     additionalMedia: toAdditionalMedia(additionalMedia, storageService),
+    meta: { tourCount },
   };
 };

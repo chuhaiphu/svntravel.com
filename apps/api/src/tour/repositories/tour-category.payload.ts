@@ -11,6 +11,7 @@ export interface TourCategoryPayload {
   parentId: string | null;
   mainImageKey: string | null;
   additionalMedia: AdditionalMediaKeyField;
+  homePosition: number | null;
   createdAt: string;
   updatedAt: string;
 }

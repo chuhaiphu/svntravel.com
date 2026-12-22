@@ -54,6 +54,7 @@ export type { TimeZone } from './constants/time-zone.constant.js';
 export { BUSINESS_TIME_ZONE, HH_MM_REGEX } from './constants/time.constant.js';
 export {
   TOUR_CATEGORY_COUNT_MAX,
+  TOUR_CATEGORY_HOME_POSITION_MAX,
   TOUR_DURATION_DAYS_MAX,
   TOUR_DURATION_DAYS_MIN,
   TOUR_DURATION_DAYS_STEP,
@@ -300,6 +301,7 @@ export type {
 } from './responses/smtp-setting.response.js';
 export type {
   EmbeddedTourCategoryResponse,
+  TourCategoryMeta,
   TourCategoryResponse,
   TourLikeResponse,
   TourPublicResponse,

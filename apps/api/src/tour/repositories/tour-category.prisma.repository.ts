@@ -3,9 +3,11 @@ import {
   ERROR_RESOURCE,
   type ErrorViolation,
   type RichTextDocument,
+  type Visibility,
 } from '@svntravel/contract';
 
 import { UPDATE_POSITION_OFFSET } from '#src/_common/constants/position.constant.js';
+import type { TourCategoryTourLink } from '#src/_common/utils/calculator/calculate-tour-count.js';
 import type { TreeLink } from '#src/_common/utils/generator/generate-ancestor-id-list.js';
 import type { AdditionalMediaKeyField } from '#src/_common/utils/generator/generate-media-key-list.js';
 import { buildMediaKeyClause } from '#src/persistence/build-media-key-clause.prisma.js';
@@ -35,6 +37,7 @@ const tourCategorySelect = {
   parentId: true,
   mainImageKey: true,
   additionalMedia: true,
+  homePosition: true,
   createdAt: true,
   updatedAt: true,
 } satisfies Prisma.TourCategorySelect;
@@ -99,6 +102,13 @@ export class PrismaTourCategoryRepository extends TourCategoryRepository {
   async findAllLinks(): Promise<TreeLink[]> {
     return this.prismaService.client.tourCategory.findMany({
       select: { id: true, parentId: true },
+    });
+  }
+
+  async findAllTourLinks(visibility: Visibility): Promise<TourCategoryTourLink[]> {
+    return this.prismaService.client.tourCategoryTour.findMany({
+      where: { tour: { visibility } },
+      select: { tourCategoryId: true, tourId: true },
     });
   }
 

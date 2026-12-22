@@ -52,6 +52,7 @@ const generateAdditionalImageTriggerId = (imageIndex: number) =>
 type TourCategoryFieldValues = {
   title: string;
   slug: string;
+  homePosition: number | null;
   content: RichTextDocument | null;
   mainImageUrl: string | null;
   additionalImageUrls: string[];
@@ -132,6 +133,7 @@ export function TourCategoryDetailPane({
     {
       title: tourCategory.title,
       slug: tourCategory.slug,
+      homePosition: tourCategory.homePosition,
       content: tourCategory.content,
       mainImageUrl: tourCategory.mainImageUrl,
       ...generateAdditionalMediaFieldValues(tourCategory.additionalMedia),
@@ -234,12 +236,15 @@ export function TourCategoryDetailPane({
         parentOptionList={parentOptionList}
         positionValue={positionValue}
         positionOptionList={positionOptionList}
+        homePosition={fieldValues.homePosition}
+        homePositionError={fieldErrors.homePosition}
         updatedAt={tourCategory.updatedAt}
         disabled={isDisabled}
         onTitleChange={(title) => setFieldValue('title', title)}
         onSlugChange={(slug) => setFieldValue('slug', slug)}
         onParentChange={handleParentChange}
         onPositionChange={setPositionValue}
+        onHomePositionChange={(homePosition) => setFieldValue('homePosition', homePosition)}
         mainImagePickerTrigger={
           canUpdateTour ? { handle: pickerHandle, id: 'mainImageUrl' } : undefined
         }

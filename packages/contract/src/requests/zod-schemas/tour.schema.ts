@@ -15,6 +15,7 @@ import { NUMBER_MAX_VALUE } from '../../constants/number-max-value.constant.js';
 import { PROVINCE, PROVINCE_COUNT_MAX } from '../../constants/province.constant.js';
 import {
   TOUR_CATEGORY_COUNT_MAX,
+  TOUR_CATEGORY_HOME_POSITION_MAX,
   TOUR_DURATION_DAYS_MAX,
   TOUR_DURATION_DAYS_MIN,
   TOUR_DURATION_DAYS_STEP,
@@ -36,6 +37,13 @@ const tourCategoryFields = z.strictObject({
     .optional(),
   mainImageUrl: z.url().nullish(),
   additionalMedia: additionalMediaField.optional(),
+  homePosition: z
+    .int({ error: 'Enter a whole number' })
+    .min(1, { error: 'Position must be at least 1' })
+    .max(TOUR_CATEGORY_HOME_POSITION_MAX, {
+      error: `Position must be at most ${TOUR_CATEGORY_HOME_POSITION_MAX}`,
+    })
+    .nullish(),
 });
 
 // A new category takes this field from the default of its database column,

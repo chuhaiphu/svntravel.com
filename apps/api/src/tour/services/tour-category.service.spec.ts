@@ -3,7 +3,9 @@ import {
   ACTOR_KIND,
   BLOCK_POSITION,
   ERROR_RESOURCE,
+  VISIBILITY,
   type ErrorViolation,
+  type Visibility,
 } from '@svntravel/contract';
 import { PERMISSION_ACTION, PERMISSION_RESOURCE } from '@svntravel/permission';
 
@@ -14,6 +16,7 @@ import {
   TourCategoryNotFoundException,
   TourCategorySlugTakenException,
 } from '#src/_common/exceptions/tour.exception.js';
+import type { TourCategoryTourLink } from '#src/_common/utils/calculator/calculate-tour-count.js';
 import type { Actor } from '#src/auth/auth.interface.js';
 import type { MediaRepository } from '#src/media/repositories/media.repository.js';
 import { UniqueConstraintViolationError } from '#src/persistence/persistence.error.js';
@@ -40,6 +43,7 @@ const buildTourCategory = (
   parentId: null,
   mainImageKey: null,
   additionalMedia: {},
+  homePosition: null,
   createdAt: '2026-01-01T00:00:00.000Z',
   updatedAt: '2026-01-01T00:00:00.000Z',
   ...tourCategoryField,
@@ -52,6 +56,17 @@ const CHILD_CATEGORY = buildTourCategory('sa-pa', {
   title: 'Sa Pa',
   parentId: 'northern-vietnam',
 });
+
+// Ha Giang Loop is in both categories, and Fansipan Trek is not public yet.
+const TOUR_LINK_LIST_BY_VISIBILITY: Record<Visibility, TourCategoryTourLink[]> = {
+  [VISIBILITY.PUBLIC]: [
+    { tourCategoryId: 'northern-vietnam', tourId: 'ha-giang-loop' },
+    { tourCategoryId: 'northern-vietnam', tourId: 'ba-be-lake' },
+    { tourCategoryId: 'sa-pa', tourId: 'ha-giang-loop' },
+    { tourCategoryId: 'sa-pa', tourId: 'muong-hoa-valley' },
+  ],
+  [VISIBILITY.PRIVATE]: [{ tourCategoryId: 'sa-pa', tourId: 'fansipan-trek' }],
+};
 
 const CHILD_VIOLATION: ErrorViolation = {
   resource: ERROR_RESOURCE.TOUR_CATEGORY,
@@ -78,6 +93,8 @@ function createService({ takenSlugList = [], hasSlugConflict = false }: ServiceO
     findMaxPosition: () => Promise.resolve(0),
     findAllLinks: () =>
       Promise.resolve(categoryList.map(({ id, parentId }) => ({ id, parentId }))),
+    findAllTourLinks: (visibility: Visibility) =>
+      Promise.resolve(TOUR_LINK_LIST_BY_VISIBILITY[visibility]),
     create: (
       tourCategoryInput: Partial<TourCategoryPayload> & { slug: string },
       parentId: string | null,
@@ -147,6 +164,17 @@ describe('TourCategoryService.findPublicList', () => {
     ]);
     expect(tourCategoryList[0].mainImageUrl).toBe(`${MEDIA_BASE_URL}${STORED_MEDIA_KEY}`);
   });
+
+  it('carries the public tours of a category and of its sub-category in meta', async () => {
+    const { tourCategoryService } = createService();
+
+    const tourCategoryList = await tourCategoryService.findPublicList();
+
+    expect(tourCategoryList.map((tourCategory) => tourCategory.meta)).toEqual([
+      { tourCount: 3 },
+      { tourCount: 2 },
+    ]);
+  });
 });
 
 describe('TourCategoryService.findPublicDetailBySlug', () => {
@@ -156,6 +184,7 @@ describe('TourCategoryService.findPublicDetailBySlug', () => {
     await expect(tourCategoryService.findPublicDetailBySlug('sa-pa')).resolves.toMatchObject({
       id: 'sa-pa',
       parentId: 'northern-vietnam',
+      meta: { tourCount: 2 },
     });
   });
 
@@ -176,6 +205,14 @@ describe('TourCategoryService.create', () => {
 
     expect(tourCategory.slug).toBe('ha-giang-2');
     expect(writeList).toEqual(['create ha-giang-2']);
+  });
+
+  it('counts no tour in a new category', async () => {
+    const { tourCategoryService } = createService();
+
+    const tourCategory = await tourCategoryService.create(ACTOR, { title: 'Ha Giang' });
+
+    expect(tourCategory.meta.tourCount).toBe(0);
   });
 
   it('answers TOUR_CATEGORY_SLUG_TAKEN when another write takes the slug first', async () => {
@@ -215,6 +252,16 @@ describe('TourCategoryService.update', () => {
     await tourCategoryService.update('sa-pa', ACTOR, { parentId: null });
 
     expect(writeList).toEqual(['move sa-pa under null at 1', 'update sa-pa']);
+  });
+
+  it('carries the tour count of the category in meta', async () => {
+    const { tourCategoryService } = createService();
+
+    const tourCategory = await tourCategoryService.update('northern-vietnam', ACTOR, {
+      homePosition: 1,
+    });
+
+    expect(tourCategory.meta.tourCount).toBe(3);
   });
 
   it('answers TOUR_CATEGORY_CYCLE for a move under its own descendant, and writes nothing', async () => {
