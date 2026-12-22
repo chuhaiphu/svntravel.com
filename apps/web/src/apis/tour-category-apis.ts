@@ -25,6 +25,26 @@ export async function getTourCategoriesApiPublic() {
   return response;
 }
 
+export async function getTourCategoryBySlugApiPublic(slug: string) {
+  'use cache';
+  const response = await apiPublic<TourCategoryResponse>(`/tour-categories/${slug}`, {
+    method: 'GET',
+  });
+
+  if (response.error === 'TOUR_CATEGORY_NOT_FOUND') {
+    cacheLife('minutes');
+    cacheTag(CACHE_TAG.tourCategories);
+    return response;
+  }
+  if (!response.data) {
+    throw generateApiError(response);
+  }
+
+  cacheLife('hours');
+  cacheTag(CACHE_TAG.tourCategories, CACHE_TAG.tourCategoryByTourCategoryId(response.data.id));
+  return response;
+}
+
 export async function createTourCategoryApiPrivate(input: CreateTourCategoryRequest) {
   return apiPrivate<TourCategoryResponse>('/cms/tour-categories', {
     method: 'POST',

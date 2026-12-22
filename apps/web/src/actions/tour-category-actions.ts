@@ -30,7 +30,11 @@ export async function updateTourCategoryActionPrivate(
   input: UpdateTourCategoryRequest,
 ): Promise<ActionResponse<TourCategoryResponse>> {
   const result = await executeApi(() => updateTourCategoryApiPrivate(tourCategoryId, input));
-  if (result.success) updateTag(CACHE_TAG.tourCategories);
+  if (result.success) {
+    updateTag(CACHE_TAG.tourCategories);
+    updateTag(CACHE_TAG.tourCategoryByTourCategoryId(tourCategoryId));
+    updateTag(CACHE_TAG.tours);
+  }
   return result;
 }
 
@@ -38,6 +42,10 @@ export async function deleteTourCategoryActionPrivate(
   tourCategoryId: string,
 ): Promise<ActionResponse<undefined>> {
   const result = await executeApi(() => deleteTourCategoryApiPrivate(tourCategoryId));
-  if (result.success) updateTag(CACHE_TAG.tourCategories);
+  if (result.success) {
+    updateTag(CACHE_TAG.tourCategories);
+    updateTag(CACHE_TAG.tourCategoryByTourCategoryId(tourCategoryId));
+    updateTag(CACHE_TAG.tours);
+  }
   return result;
 }

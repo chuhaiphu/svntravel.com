@@ -3,15 +3,37 @@ import {
   type CreateTourRequest,
   type HttpResponse,
   type PaginatedResponse,
+  type PublicTourFilterRequest,
   type ReplaceTourCategoriesRequest,
   type TourFilterRequest,
+  type TourPublicResponse,
   type TourResponse,
   type UpdateTourRequest,
 } from '@svntravel/contract';
+import { cacheLife, cacheTag } from 'next/cache';
 
+import { CACHE_TAG } from '@/constants/cache-tag-constants';
+import { generateApiError } from '@/utils/generator/generate-api-error';
 import { generateFilterQueryString } from '@/utils/generator/generate-filter-query-string';
 
-import { apiPrivate } from './_base';
+import { apiPrivate, apiPublic } from './_base';
+
+export async function getToursApiPublic(filter: PublicTourFilterRequest) {
+  'use cache';
+  const queryString = generateFilterQueryString({ ...filter });
+  const response = await apiPublic<PaginatedResponse<TourPublicResponse>>(
+    `/tours${queryString}`,
+    { method: 'GET' },
+  );
+
+  if (!response.data) {
+    throw generateApiError(response);
+  }
+
+  cacheLife('hours');
+  cacheTag(CACHE_TAG.tours);
+  return response;
+}
 
 export async function getToursApiPrivate(filter: TourFilterRequest) {
   const queryString = generateFilterQueryString({ ...filter });
