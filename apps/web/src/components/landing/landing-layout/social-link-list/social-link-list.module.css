@@ -1,16 +1,20 @@
+/* All icons stay on one row, so their click areas become narrower where the row has no space left. */
 :where(.list) {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 0.25rem;
+  min-width: 0;
   list-style: none;
 }
 
+.item {
+  width: 2.75rem;
+}
+
 .link {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
-  width: 2.75rem;
   height: 2.75rem;
   border-radius: 0.5rem;
   transition: transform 0.2s ease;
