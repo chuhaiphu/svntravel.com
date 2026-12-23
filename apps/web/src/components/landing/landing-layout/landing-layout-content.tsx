@@ -1,8 +1,10 @@
 import type { MenuTreeResponse, SiteSettingResponse } from '@svntravel/contract';
 import { Suspense, type ReactNode } from 'react';
 
+import { Toast } from '@/components/primitive/toast/toast';
 import { SITE_BASE_URL } from '@/constants/app-constants';
 import { FALLBACK_SITE_NAME } from '@/constants/site-setting-constants';
+import { ToastProvider } from '@/providers/toast-provider';
 
 import { Footer } from './footer/footer';
 import { Header } from './header/header';
@@ -33,7 +35,7 @@ export function LandingLayoutContent({
   };
 
   const landingShell = (
-    <>
+    <ToastProvider>
       <Header
         logoUrl={siteSetting?.logoUrl ?? null}
         siteName={siteName}
@@ -44,7 +46,8 @@ export function LandingLayoutContent({
         {children}
       </main>
       <Footer socialList={socialList} />
-    </>
+      <Toast closeLabel="Close" />
+    </ToastProvider>
   );
 
   return (

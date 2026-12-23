@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 
 import { generateClassNames } from '@/utils/generator/generate-class-names';
 
@@ -9,10 +9,15 @@ export interface GridClassNames {
 }
 
 interface GridProps {
+  ref?: Ref<HTMLDivElement>;
   children: ReactNode;
   classNames?: GridClassNames;
 }
 
-export function Grid({ children, classNames }: GridProps) {
-  return <div className={generateClassNames(classNames?.root, styles.grid)}>{children}</div>;
+export function Grid({ ref, children, classNames }: GridProps) {
+  return (
+    <div ref={ref} className={generateClassNames(classNames?.root, styles.grid)}>
+      {children}
+    </div>
+  );
 }

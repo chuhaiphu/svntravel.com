@@ -1,0 +1,28 @@
+.excerpt {
+  @media (max-width: 48rem) {
+    display: none;
+  }
+}
+
+.phoneExcerpt {
+  display: none;
+
+  @media (max-width: 48rem) {
+    display: inline;
+  }
+}
+
+.toggle {
+  border: none;
+  background: none;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.25rem;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--svntravel-yellow);
+    outline-offset: 1px;
+    box-shadow: 0 0 0 1px var(--svntravel-black);
+  }
+}

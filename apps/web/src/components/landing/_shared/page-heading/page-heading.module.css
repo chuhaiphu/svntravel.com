@@ -1,0 +1,22 @@
+.panel {
+  padding: 1.375rem 1.5rem 1.5rem;
+  border-radius: 0.75rem;
+  background-color: var(--svntravel-mist);
+  text-align: center;
+
+  @media (max-width: 48rem) {
+    padding: 1.125rem 1rem;
+  }
+}
+
+.title {
+  font-size: 2.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--svntravel-teal-dark);
+
+  @media (max-width: 48rem) {
+    font-size: 1.625rem;
+    line-height: 1.3;
+  }
+}

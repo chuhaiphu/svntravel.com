@@ -1,0 +1,13 @@
+.root {
+  aspect-ratio: 1168 / 545;
+  border-radius: 1.125rem;
+
+  @media (max-width: 48rem) {
+    aspect-ratio: 16 / 9;
+    border-radius: 0.875rem;
+  }
+}
+
+.image {
+  object-fit: cover;
+}

@@ -1,0 +1,77 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+
+import { getToursApiPublic } from '@/apis/tour-apis';
+import {
+  getTourCategoriesApiPublic,
+  getTourCategoryBySlugApiPublic,
+} from '@/apis/tour-category-apis';
+import { TourCategoryPageContent } from '@/components/landing/tours/tour-category-page-content/tour-category-page-content';
+import { LOAD_MORE_PAGE_SIZE } from '@/constants/filter-constants';
+import {
+  SEO_DESCRIPTION_LENGTH_MAX,
+  SHARED_OPEN_GRAPH,
+} from '@/constants/site-setting-constants';
+import { formatRichTextExcerpt } from '@/utils/formatter/format-rich-text-excerpt';
+
+const TOUR_CATEGORY_SLUG_PLACEHOLDER = '__placeholder__';
+
+export const instant = false;
+
+interface TourCategoryPageProps {
+  params: Promise<{ slug: string }>;
+}
+
+export async function generateStaticParams() {
+  const tourCategoriesResponse = await getTourCategoriesApiPublic();
+  const paramList = (tourCategoriesResponse.data ?? []).map((tourCategory) => ({
+    slug: tourCategory.slug,
+  }));
+
+  return paramList.length > 0 ? paramList : [{ slug: TOUR_CATEGORY_SLUG_PLACEHOLDER }];
+}
+
+export async function generateMetadata({ params }: TourCategoryPageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const tourCategoryResponse = await getTourCategoryBySlugApiPublic(slug);
+  const tourCategory = tourCategoryResponse.data;
+
+  if (!tourCategory) return {};
+
+  const description =
+    formatRichTextExcerpt(tourCategory.content, SEO_DESCRIPTION_LENGTH_MAX) || undefined;
+  const path = `/tours/categories/${tourCategory.slug}`;
+
+  return {
+    title: tourCategory.title,
+    description,
+    openGraph: {
+      ...SHARED_OPEN_GRAPH,
+      url: path,
+      title: tourCategory.title,
+      description,
+      images: tourCategory.mainImageUrl ? [tourCategory.mainImageUrl] : [],
+    },
+    alternates: { canonical: path },
+  };
+}
+
+export default async function TourCategoryPage({ params }: TourCategoryPageProps) {
+  const { slug } = await params;
+  const tourCategoryResponse = await getTourCategoryBySlugApiPublic(slug);
+  if (!tourCategoryResponse.data) notFound();
+
+  const toursResponse = await getToursApiPublic({
+    tourCategoryId: tourCategoryResponse.data.id,
+    page: 1,
+    limit: LOAD_MORE_PAGE_SIZE,
+  });
+
+  return (
+    <TourCategoryPageContent
+      tourCategory={tourCategoryResponse.data}
+      tourList={toursResponse.data?.items ?? []}
+      tourCount={toursResponse.data?.meta.total ?? 0}
+    />
+  );
+}
