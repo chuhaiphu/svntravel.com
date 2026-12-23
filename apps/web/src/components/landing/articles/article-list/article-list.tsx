@@ -26,13 +26,13 @@ export function ArticleList({
 }: ArticleListProps) {
   const { listRef, itemList, total, hasMore, isLoadingMore, loadMore } = useLoadMore({
     apiPath: '/api/articles',
-    filter: { articleCategoryId },
+    filter: { kind, articleCategoryId },
     firstItemList: firstArticleList,
     firstTotal: articleCount,
   });
   const kindLabel = ArticleKindPluralDisplay[kind].toLowerCase();
 
-  if (itemList.length === 0) return <p className={styles.empty}>No {kindLabel} yet</p>;
+  if (itemList.length === 0) return <p className={styles.empty}>No {kindLabel} yet.</p>;
 
   return (
     <div>

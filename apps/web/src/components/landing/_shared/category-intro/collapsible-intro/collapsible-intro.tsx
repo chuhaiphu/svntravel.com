@@ -6,11 +6,11 @@ import styles from './collapsible-intro.module.css';
 
 interface CollapsibleIntroProps {
   excerpt: string;
-  phoneExcerpt: string;
+  shortExcerpt: string;
   children: ReactNode;
 }
 
-export function CollapsibleIntro({ excerpt, phoneExcerpt, children }: CollapsibleIntroProps) {
+export function CollapsibleIntro({ excerpt, shortExcerpt, children }: CollapsibleIntroProps) {
   const [isExpanded, setIsExpanded] = useState(false);
 
   return (
@@ -18,7 +18,7 @@ export function CollapsibleIntro({ excerpt, phoneExcerpt, children }: Collapsibl
       {!isExpanded && (
         <>
           <span className={styles.excerpt}>{excerpt} </span>
-          <span className={styles.phoneExcerpt}>{phoneExcerpt} </span>
+          <span className={styles.shortExcerpt}>{shortExcerpt} </span>
         </>
       )}
       <div hidden={!isExpanded}>{children}</div>

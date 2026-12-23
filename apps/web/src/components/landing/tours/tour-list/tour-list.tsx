@@ -22,7 +22,7 @@ export function TourList({ tourCategoryId, firstTourList, tourCount }: TourListP
     firstTotal: tourCount,
   });
 
-  if (itemList.length === 0) return <p className={styles.empty}>No tours yet</p>;
+  if (itemList.length === 0) return <p className={styles.empty}>No tours yet.</p>;
 
   return (
     <div>

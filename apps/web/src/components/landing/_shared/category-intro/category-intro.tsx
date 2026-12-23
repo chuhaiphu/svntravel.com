@@ -7,9 +7,9 @@ import { formatTextExcerpt } from '@/utils/formatter/format-text-excerpt';
 import styles from './category-intro.module.css';
 import { CollapsibleIntro } from './collapsible-intro/collapsible-intro';
 
-// The excerpt takes two lines on a computer, and the shorter one takes three lines on a phone.
+// The excerpt takes two lines on a computer, and the short one takes three lines on a phone.
 const EXCERPT_LENGTH_MAX = 115;
-const PHONE_EXCERPT_LENGTH_MAX = 100;
+const SHORT_EXCERPT_LENGTH_MAX = 100;
 
 interface CategoryIntroProps {
   content: RichTextDocument;
@@ -18,7 +18,7 @@ interface CategoryIntroProps {
 export function CategoryIntro({ content }: CategoryIntroProps) {
   const text = formatRichTextExcerpt(content, Infinity);
   const excerpt = formatTextExcerpt(text, EXCERPT_LENGTH_MAX);
-  const phoneExcerpt = formatTextExcerpt(text, PHONE_EXCERPT_LENGTH_MAX);
+  const shortExcerpt = formatTextExcerpt(text, SHORT_EXCERPT_LENGTH_MAX);
   const isParagraphOnly = content.content.every((block) => block.type === 'paragraph');
   const isShownInFull = !text || (excerpt === text && isParagraphOnly);
 
@@ -29,7 +29,7 @@ export function CategoryIntro({ content }: CategoryIntroProps) {
       {isShownInFull ? (
         richText
       ) : (
-        <CollapsibleIntro excerpt={excerpt} phoneExcerpt={phoneExcerpt}>
+        <CollapsibleIntro excerpt={excerpt} shortExcerpt={shortExcerpt}>
           {richText}
         </CollapsibleIntro>
       )}

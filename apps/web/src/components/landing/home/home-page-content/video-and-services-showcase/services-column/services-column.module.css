@@ -19,7 +19,7 @@
   min-height: 3.25rem;
   font-size: var(--text-lg);
   font-weight: 500;
-  color: var(--svntravel-mist-light);
+  color: var(--svntravel-mist-dark);
   transition: color 0.2s ease;
 
   &:hover {

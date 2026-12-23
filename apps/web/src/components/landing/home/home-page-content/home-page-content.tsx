@@ -12,7 +12,7 @@ import { generatePinnedTourCategoryList } from '@/utils/generator/generate-pinne
 import { AttractionSection } from './attraction-section/attraction-section';
 import { BannerCarouselSection } from './banner-carousel-section/banner-carousel-section';
 import { BrandIntroduction } from './brand-introduction/brand-introduction';
-import { CustomizedTourSection } from './customized-tour-section/customized-tour-section';
+import { CustomTourSection } from './custom-tour-section/custom-tour-section';
 import styles from './home-page-content.module.css';
 import { TourPackageSection } from './tour-package-section/tour-package-section';
 import { VideoAndServicesShowcase } from './video-and-services-showcase/video-and-services-showcase';
@@ -49,7 +49,7 @@ export function HomePageContent({
           <AttractionSection tourCategoryList={pinnedTourCategoryList} />
           <div className={styles.panelList}>
             <WhyBookSection />
-            <CustomizedTourSection />
+            <CustomTourSection />
           </div>
           <TourPackageSection tourList={tourList} />
         </div>

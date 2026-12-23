@@ -17,7 +17,7 @@ export function TourItem({ tour }: TourItemProps) {
       <h3 className={styles.title}>{tour.title}</h3>
 
       <div className={styles.meta}>
-        <span className={styles.views}>
+        <span className={styles.stat}>
           <EyeIcon className={styles.viewsIcon} />
           {tour.views}
         </span>

@@ -3,9 +3,9 @@ import { LuArrowUpRight } from 'react-icons/lu';
 
 import { CustomTourIcon } from '@/components/primitive/icon/custom-tour-icon';
 
-import styles from './customized-tour-section.module.css';
+import styles from './custom-tour-section.module.css';
 
-export function CustomizedTourSection() {
+export function CustomTourSection() {
   return (
     <section className={styles.section}>
       <CustomTourIcon className={styles.icon} />

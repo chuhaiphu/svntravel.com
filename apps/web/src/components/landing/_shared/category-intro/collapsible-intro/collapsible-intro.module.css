@@ -4,7 +4,7 @@
   }
 }
 
-.phoneExcerpt {
+.shortExcerpt {
   display: none;
 
   @media (max-width: 48rem) {
