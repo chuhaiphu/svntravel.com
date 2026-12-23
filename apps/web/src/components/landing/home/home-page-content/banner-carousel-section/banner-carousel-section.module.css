@@ -44,8 +44,9 @@
   color: var(--svntravel-cream);
   text-shadow: 0 1px 3px color-mix(in srgb, var(--svntravel-teal-dark) 80%, transparent);
 
+  /* The right padding on a phone keeps the text clear of the pause button. */
   @media (max-width: 48rem) {
-    padding: 1.125rem 1.25rem;
+    padding: 1.125rem 3.25rem 1.125rem 1.25rem;
     background: radial-gradient(
       84% 62% at 36% 16%,
       color-mix(in srgb, var(--svntravel-teal-dark) 60%, transparent) 50%,

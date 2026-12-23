@@ -22,6 +22,14 @@
   }
 }
 
+/* Without a video, this column stays empty on a computer, so the other columns keep their places.
+   In the single column of a phone or tablet it would only leave a gap. */
+.videoColumn:empty {
+  @media (max-width: 62rem) {
+    display: none;
+  }
+}
+
 .video {
   aspect-ratio: 537 / 340;
   border-radius: 1.125rem;

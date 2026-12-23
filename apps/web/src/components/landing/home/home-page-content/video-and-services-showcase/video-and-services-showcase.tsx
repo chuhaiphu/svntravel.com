@@ -36,7 +36,7 @@ export function VideoAndServicesShowcase({
   return (
     <section className={styles.section}>
       <Container size="xl" classNames={{ root: styles.columnList }}>
-        <div>
+        <div className={styles.videoColumn}>
           {landingVideoUrl && (
             <VideoSection
               url={landingVideoUrl}
