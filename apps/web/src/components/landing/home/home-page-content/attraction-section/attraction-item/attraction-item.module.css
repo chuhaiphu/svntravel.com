@@ -1,5 +1,5 @@
 .title {
-  font-size: var(--text-xl);
+  font-size: var(--text-lg);
   font-weight: 700;
   line-height: 1.3;
   color: var(--svntravel-navy);
@@ -11,11 +11,7 @@
 
 .tourCount {
   margin-top: 0.1875rem;
-  font-size: 0.9375rem;
+  font-size: var(--text-sm);
   line-height: 1.45;
   color: var(--svntravel-slate);
-
-  @media (max-width: 48rem) {
-    font-size: var(--text-sm);
-  }
 }

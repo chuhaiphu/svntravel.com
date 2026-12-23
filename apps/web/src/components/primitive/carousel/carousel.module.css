@@ -52,11 +52,14 @@
     margin-inline: auto;
     border-radius: 0.25rem;
     background-color: var(--svntravel-white-alpha-50);
-    transition: background-color 0.2s ease;
+    transition:
+      background-color 0.2s ease,
+      transform 0.2s ease;
   }
 
   &:hover::before {
     background-color: var(--svntravel-white);
+    transform: scale(var(--hover-scale));
   }
 
   &[aria-current='true']::before {

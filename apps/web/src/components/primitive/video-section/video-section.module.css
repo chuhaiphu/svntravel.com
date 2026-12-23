@@ -44,6 +44,10 @@
     opacity: 0;
   }
 
+  &:hover .playIcon {
+    transform: scale(var(--hover-scale));
+  }
+
   &:focus-visible {
     outline: 2px solid var(--svntravel-yellow);
     outline-offset: -2px;
@@ -65,4 +69,5 @@
   /* The triangle is a hole in the icon, and this white area shows through it. */
   background: linear-gradient(var(--svntravel-white), var(--svntravel-white)) center / 38% 36%
     no-repeat;
+  transition: transform 0.2s ease;
 }

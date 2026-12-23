@@ -35,10 +35,10 @@
   color: var(--svntravel-amber);
   font-size: var(--text-base);
   cursor: pointer;
-  transition: background-color 0.2s ease;
+  transition: transform 0.2s ease;
 
   &:hover {
-    background-color: var(--svntravel-teal-dark);
+    transform: scale(var(--hover-scale));
   }
 
   &:focus-visible {

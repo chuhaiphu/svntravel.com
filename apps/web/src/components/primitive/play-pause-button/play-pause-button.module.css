@@ -10,10 +10,13 @@
   background-color: var(--svntravel-black-alpha-50);
   color: var(--svntravel-white);
   cursor: pointer;
-  transition: background-color 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease;
 
   &:hover {
     background-color: var(--svntravel-black-alpha-90);
+    transform: scale(var(--hover-scale));
   }
 
   &:focus-visible {

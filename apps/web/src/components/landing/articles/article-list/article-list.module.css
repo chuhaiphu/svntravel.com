@@ -10,7 +10,7 @@
 
 .empty {
   margin-top: 2.5rem;
-  font-size: var(--text-xl);
+  font-size: var(--text-lg);
   text-align: center;
   color: var(--svntravel-slate);
 

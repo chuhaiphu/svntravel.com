@@ -5,11 +5,10 @@
 }
 
 .time {
-  font-size: 1.5625rem;
+  font-size: var(--text-2xl);
   color: var(--svntravel-amber);
 }
 
 .status {
-  font-size: var(--text-lg);
   line-height: 1.35;
 }

@@ -11,6 +11,14 @@
   background-color: transparent;
   color: var(--svntravel-teal-dark);
   cursor: pointer;
+  transition:
+    color 0.2s ease,
+    transform 0.2s ease;
+
+  &:hover {
+    color: var(--svntravel-amber-dark);
+    transform: scale(var(--hover-scale));
+  }
 
   &:focus-visible {
     outline: 2px solid var(--svntravel-yellow);
@@ -20,13 +28,8 @@
 }
 
 .triggerIcon {
-  width: 1.8125rem;
-  height: 1.8125rem;
-
-  @media (max-width: 48rem) {
-    width: 1.5625rem;
-    height: 1.5625rem;
-  }
+  width: var(--icon-lg);
+  height: var(--icon-lg);
 }
 
 .backdrop {
@@ -145,10 +148,15 @@
   background-color: transparent;
   color: var(--svntravel-slate);
   cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
 
   &:hover {
     color: var(--svntravel-navy);
     background-color: var(--svntravel-sage-light);
+    transform: scale(var(--hover-scale));
   }
 
   &:focus-visible {

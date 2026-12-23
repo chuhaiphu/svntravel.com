@@ -17,13 +17,21 @@
   justify-content: space-between;
   gap: 0.75rem;
   min-height: 3.25rem;
-  font-size: var(--text-lg);
+  font-size: var(--text-base);
   font-weight: 500;
   color: var(--svntravel-mist-dark);
   transition: color 0.2s ease;
 
   &:hover {
     color: var(--svntravel-amber);
+
+    .label {
+      transform: scale(var(--hover-scale));
+    }
+
+    .serviceIcon {
+      transform: scale(var(--hover-scale));
+    }
   }
 
   &:focus-visible {
@@ -37,9 +45,15 @@
   }
 }
 
+.label {
+  transform-origin: left center;
+  transition: transform 0.2s ease;
+}
+
 .serviceIcon {
   flex: none;
   width: var(--icon-md);
   height: var(--icon-md);
   color: var(--svntravel-amber);
+  transition: transform 0.2s ease;
 }

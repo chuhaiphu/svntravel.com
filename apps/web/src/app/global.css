@@ -109,6 +109,8 @@
   --icon-lg: 1.5rem;
   --icon-xl: 2rem;
 
+  --hover-scale: 1;
+
   --avatar-sm: 2rem;
   --avatar-md: 2.5rem;
   --avatar-lg: 4rem;
@@ -126,6 +128,13 @@
     --text-5xl: 2rem;
     --text-6xl: 2.5rem;
     --text-8xl: 2.5rem;
+  }
+}
+
+/* Landing elements grow on hover only for a visitor who uses a mouse and has not asked for less motion. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :root {
+    --hover-scale: 1.03;
   }
 }
 

@@ -11,16 +11,13 @@
   border-radius: 0.5rem;
   background-color: var(--svntravel-green);
   color: var(--svntravel-teal-dark);
-  font-size: var(--text-xl);
+  font-size: var(--text-base);
   font-weight: 700;
   cursor: pointer;
-  transition:
-    background-color 0.2s ease,
-    color 0.2s ease;
+  transition: transform 0.2s ease;
 
   &:hover {
-    background-color: var(--svntravel-teal-dark);
-    color: var(--svntravel-green);
+    transform: scale(var(--hover-scale));
   }
 
   &:focus-visible {
@@ -36,7 +33,6 @@
   @media (max-width: 48rem) {
     min-height: 2.875rem;
     margin-top: 1.625rem;
-    font-size: var(--text-lg);
   }
 }
 

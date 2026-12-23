@@ -49,6 +49,10 @@
   &:hover {
     color: var(--svntravel-navy);
     background-color: var(--svntravel-sage-light);
+
+    .label {
+      transform: scale(var(--hover-scale));
+    }
   }
 
   &:focus-visible {
@@ -115,4 +119,6 @@
 .label {
   text-box: trim-both cap alphabetic;
   margin-block: calc((1lh - 1cap) / 2);
+  transform-origin: left center;
+  transition: transform 0.2s ease;
 }

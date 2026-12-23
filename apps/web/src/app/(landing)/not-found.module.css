@@ -27,6 +27,14 @@
   font-weight: 500;
   text-decoration: underline;
   text-underline-offset: 0.25rem;
+  transition:
+    color 0.2s ease,
+    transform 0.2s ease;
+
+  &:hover {
+    color: var(--svntravel-amber-dark);
+    transform: scale(var(--hover-scale));
+  }
 
   &:focus-visible {
     outline: 2px solid var(--svntravel-yellow);

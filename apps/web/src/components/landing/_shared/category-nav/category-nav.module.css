@@ -13,14 +13,17 @@
 
 .link {
   display: block;
-  font-size: 1.5625rem;
+  font-size: var(--text-xl);
   font-weight: 700;
   line-height: 1.45;
   color: var(--svntravel-navy);
-  transition: color 0.2s ease;
+  transition:
+    color 0.2s ease,
+    transform 0.2s ease;
 
   &:hover {
     color: var(--svntravel-amber-dark);
+    transform: scale(var(--hover-scale));
   }
 
   &:focus-visible {
@@ -30,6 +33,6 @@
   }
 
   @media (max-width: 48rem) {
-    font-size: 1.1875rem;
+    font-size: var(--text-base);
   }
 }

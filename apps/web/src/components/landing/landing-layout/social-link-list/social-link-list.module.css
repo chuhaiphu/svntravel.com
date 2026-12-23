@@ -17,10 +17,12 @@
   justify-content: center;
   height: 2.75rem;
   border-radius: 0.5rem;
-  transition: transform 0.2s ease;
+  transition:
+    color 0.2s ease,
+    transform 0.2s ease;
 
   &:hover {
-    transform: translateY(-0.125rem);
+    transform: scale(var(--hover-scale));
   }
 
   &:focus-visible {

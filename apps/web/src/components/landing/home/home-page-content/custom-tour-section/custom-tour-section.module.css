@@ -29,19 +29,19 @@
 
 .title {
   grid-area: title;
-  font-size: 2.5rem;
+  font-size: var(--text-3xl);
   font-weight: 700;
   line-height: 1.15;
 
   @media (max-width: 48rem) {
-    font-size: clamp(1.25rem, 5.7vw, 1.375rem);
+    font-size: var(--text-xl);
     line-height: 1.3;
   }
 }
 
 .description {
   grid-area: description;
-  font-size: 1.375rem;
+  font-size: var(--text-lg);
   line-height: 1.25;
 
   @media (max-width: 48rem) {
@@ -60,10 +60,13 @@
   border-radius: 50%;
   background-color: var(--svntravel-mist);
   color: var(--svntravel-teal-dark);
-  transition: background-color 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease;
 
   &:hover {
     background-color: var(--svntravel-amber);
+    transform: scale(var(--hover-scale));
   }
 
   &:focus-visible {

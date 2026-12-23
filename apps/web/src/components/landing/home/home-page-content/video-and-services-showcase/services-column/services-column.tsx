@@ -17,7 +17,7 @@ export function ServicesColumn() {
       {SERVICE_LIST.map((service) => (
         <li key={service} className={styles.service}>
           <Link href="#" className={styles.serviceLink}>
-            {service}
+            <span className={styles.label}>{service}</span>
             <LuArrowUpRight className={styles.serviceIcon} aria-hidden />
           </Link>
         </li>

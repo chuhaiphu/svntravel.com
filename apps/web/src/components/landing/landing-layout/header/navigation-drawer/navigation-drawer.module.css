@@ -5,13 +5,21 @@
   justify-content: center;
   width: 2.75rem;
   height: 2.75rem;
-  margin-right: -0.25rem;
+  margin-right: -0.375rem;
   padding: 0;
   border: none;
   border-radius: 0.5rem;
   background-color: transparent;
   color: var(--svntravel-teal-dark);
   cursor: pointer;
+  transition:
+    color 0.2s ease,
+    transform 0.2s ease;
+
+  &:hover {
+    color: var(--svntravel-amber-dark);
+    transform: scale(var(--hover-scale));
+  }
 
   &:focus-visible {
     outline: 2px solid var(--svntravel-yellow);
@@ -20,17 +28,17 @@
   }
 
   @media (max-width: 48rem) {
-    margin-right: -0.5rem;
+    margin-right: -0.625rem;
   }
 }
 
 .triggerIcon {
-  width: 2.1875rem;
-  height: 2.1875rem;
+  width: var(--icon-xl);
+  height: var(--icon-xl);
 
   @media (max-width: 48rem) {
-    width: 1.75rem;
-    height: 1.75rem;
+    width: var(--icon-lg);
+    height: var(--icon-lg);
   }
 }
 
@@ -75,10 +83,15 @@
   background-color: transparent;
   color: var(--svntravel-slate);
   cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
 
   &:hover {
     color: var(--svntravel-navy);
     background-color: var(--svntravel-sage-light);
+    transform: scale(var(--hover-scale));
   }
 
   &:focus-visible {
@@ -146,4 +159,8 @@
 .socialLink {
   font-size: var(--icon-lg);
   color: var(--svntravel-teal-dark);
+
+  &:hover {
+    color: var(--svntravel-amber-dark);
+  }
 }

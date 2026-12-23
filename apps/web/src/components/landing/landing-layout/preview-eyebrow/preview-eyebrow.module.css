@@ -28,10 +28,10 @@
   font-size: var(--text-base);
   font-weight: bold;
   cursor: pointer;
+  transition: transform 0.2s ease;
 
   &:hover {
-    background-color: var(--svntravel-teal-dark);
-    color: var(--svntravel-white);
+    transform: scale(var(--hover-scale));
   }
 
   &:focus-visible {

@@ -1,7 +1,7 @@
 .title {
   display: -webkit-box;
   overflow: hidden;
-  font-size: 1.0625rem;
+  font-size: var(--text-base);
   font-weight: 700;
   line-height: 1.35;
   color: var(--svntravel-charcoal);
@@ -10,7 +10,7 @@
   line-clamp: 2;
 
   @media (max-width: 48rem) {
-    font-size: 0.9375rem;
+    font-size: var(--text-sm);
   }
 }
 
@@ -32,42 +32,26 @@
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
-  font-size: 0.9375rem;
+  font-size: var(--text-sm);
   font-weight: 500;
   color: var(--svntravel-slate);
-
-  @media (max-width: 48rem) {
-    font-size: var(--text-sm);
-  }
 }
 
 .viewsIcon {
-  width: 1.25rem;
+  width: 1.125rem;
   height: auto;
   color: var(--svntravel-dark-gray);
-
-  @media (max-width: 48rem) {
-    width: 1.125rem;
-  }
 }
 
 /* The left margin keeps the price at the right edge, also when it wraps to its own line. */
 .price {
   margin-left: auto;
-  font-size: var(--text-base);
+  font-size: var(--text-sm);
   text-align: right;
   color: var(--svntravel-green-dark);
-
-  @media (max-width: 48rem) {
-    font-size: var(--text-sm);
-  }
 }
 
 .priceAmount {
-  font-size: var(--text-lg);
+  font-size: var(--text-base);
   font-weight: 700;
-
-  @media (max-width: 48rem) {
-    font-size: var(--text-base);
-  }
 }

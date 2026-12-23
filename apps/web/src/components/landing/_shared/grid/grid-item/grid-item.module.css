@@ -1,11 +1,17 @@
+/* The first shadow is the border that appears on hover, and the second one is the shadow below the card.
+   One variable holds both because the blog card draws them around its image. */
 :where(.gridItem) {
+  --card-shadow: 0 0 0 0 transparent, 0 4px 12px var(--svntravel-black-alpha-20);
+
   display: flex;
   flex-direction: column;
   overflow: clip;
-  border: 1px solid var(--svntravel-sage-light);
   border-radius: 1.125rem;
   background-color: var(--svntravel-white);
-  transition: border-color 0.2s ease;
+  box-shadow: var(--card-shadow);
+  transition:
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
 
   @media (max-width: 48rem) {
     border-radius: 0.875rem;
@@ -14,7 +20,10 @@
 
 .gridItem {
   &:hover {
-    border-color: var(--svntravel-peach);
+    --card-shadow:
+      0 0 0 2px var(--svntravel-peach), 0 12px 24px var(--svntravel-black-alpha-20);
+
+    transform: scale(var(--hover-scale));
   }
 
   &:focus-visible {
