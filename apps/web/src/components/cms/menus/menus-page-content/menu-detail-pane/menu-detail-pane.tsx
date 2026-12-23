@@ -31,23 +31,6 @@ type MenuFieldName = 'title' | 'customUrl';
 
 type MenuFieldValues = Record<MenuFieldName, string>;
 
-const validateMenuFields: FormValidator<MenuFieldValues, MenuFieldName, UpdateMenuRequest> = (
-  values,
-) => {
-  const result = updateMenuSchema.safeParse({
-    title: values.title,
-    customUrl: trimToNull(values.customUrl),
-  });
-  if (result.success) return { success: true, data: result.data };
-
-  const nextFieldErrors: FieldErrors<MenuFieldName> = {};
-  for (const issue of result.error.issues) {
-    const field = issue.path[0] as MenuFieldName;
-    if (field && !nextFieldErrors[field]) nextFieldErrors[field] = issue.message;
-  }
-  return { success: false, fieldErrors: nextFieldErrors };
-};
-
 function narrowParentOptionList(
   parentOptionList: { value: string; label: string }[],
   searchTerm: string,
@@ -81,6 +64,7 @@ export function MenuDetailPane({
   const parentSelectId = useId();
   const positionSelectId = useId();
 
+  const hasChildren = menu.children.length > 0;
   const savedParentValue = menu.parentId ?? ROOT_PARENT_OPTION.value;
   const savedPosition = flatMenuList
     .filter((node) => node.parentId === menu.parentId)
@@ -89,6 +73,22 @@ export function MenuDetailPane({
   const [parentValue, setParentValue] = useState(savedParentValue);
   const [positionValue, setPositionValue] = useState(String(savedPosition));
   const [parentSearchTerm, setParentSearchTerm] = useState('');
+
+  const validateMenuFields: FormValidator<MenuFieldValues, MenuFieldName, UpdateMenuRequest> = (
+    values,
+  ) => {
+    // The URL field of an item with sub-items is disabled, so the saved URL stays as it is.
+    const customUrl = hasChildren ? undefined : trimToNull(values.customUrl);
+    const result = updateMenuSchema.safeParse({ title: values.title, customUrl });
+    if (result.success) return { success: true, data: result.data };
+
+    const nextFieldErrors: FieldErrors<MenuFieldName> = {};
+    for (const issue of result.error.issues) {
+      const field = issue.path[0] as MenuFieldName;
+      if (field && !nextFieldErrors[field]) nextFieldErrors[field] = issue.message;
+    }
+    return { success: false, fieldErrors: nextFieldErrors };
+  };
 
   const { fieldValues, fieldErrors, setFieldValue, validateAll } = useForm(
     { title: menu.title, customUrl: menu.customUrl ?? '' },
@@ -142,7 +142,6 @@ export function MenuDetailPane({
   }
 
   const isDisabled = !can(PERMISSION_ACTION.UPDATE, PERMISSION_RESOURCE.MENU);
-  const hasChildren = menu.children.length > 0;
   const fieldClassNames = {
     wrapper: styles.field,
     label: styles.label,

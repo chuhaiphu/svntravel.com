@@ -2,10 +2,22 @@ import { z } from 'zod';
 
 import { NUMBER_MAX_VALUE } from '../../constants/number-max-value.constant.js';
 
+const customUrlField = z.union(
+  [
+    z.url({ protocol: /^https$/, hostname: z.regexes.domain }),
+    z.url({ protocol: /^(mailto|tel)$/ }),
+    z
+      .string()
+      .trim()
+      .regex(/^(#|\/(?![/\\]))/),
+  ],
+  { error: 'Enter a link that starts with /, #, https://, mailto: or tel:' },
+);
+
 const menuFields = z.strictObject({
   title: z.string().trim().min(1, { error: 'Enter a title' }),
   description: z.string().trim().min(1).nullish(),
-  customUrl: z.string().trim().min(1).nullish(),
+  customUrl: customUrlField.nullish(),
   parentId: z.string().min(1).nullish(),
   position: z
     .int({ error: 'Enter a whole number' })

@@ -13,8 +13,10 @@ function parseUrl(customUrl: string | null | undefined): string {
   const isAbsoluteUrl = customUrl.startsWith('http://') || customUrl.startsWith('https://');
   const absoluteUrl = isAbsoluteUrl ? customUrl : `https://${customUrl}`;
 
-  // The CMS accepts any text as the link of a menu item, e.g. 'contact us', which is not a URL.
-  return URL.canParse(absoluteUrl) ? absoluteUrl : '/';
+  // A menu item saved before the CMS validated its URL can hold text that is not a URL.
+  // Chrome turns the space of 'https://contact us' into '%20' instead of refusing the URL.
+  const isUrl = URL.canParse(absoluteUrl) && !new URL(absoluteUrl).hostname.includes('%');
+  return isUrl ? absoluteUrl : '/';
 }
 
 /**

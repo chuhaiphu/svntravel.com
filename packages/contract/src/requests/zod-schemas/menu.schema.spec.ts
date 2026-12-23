@@ -15,6 +15,38 @@ describe('createMenuSchema', () => {
     expect(firstIssueMessage(result)).toBe('Enter a title');
   });
 
+  it.each([
+    '/',
+    '/tours/ha-long-bay',
+    '#',
+    '#top',
+    'https://facebook.com/svntravelcom',
+    'mailto:contact@svntravel.com',
+    'tel:0900000000',
+    null,
+  ])('accepts the URL %p', (customUrl) => {
+    const result = createMenuSchema.safeParse({ ...CREATE_MENU_INPUT, customUrl });
+
+    expect(result.success && result.data.customUrl).toBe(customUrl);
+  });
+
+  it.each([
+    '',
+    'contact us',
+    'facebook.com',
+    '//facebook.com',
+    'http://facebook.com',
+    'https://facebook',
+    'https://contact us',
+    'javascript:alert(1)',
+  ])('rejects the URL %p', (customUrl) => {
+    const result = createMenuSchema.safeParse({ ...CREATE_MENU_INPUT, customUrl });
+
+    expect(firstIssueMessage(result)).toBe(
+      'Enter a link that starts with /, #, https://, mailto: or tel:',
+    );
+  });
+
   it('accepts the largest position an Int column holds', () => {
     const result = createMenuSchema.safeParse({
       ...CREATE_MENU_INPUT,
@@ -39,5 +71,13 @@ describe('updateMenuSchema', () => {
     const result = updateMenuSchema.safeParse({ parentId: null });
 
     expect(result.success && result.data).toEqual({ parentId: null });
+  });
+
+  it('rejects a URL in the wrong format', () => {
+    const result = updateMenuSchema.safeParse({ customUrl: 'contact us' });
+
+    expect(firstIssueMessage(result)).toBe(
+      'Enter a link that starts with /, #, https://, mailto: or tel:',
+    );
   });
 });
