@@ -1,27 +1,30 @@
 :root {
   --svntravel-black: #121212;
-  --svntravel-black-laminated: #2a2a2a;
+  --svntravel-charcoal: #1c2a30;
+  --svntravel-navy: #242c41;
   --svntravel-dark-gray: #515151;
-  --svntravel-medium-dark-gray: #686868;
-  --svntravel-medium-gray: #a1a1a1;
-  --svntravel-light-gray: #d8d8d8;
-  --svntravel-light-white: #f9f9f9;
+  --svntravel-slate: #475569;
+  --svntravel-mist-light: #dde4eb;
+  --svntravel-mist: #edf3f3;
+  --svntravel-cream: #faf7f2;
   --svntravel-white: #ffffff;
 
-  --svntravel-orange: #ff7629;
-  --svntravel-red: #da401e;
-  --svntravel-red-dark: #c10007;
-  --svntravel-yellow: #fdbe11;
-  --svntravel-mint: #bde5c0;
-  --svntravel-amber-light: #ffb37a;
-  --svntravel-amber-dark: #ad4f14;
-  --svntravel-tan: #e19b61;
+  --svntravel-teal-dark: #0b2e38;
+  --svntravel-teal: #0f4c5c;
+  --svntravel-teal-gray: #2b505c;
+  --svntravel-sage-light: #dbe2da;
+  --svntravel-green-dark: #166534;
+  --svntravel-green: #60d669;
+  --svntravel-green-bright: #44dc5b;
+  --svntravel-leaf: #7ec45f;
 
-  --svntravel-dark-green: #455139;
-  --svntravel-moss-green: #4d5b41;
-  --svntravel-blue: #0a4fa8;
-  --svntravel-sage-green: #99ab89;
-  --svntravel-black-alpha-5: rgba(0, 0, 0, 0.05);
+  --svntravel-red: #ff0000;
+  --svntravel-rust: #c2410c;
+  --svntravel-amber-dark: #c27b00;
+  --svntravel-amber: #f5a623;
+  --svntravel-yellow: #fdbe11;
+  --svntravel-peach: #fdba74;
+
   --svntravel-black-alpha-15: rgba(0, 0, 0, 0.15);
   --svntravel-black-alpha-20: rgba(0, 0, 0, 0.2);
   --svntravel-black-alpha-25: rgba(0, 0, 0, 0.25);
@@ -29,11 +32,7 @@
   --svntravel-black-alpha-40: rgba(0, 0, 0, 0.4);
   --svntravel-black-alpha-50: rgba(0, 0, 0, 0.5);
   --svntravel-black-alpha-90: rgba(0, 0, 0, 0.9);
-  --svntravel-white-alpha-10: rgba(255, 255, 255, 0.1);
-  --svntravel-white-alpha-15: rgba(255, 255, 255, 0.15);
-  --svntravel-white-alpha-40: rgba(255, 255, 255, 0.4);
   --svntravel-white-alpha-50: rgba(255, 255, 255, 0.5);
-  --svntravel-white-alpha-80: rgba(255, 255, 255, 0.8);
 
   --cms-black: #171717;
 

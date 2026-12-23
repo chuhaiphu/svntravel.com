@@ -1,9 +1,11 @@
-import type { SiteSettingResponse } from '@svntravel/contract';
+import type { MenuTreeResponse, SiteSettingResponse } from '@svntravel/contract';
 import { Suspense, type ReactNode } from 'react';
 
 import { SITE_BASE_URL } from '@/constants/app-constants';
 import { FALLBACK_SITE_NAME } from '@/constants/site-setting-constants';
 
+import { Footer } from './footer/footer';
+import { Header } from './header/header';
 import styles from './landing-layout-content.module.css';
 import { MaintenanceGate } from './maintenance-gate/maintenance-gate';
 import { MaintenanceScreen } from './maintenance-screen/maintenance-screen';
@@ -11,10 +13,16 @@ import { MaintenanceScreen } from './maintenance-screen/maintenance-screen';
 interface LandingLayoutContentProps {
   children: ReactNode;
   siteSetting: SiteSettingResponse | undefined;
+  menuList: MenuTreeResponse[];
 }
 
-export function LandingLayoutContent({ children, siteSetting }: LandingLayoutContentProps) {
+export function LandingLayoutContent({
+  children,
+  siteSetting,
+  menuList,
+}: LandingLayoutContentProps) {
   const siteName = siteSetting?.siteName || FALLBACK_SITE_NAME;
+  const socialList = siteSetting?.socials ?? [];
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -25,13 +33,25 @@ export function LandingLayoutContent({ children, siteSetting }: LandingLayoutCon
   };
 
   const landingShell = (
-    <main id="main-content" tabIndex={-1} className={styles.main}>
-      {children}
-    </main>
+    <>
+      <Header
+        logoUrl={siteSetting?.logoUrl ?? null}
+        siteName={siteName}
+        socialList={socialList}
+        menuList={menuList}
+      />
+      <main id="main-content" tabIndex={-1} className={styles.main}>
+        {children}
+      </main>
+      <Footer socialList={socialList} />
+    </>
   );
 
   return (
     <div className={styles.landingLayout}>
+      <a href="#main-content" className={styles.skipLink}>
+        <span className={styles.label}>Skip to content</span>
+      </a>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

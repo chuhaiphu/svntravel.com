@@ -1,13 +1,15 @@
+import { TOUR_HOME_POSITION_MAX } from '@svntravel/contract';
 import type { Metadata } from 'next';
 
 import { getSiteSettingApiPublic } from '@/apis/site-setting-apis';
+import { getToursApiPublic } from '@/apis/tour-apis';
+import { getTourCategoriesApiPublic } from '@/apis/tour-category-apis';
+import { HomePageContent } from '@/components/landing/home/home-page-content/home-page-content';
 import {
   FALLBACK_SEO_DESCRIPTION,
   FALLBACK_SITE_NAME,
   SHARED_OPEN_GRAPH,
 } from '@/constants/site-setting-constants';
-
-import styles from './page.module.css';
 
 export async function generateMetadata(): Promise<Metadata> {
   const siteSettingResponse = await getSiteSettingApiPublic();
@@ -34,15 +36,21 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const siteSettingResponse = await getSiteSettingApiPublic();
-  const siteSetting = siteSettingResponse.data;
-
-  const siteName = siteSetting?.siteName || FALLBACK_SITE_NAME;
+  const [siteSettingResponse, tourCategoriesResponse, toursResponse] = await Promise.all([
+    getSiteSettingApiPublic(),
+    getTourCategoriesApiPublic(),
+    getToursApiPublic({
+      sortBy: 'homePosition',
+      sortOrder: 'asc',
+      limit: TOUR_HOME_POSITION_MAX,
+    }),
+  ]);
 
   return (
-    <div className={styles.homePage}>
-      <h1 className={styles.title}>{siteName}</h1>
-      <p className={styles.message}>Our website is under construction.</p>
-    </div>
+    <HomePageContent
+      siteSetting={siteSettingResponse.data}
+      tourCategoryList={tourCategoriesResponse.data ?? []}
+      tourList={toursResponse.data?.items ?? []}
+    />
   );
 }

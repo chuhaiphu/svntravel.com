@@ -1,0 +1,45 @@
+.serviceList {
+  margin-top: 0.875rem;
+  list-style: none;
+
+  @media (max-width: 48rem) {
+    margin-top: 0.625rem;
+  }
+}
+
+.service {
+  border-top: 1px solid var(--svntravel-teal-gray);
+}
+
+.serviceLink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 3.25rem;
+  font-size: var(--text-lg);
+  font-weight: 500;
+  color: var(--svntravel-mist-light);
+  transition: color 0.2s ease;
+
+  &:hover {
+    color: var(--svntravel-amber);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--svntravel-yellow);
+    outline-offset: 1px;
+    box-shadow: 0 0 0 1px var(--svntravel-black);
+  }
+
+  @media (max-width: 48rem) {
+    min-height: 3.0625rem;
+  }
+}
+
+.serviceIcon {
+  flex: none;
+  width: var(--icon-md);
+  height: var(--icon-md);
+  color: var(--svntravel-amber);
+}

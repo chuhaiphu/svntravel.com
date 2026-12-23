@@ -26,7 +26,7 @@ function formatDayRun(dayRun: DayOfWeek[]): string[] {
 }
 
 function formatDays(dayOfWeekList: DayOfWeek[]): string {
-  if (dayOfWeekList.length === DAY_OF_WEEK_LIST.length) return 'Every day';
+  if (dayOfWeekList.length === DAY_OF_WEEK_LIST.length) return 'Daily';
 
   const dayRunList: DayOfWeek[][] = [];
   for (const dayOfWeek of DAY_OF_WEEK_LIST) {

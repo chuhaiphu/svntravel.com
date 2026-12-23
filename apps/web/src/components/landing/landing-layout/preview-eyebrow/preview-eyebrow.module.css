@@ -6,7 +6,7 @@
   gap: 0.5rem 1rem;
   min-height: 4rem;
   padding: 0.5rem 1rem;
-  background-color: var(--svntravel-black);
+  background-color: var(--svntravel-teal-dark);
   color: var(--svntravel-white);
   font-size: var(--text-base);
 }
@@ -24,13 +24,13 @@
   border: 2px solid var(--svntravel-white);
   border-radius: 0.5rem;
   background-color: var(--svntravel-white);
-  color: var(--svntravel-black);
+  color: var(--svntravel-teal-dark);
   font-size: var(--text-base);
   font-weight: bold;
   cursor: pointer;
 
   &:hover {
-    background-color: var(--svntravel-black);
+    background-color: var(--svntravel-teal-dark);
     color: var(--svntravel-white);
   }
 

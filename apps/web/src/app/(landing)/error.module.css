@@ -13,12 +13,13 @@
   margin: 0;
   font-size: var(--text-2xl);
   font-weight: 700;
+  color: var(--svntravel-teal-dark);
 }
 
 .message {
   margin: 0;
   font-size: var(--text-lg);
-  color: var(--svntravel-dark-gray);
+  color: var(--svntravel-slate);
 }
 
 .retry {
@@ -28,20 +29,16 @@
   justify-content: center;
   align-items: center;
   padding: 0.5rem 1rem;
-  border: 2px solid var(--svntravel-black);
+  border: none;
   border-radius: 0.5rem;
-  background-color: var(--svntravel-white);
-  color: var(--svntravel-black);
+  background-color: var(--svntravel-navy);
+  color: var(--svntravel-amber);
   font-size: var(--text-base);
-  font-weight: bold;
   cursor: pointer;
-  transition:
-    background-color 0.2s ease,
-    color 0.2s ease;
+  transition: background-color 0.2s ease;
 
   &:hover {
-    background-color: var(--svntravel-black);
-    color: var(--svntravel-white);
+    background-color: var(--svntravel-teal-dark);
   }
 
   &:focus-visible {

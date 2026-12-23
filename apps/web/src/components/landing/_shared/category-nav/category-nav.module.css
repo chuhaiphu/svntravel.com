@@ -1,0 +1,34 @@
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.875rem 2.5rem;
+  list-style: none;
+
+  @media (max-width: 48rem) {
+    gap: 0.5rem 1.375rem;
+  }
+}
+
+.link {
+  display: block;
+  font-size: 1.5625rem;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--svntravel-navy);
+  transition: color 0.2s ease;
+
+  &:hover {
+    color: var(--svntravel-amber-dark);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--svntravel-yellow);
+    outline-offset: 1px;
+    box-shadow: 0 0 0 1px var(--svntravel-black);
+  }
+
+  @media (max-width: 48rem) {
+    font-size: 1.1875rem;
+  }
+}

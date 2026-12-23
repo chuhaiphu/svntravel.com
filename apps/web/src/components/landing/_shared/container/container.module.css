@@ -1,0 +1,12 @@
+:where(.container) {
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+
+:where(.lg) {
+  max-width: 62rem;
+}
+
+:where(.xl) {
+  max-width: 75rem;
+}

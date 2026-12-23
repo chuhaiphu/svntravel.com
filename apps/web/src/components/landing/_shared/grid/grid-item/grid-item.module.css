@@ -1,0 +1,46 @@
+:where(.gridItem) {
+  display: flex;
+  flex-direction: column;
+  overflow: clip;
+  border: 1px solid var(--svntravel-sage-light);
+  border-radius: 1.125rem;
+  background-color: var(--svntravel-white);
+  transition: border-color 0.2s ease;
+
+  @media (max-width: 48rem) {
+    border-radius: 0.875rem;
+  }
+}
+
+.gridItem {
+  &:hover {
+    border-color: var(--svntravel-peach);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--svntravel-yellow);
+    outline-offset: 1px;
+    box-shadow: 0 0 0 1px var(--svntravel-black);
+  }
+}
+
+:where(.topSection) {
+  position: relative;
+  overflow: clip;
+  aspect-ratio: 8 / 5;
+}
+
+:where(.bottomSection) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 1rem;
+
+  @media (max-width: 48rem) {
+    padding: 0.75rem;
+  }
+}
+
+.image {
+  object-fit: cover;
+}

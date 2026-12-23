@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { BsPlayBtnFill } from 'react-icons/bs';
+import { BsYoutube } from 'react-icons/bs';
 
 import { generateClassNames } from '@/utils/generator/generate-class-names';
 
@@ -124,12 +124,12 @@ export function VideoSection({ url, title, thumbnailUrl, classNames }: VideoSect
       ) : (
         <button
           type="button"
-          className={styles.play}
+          className={generateClassNames(styles.play, !thumbnailUrl && styles.youtubePoster)}
           style={posterUrl ? { backgroundImage: `url(${posterUrl})` } : undefined}
           onClick={() => setIsPlaying(true)}
           aria-label={`Play video: ${title}`}
         >
-          <BsPlayBtnFill aria-hidden className={styles.playIcon} />
+          <BsYoutube aria-hidden className={styles.playIcon} />
         </button>
       )}
     </div>

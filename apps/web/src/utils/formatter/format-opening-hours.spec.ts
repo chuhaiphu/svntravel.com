@@ -6,12 +6,12 @@ import { formatOpeningHours } from './format-opening-hours';
 const { MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY, SUNDAY } = DAY_OF_WEEK;
 
 describe('formatOpeningHours', () => {
-  it('names every day of the week as one phrase', () => {
+  it('names every day of the week as one word', () => {
     expect(
       formatOpeningHours([
         { dayOfWeek: Object.values(DAY_OF_WEEK), opens: '09:00', closes: '20:00' },
       ]),
-    ).toEqual([{ time: '09:00 - 20:00', days: 'Every day' }]);
+    ).toEqual([{ time: '09:00 - 20:00', days: 'Daily' }]);
   });
 
   it.each([

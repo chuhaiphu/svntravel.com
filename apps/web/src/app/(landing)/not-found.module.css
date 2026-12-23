@@ -13,17 +13,18 @@
   margin: 0;
   font-size: var(--text-2xl);
   font-weight: 700;
+  color: var(--svntravel-teal-dark);
 }
 
 .message {
   margin: 0;
   font-size: var(--text-lg);
-  color: var(--svntravel-dark-gray);
+  color: var(--svntravel-slate);
 }
 
 .homeLink {
-  color: var(--svntravel-black);
-  font-weight: 600;
+  color: var(--svntravel-rust);
+  font-weight: 500;
   text-decoration: underline;
   text-underline-offset: 0.25rem;
 

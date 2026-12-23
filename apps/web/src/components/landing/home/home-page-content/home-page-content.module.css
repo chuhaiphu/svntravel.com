@@ -1,0 +1,21 @@
+.sectionList {
+  display: flex;
+  flex-direction: column;
+  gap: 3rem;
+  padding-block: 2.25rem 3.75rem;
+
+  @media (max-width: 48rem) {
+    gap: 2rem;
+    padding-block: 1.75rem 2.5rem;
+  }
+}
+
+.panelList {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+
+  @media (max-width: 48rem) {
+    gap: 1rem;
+  }
+}

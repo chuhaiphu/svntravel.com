@@ -1,0 +1,118 @@
+.list,
+.childList {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+}
+
+/* The items keep their padding for the hover background, and their text lines up with the search field. */
+.list {
+  margin-inline: -0.75rem;
+  color: var(--svntravel-navy);
+}
+
+.childList {
+  min-height: 0;
+  padding-left: 1rem;
+  overflow-x: visible;
+  overflow-y: clip;
+  color: var(--svntravel-slate);
+
+  > li:last-child {
+    margin-bottom: 0.25rem;
+  }
+
+  .link {
+    min-height: 2.5rem;
+  }
+}
+
+.collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.2s ease;
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  font-size: var(--text-base);
+  color: inherit;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+
+  &:hover {
+    color: var(--svntravel-navy);
+    background-color: var(--svntravel-sage-light);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--svntravel-yellow);
+    outline-offset: 1px;
+    box-shadow: 0 0 0 1px var(--svntravel-black);
+  }
+
+  &[aria-current='page'] {
+    font-weight: 700;
+    color: var(--svntravel-navy);
+
+    /* The right margin centers the dot under the chevron column. */
+    &::after {
+      content: '';
+      flex: none;
+      width: 0.5rem;
+      height: 0.5rem;
+      margin-inline: auto calc((var(--icon-md) - 0.5rem) / 2);
+      border-radius: 50%;
+      background-color: var(--svntravel-rust);
+    }
+  }
+}
+
+.toggle {
+  width: 100%;
+  border: none;
+  background-color: transparent;
+  text-align: left;
+  cursor: pointer;
+
+  &[aria-expanded='true'] {
+    + .collapse {
+      grid-template-rows: 1fr;
+    }
+
+    .chevron {
+      transform: rotate(180deg);
+    }
+  }
+}
+
+.linkActive {
+  font-weight: 700;
+  color: var(--svntravel-navy);
+}
+
+.chevron {
+  flex: none;
+  width: var(--icon-md);
+  height: var(--icon-md);
+  margin-left: auto;
+  color: var(--svntravel-slate);
+  transition: transform 0.2s ease;
+}
+
+.empty {
+  padding-block: 0.5rem;
+  font-size: var(--text-sm);
+  color: var(--svntravel-slate);
+}
+
+.label {
+  text-box: trim-both cap alphabetic;
+  margin-block: calc((1lh - 1cap) / 2);
+}

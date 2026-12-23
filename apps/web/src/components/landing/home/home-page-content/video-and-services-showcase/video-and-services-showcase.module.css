@@ -1,0 +1,117 @@
+.section {
+  padding-top: 2.75rem;
+  background-color: var(--svntravel-teal-dark);
+  /* The footer comes right after this section, and the shadow paints the same background behind it. */
+  box-shadow: 0 20rem 0 var(--svntravel-teal-dark);
+  color: var(--svntravel-cream);
+
+  @media (max-width: 48rem) {
+    padding-top: 1.75rem;
+  }
+}
+
+.columnList {
+  display: grid;
+  grid-template-columns: minmax(0, 33.5rem) repeat(2, minmax(0, 16.25rem));
+  justify-content: space-between;
+  gap: 2.5rem 2rem;
+
+  @media (max-width: 62rem) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem;
+  }
+}
+
+.video {
+  aspect-ratio: 537 / 340;
+  border-radius: 1.125rem;
+
+  @media (max-width: 48rem) {
+    border-radius: 0.875rem;
+  }
+}
+
+.title {
+  font-size: 2.1875rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--svntravel-amber);
+
+  @media (max-width: 48rem) {
+    font-size: 1.625rem;
+  }
+}
+
+.license {
+  grid-column: 1;
+  display: flex;
+  align-items: center;
+  gap: 1.75rem;
+  font-size: var(--text-lg);
+  line-height: 1.3;
+
+  @media (max-width: 48rem) {
+    gap: 1.125rem;
+    font-size: clamp(var(--text-sm), 4.1vw, var(--text-base));
+  }
+}
+
+.licenseLogo {
+  flex: none;
+  width: 7.125rem;
+  height: auto;
+  color: var(--svntravel-amber);
+
+  @media (max-width: 48rem) {
+    width: 5.75rem;
+  }
+}
+
+.review {
+  grid-column: 2 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.625rem;
+  font-size: var(--text-lg);
+
+  @media (max-width: 62rem) {
+    grid-column: 1;
+  }
+
+  @media (max-width: 48rem) {
+    font-size: var(--text-base);
+  }
+}
+
+.reviewLinkList {
+  display: flex;
+  list-style: none;
+}
+
+.reviewLinkItem {
+  + .reviewLinkItem::before {
+    content: '|';
+    margin-inline: 0.625rem;
+  }
+}
+
+.reviewLink {
+  font-size: var(--text-xl);
+  color: var(--svntravel-amber);
+  text-underline-offset: 0.25rem;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--svntravel-yellow);
+    outline-offset: 1px;
+    box-shadow: 0 0 0 1px var(--svntravel-black);
+  }
+
+  @media (max-width: 48rem) {
+    font-size: var(--text-lg);
+  }
+}

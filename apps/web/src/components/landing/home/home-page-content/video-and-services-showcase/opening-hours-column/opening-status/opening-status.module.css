@@ -1,0 +1,15 @@
+/* The two lines keep their height while they are still empty. */
+.time,
+.status {
+  min-height: 1lh;
+}
+
+.time {
+  font-size: 1.5625rem;
+  color: var(--svntravel-amber);
+}
+
+.status {
+  font-size: var(--text-lg);
+  line-height: 1.35;
+}
