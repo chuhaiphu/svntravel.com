@@ -1,0 +1,31 @@
+.root {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* The element around the clock sets the colours with the --clock-* variables below. */
+.face {
+  fill: var(--clock-face-color, transparent);
+  stroke: var(--clock-border-color, currentColor);
+}
+
+.tick {
+  stroke: var(--clock-tick-color, currentColor);
+}
+
+.number {
+  fill: var(--clock-number-color, currentColor);
+}
+
+.hourHand {
+  stroke: var(--clock-hour-hand-color, currentColor);
+}
+
+.minuteHand {
+  stroke: var(--clock-minute-hand-color, currentColor);
+}
+
+.secondHand {
+  stroke: var(--clock-second-hand-color, currentColor);
+}

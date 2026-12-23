@@ -1,7 +1,4 @@
 .openingHours {
-  display: flex;
-  flex-direction: column;
-  gap: 0.625rem;
   margin-top: 0.875rem;
   padding-block: 0.8125rem;
   border-block: 1px solid var(--svntravel-teal-gray);
@@ -13,8 +10,23 @@
   }
 }
 
+.entry {
+  + .entry {
+    margin-top: 0.625rem;
+  }
+}
+
 .time {
   font-size: var(--text-3xl);
   font-weight: 700;
   line-height: 1.35;
+}
+
+.clockList {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  max-width: 24rem;
+  margin-top: 0.875rem;
+  list-style: none;
 }
