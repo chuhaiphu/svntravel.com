@@ -157,7 +157,7 @@
 .description {
   margin: 0;
   font-size: var(--text-sm);
-  color: var(--cms-gray-500);
+  color: var(--cms-gray-600);
 }
 
 .body {

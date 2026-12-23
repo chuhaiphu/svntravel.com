@@ -48,7 +48,7 @@
 
 .label {
   font-weight: 600;
-  color: var(--cms-gray-500);
+  color: var(--cms-gray-600);
 }
 
 .cards .label {
@@ -80,7 +80,7 @@
 .helpText {
   margin: 0;
   font-size: var(--text-sm);
-  color: var(--cms-gray-500);
+  color: var(--cms-gray-600);
 }
 
 @container stat-card-group (width >= 18rem) {

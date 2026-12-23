@@ -83,7 +83,7 @@
 
 .description {
   font-size: var(--text-sm);
-  color: var(--cms-gray-500);
+  color: var(--cms-gray-600);
 }
 
 .close {
