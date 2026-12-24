@@ -1,5 +1,6 @@
 import { GridItem } from '@/components/landing/_shared/grid/grid-item/grid-item';
 import { EyeIcon } from '@/components/primitive/icon/eye-icon';
+import { PRICE_ON_REQUEST_LABEL } from '@/constants/tour-constants';
 import type { TourListItem } from '@/interfaces/tour-interfaces';
 import { formatPrice } from '@/utils/formatter/format-price';
 
@@ -23,7 +24,7 @@ export function TourItem({ tour }: TourItemProps) {
         </span>
         <span className={styles.price}>
           {price === null ? (
-            'Ask for Price'
+            PRICE_ON_REQUEST_LABEL
           ) : (
             <>
               From <strong className={styles.priceAmount}>₫{formatPrice(price)}</strong>

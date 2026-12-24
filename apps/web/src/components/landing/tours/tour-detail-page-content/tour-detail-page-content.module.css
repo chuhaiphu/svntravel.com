@@ -1,0 +1,74 @@
+.page {
+  padding-bottom: 0.625rem;
+
+  @media (max-width: 48rem) {
+    padding-bottom: 0.125rem;
+  }
+}
+
+/* The side column starts next to the first picture, one row below the info bar. */
+.body {
+  display: grid;
+  grid-template:
+    'infoBar .' auto
+    'content side' auto / minmax(0, 1fr) 20rem;
+  align-items: start;
+  gap: 0.875rem 1.5rem;
+  margin-top: 1rem;
+
+  @media (max-width: 62rem) {
+    grid-template:
+      'infoBar' auto
+      'content' auto
+      'side' auto / minmax(0, 1fr);
+  }
+
+  @media (max-width: 48rem) {
+    row-gap: 0.75rem;
+    margin-top: 0.875rem;
+  }
+}
+
+.infoBar {
+  grid-area: infoBar;
+}
+
+.content {
+  grid-area: content;
+}
+
+.side {
+  grid-area: side;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+
+  @media (max-width: 62rem) {
+    margin-top: 0.75rem;
+  }
+}
+
+.miceLink {
+  align-self: center;
+  overflow: clip;
+  width: 100%;
+  max-width: 20rem;
+  border-radius: 0.625rem;
+  transition: transform 0.2s ease;
+
+  &:hover {
+    transform: scale(var(--hover-scale));
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--svntravel-yellow);
+    outline-offset: 1px;
+    box-shadow: 0 0 0 1px var(--svntravel-black);
+  }
+}
+
+.miceImage {
+  display: block;
+  width: 100%;
+  height: auto;
+}

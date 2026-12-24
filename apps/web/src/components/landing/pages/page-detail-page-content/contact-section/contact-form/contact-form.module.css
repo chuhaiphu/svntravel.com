@@ -1,0 +1,121 @@
+.form,
+.fieldGrid {
+  display: grid;
+  gap: 1rem;
+
+  @media (max-width: 48rem) {
+    gap: 0.875rem;
+  }
+}
+
+.fieldGrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  @media (max-width: 48rem) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  line-height: 1.5;
+}
+
+.wideField {
+  grid-column: 1 / -1;
+}
+
+.label {
+  font-size: var(--text-base);
+  color: var(--svntravel-black);
+
+  span {
+    color: var(--svntravel-rust);
+  }
+}
+
+.input {
+  width: 100%;
+  padding: 0.5625rem 0.75rem;
+  border: 1px solid var(--svntravel-teal-gray);
+  border-radius: 0.5rem;
+  background-color: var(--svntravel-white);
+  color: var(--svntravel-black);
+  font-size: var(--text-base);
+  line-height: inherit;
+  resize: vertical;
+
+  &[aria-invalid='true'] {
+    border-color: var(--svntravel-rust);
+  }
+
+  &:focus-visible {
+    border-color: var(--svntravel-teal-dark);
+    outline: 2px solid var(--svntravel-yellow);
+  }
+}
+
+.error {
+  font-size: var(--text-sm);
+  color: var(--svntravel-rust);
+}
+
+.submit {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  gap: 0.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: none;
+  background-color: transparent;
+  color: var(--svntravel-black);
+  font-size: var(--text-lg);
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+
+  &:hover:not(:disabled) {
+    transform: scale(var(--hover-scale));
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--svntravel-yellow);
+    outline-offset: 1px;
+    box-shadow: 0 0 0 1px var(--svntravel-black);
+  }
+
+  &:disabled {
+    color: var(--svntravel-dark-gray);
+    cursor: not-allowed;
+
+    .submitIcon {
+      opacity: 0.4;
+    }
+  }
+
+  @media (max-width: 48rem) {
+    font-size: var(--text-base);
+  }
+}
+
+.submitLabel {
+  text-box: trim-both cap alphabetic;
+  margin-block: calc((1lh - 1cap) / 2);
+}
+
+.submitIcon,
+.submitSpinner {
+  flex: none;
+  width: var(--icon-xl);
+}
+
+/* The spinner takes the width of the icon, so the word Send keeps its place. */
+.submitSpinner {
+  display: flex;
+  justify-content: center;
+  color: var(--svntravel-black);
+  font-size: var(--icon-md);
+}

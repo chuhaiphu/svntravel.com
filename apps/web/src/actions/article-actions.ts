@@ -22,21 +22,13 @@ import {
 } from '@/apis/article-apis';
 import { CACHE_TAG } from '@/constants/cache-tag-constants';
 import {
-  VISITOR_ID_COOKIE_MAX_AGE_SECONDS,
   VISITOR_ID_COOKIE_NAME,
+  VISITOR_ID_COOKIE_OPTIONS,
 } from '@/constants/visitor-constants';
 import type { ActionResponse } from '@/interfaces/_base-interfaces';
 import { formatErrorMessage } from '@/utils/formatter/format-error-message';
 
 import { executeApi, readClientIpHeader } from './_base';
-
-const VISITOR_ID_COOKIE_OPTIONS = {
-  httpOnly: true,
-  sameSite: 'lax',
-  secure: process.env.NODE_ENV === 'production',
-  path: '/',
-  maxAge: VISITOR_ID_COOKIE_MAX_AGE_SECONDS,
-} as const;
 
 export async function createArticleActionPrivate(
   input: CreateArticleRequest,

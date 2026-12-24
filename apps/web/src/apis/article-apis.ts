@@ -19,11 +19,7 @@ import { CACHE_TAG } from '@/constants/cache-tag-constants';
 import { generateApiError } from '@/utils/generator/generate-api-error';
 import { generateFilterQueryString } from '@/utils/generator/generate-filter-query-string';
 
-import { apiPrivate, apiPublic } from './_base';
-
-const generateVisitorIdHeader = (visitorId: string) => ({
-  'x-visitor-id': visitorId,
-});
+import { apiPrivate, apiPublic, generateVisitorIdHeader } from './_base';
 
 export async function getArticlesApiPublic(filter: PublicArticleFilterRequest) {
   'use cache';

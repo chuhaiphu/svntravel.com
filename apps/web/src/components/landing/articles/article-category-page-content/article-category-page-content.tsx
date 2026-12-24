@@ -37,6 +37,7 @@ export function ArticleCategoryPageContent({
       <AdditionalImageCarousel
         imageUrlList={gallery.imageUrls}
         title={articleCategory.title}
+        sizes="(max-width: 1200px) 100vw, 1168px"
         isAboveFold={isImageAtTop}
       />
     </div>

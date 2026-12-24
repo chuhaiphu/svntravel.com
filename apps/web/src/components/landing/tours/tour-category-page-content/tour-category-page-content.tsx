@@ -34,6 +34,7 @@ export function TourCategoryPageContent({
       <AdditionalImageCarousel
         imageUrlList={gallery.imageUrls}
         title={tourCategory.title}
+        sizes="(max-width: 1200px) 100vw, 1168px"
         isAboveFold={isImageAtTop}
       />
     </div>

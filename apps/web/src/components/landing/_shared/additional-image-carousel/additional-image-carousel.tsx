@@ -8,12 +8,14 @@ import styles from './additional-image-carousel.module.css';
 interface AdditionalImageCarouselProps {
   imageUrlList: string[];
   title: string;
+  sizes: string;
   isAboveFold: boolean;
 }
 
 export function AdditionalImageCarousel({
   imageUrlList,
   title,
+  sizes,
   isAboveFold,
 }: AdditionalImageCarouselProps) {
   const slideList = imageUrlList.map((imageUrl, index) => (
@@ -22,7 +24,7 @@ export function AdditionalImageCarousel({
       src={imageUrl}
       alt={`${title}, photo ${index + 1}`}
       fill
-      sizes="(max-width: 1200px) 100vw, 1168px"
+      sizes={sizes}
       loading={isAboveFold && index === 0 ? 'eager' : undefined}
       fetchPriority={index === 0 ? undefined : 'low'}
       placeholder={IMAGE_SKELETON_PLACEHOLDER}

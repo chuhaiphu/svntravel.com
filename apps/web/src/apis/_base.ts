@@ -31,6 +31,10 @@ const isBusiness401Endpoint = (endpoint: string) =>
   BUSINESS_401_ENDPOINTS.includes(endpoint) ||
   RESET_USER_PASSWORD_ENDPOINT_PATTERN.test(endpoint);
 
+export const generateVisitorIdHeader = (visitorId: string) => ({
+  'x-visitor-id': visitorId,
+});
+
 export async function apiPublic<T>(
   endpoint: string,
   options: RequestInit = {},

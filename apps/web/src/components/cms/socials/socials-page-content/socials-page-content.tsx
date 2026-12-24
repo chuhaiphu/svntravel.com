@@ -8,11 +8,13 @@ import {
   type SocialPlatform,
 } from '@svntravel/contract';
 import { PERMISSION_ACTION, PERMISSION_RESOURCE } from '@svntravel/permission';
-import { useState, useTransition, type SubmitEvent } from 'react';
+import { useId, useState, useTransition, type SubmitEvent } from 'react';
 import { LuSave } from 'react-icons/lu';
 
 import { replaceSocialsActionPrivate } from '@/actions/site-setting-actions';
 import { Button } from '@/components/primitive/button/button';
+import { DescriptionList } from '@/components/primitive/description-list/description-list';
+import { Hint } from '@/components/primitive/hint/hint';
 import { TextInput } from '@/components/primitive/text-input/text-input';
 import { SocialPlatformDisplay } from '@/constants/site-setting-constants';
 import { useForm, type FieldErrors, type FormValidator } from '@/hooks/use-form';
@@ -23,6 +25,30 @@ import styles from './socials-page-content.module.css';
 
 const SOCIAL_PLATFORM_LIST = Object.values(SOCIAL_PLATFORM);
 
+const WHATSAPP_LINK_HINT = (
+  <div className={styles.hint}>
+    <p>
+      The WhatsApp icon of the website and the <strong>Inquire now</strong> button of every tour
+      open this link. Leave the field empty to hide both.
+    </p>
+    <p>For the link to work, follow the rules defined in the following example:</p>
+    <div>
+      <p>
+        <strong>With phone number 0912 345 678</strong>
+      </p>
+      <DescriptionList
+        itemList={[
+          { term: 'Start of the link', description: 'https://wa.me/' },
+          { term: 'Country code of Vietnam', description: '84' },
+          { term: 'Phone number without the first 0', description: '912345678' },
+          { term: 'Link to enter', description: 'https://wa.me/84912345678' },
+        ]}
+        classNames={{ root: styles.example, item: styles.exampleRow }}
+      />
+    </div>
+  </div>
+);
+
 type SocialFieldValues = Record<SocialPlatform, string>;
 
 interface SocialsPageContentProps {
@@ -32,6 +58,7 @@ interface SocialsPageContentProps {
 export function SocialsPageContent({ siteSetting }: SocialsPageContentProps) {
   const { can } = useCurrentActorContext();
   const { showToast } = useToastContext();
+  const idPrefix = useId();
   const [isPending, startTransition] = useTransition();
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -40,6 +67,7 @@ export function SocialsPageContent({ siteSetting }: SocialsPageContentProps) {
   );
   const generateSavedUrl = (platform: SocialPlatform) =>
     savedSocialByPlatformMap.get(platform)?.url ?? '';
+  const generateFieldId = (platform: SocialPlatform) => `${idPrefix}-${platform}`;
 
   const validateSocialFields: FormValidator<
     SocialFieldValues,
@@ -105,7 +133,6 @@ export function SocialsPageContent({ siteSetting }: SocialsPageContentProps) {
   const isDisabled = !canUpdateSiteSetting;
   const fieldClassNames = {
     wrapper: styles.field,
-    label: styles.label,
     input: styles.input,
     error: styles.error,
   };
@@ -136,17 +163,26 @@ export function SocialsPageContent({ siteSetting }: SocialsPageContentProps) {
         <h2 className={styles.sectionTitle}>Social profiles</h2>
 
         {SOCIAL_PLATFORM_LIST.map((platform) => (
-          <TextInput
-            key={platform}
-            label={SocialPlatformDisplay[platform]}
-            name={platform}
-            type="url"
-            value={fieldValues[platform]}
-            onChange={(event) => setFieldValue(platform, event.target.value)}
-            error={fieldErrors[platform]}
-            disabled={isDisabled}
-            classNames={fieldClassNames}
-          />
+          <div key={platform} className={styles.field}>
+            <div className={styles.labelRow}>
+              <label className={styles.label} htmlFor={generateFieldId(platform)}>
+                {SocialPlatformDisplay[platform]}
+              </label>
+              {platform === SOCIAL_PLATFORM.WHATSAPP && (
+                <Hint ariaLabel="Explain the WhatsApp field">{WHATSAPP_LINK_HINT}</Hint>
+              )}
+            </div>
+            <TextInput
+              id={generateFieldId(platform)}
+              name={platform}
+              type="url"
+              value={fieldValues[platform]}
+              onChange={(event) => setFieldValue(platform, event.target.value)}
+              error={fieldErrors[platform]}
+              disabled={isDisabled}
+              classNames={fieldClassNames}
+            />
+          </div>
         ))}
       </section>
     </form>

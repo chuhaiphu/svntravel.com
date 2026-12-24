@@ -1,0 +1,64 @@
+.card {
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--svntravel-navy);
+  border-radius: 0.625rem;
+}
+
+.title {
+  font-size: var(--text-xl);
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--svntravel-navy);
+}
+
+.description {
+  margin-top: 0.5rem;
+  font-size: var(--text-lg);
+  line-height: 1.35;
+  color: var(--svntravel-black);
+
+  @media (max-width: 48rem) {
+    font-size: var(--text-base);
+    line-height: 1.5;
+  }
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0.75rem;
+}
+
+.viewMoreLink {
+  display: inline-flex;
+  align-items: center;
+  height: 2.5rem;
+  padding-inline: 1rem;
+  border-radius: 0.5rem;
+  background-color: var(--svntravel-navy);
+  color: var(--svntravel-amber);
+  font-size: var(--text-base);
+  transition: transform 0.2s ease;
+
+  &:hover {
+    transform: scale(var(--hover-scale));
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--svntravel-yellow);
+    outline-offset: 1px;
+    box-shadow: 0 0 0 1px var(--svntravel-black);
+  }
+}
+
+.label {
+  text-box: trim-both cap alphabetic;
+  margin-block: calc((1lh - 1cap) / 2);
+}
+
+.badge {
+  width: 2.125rem;
+  height: 2.125rem;
+  color: var(--svntravel-green-bright);
+}

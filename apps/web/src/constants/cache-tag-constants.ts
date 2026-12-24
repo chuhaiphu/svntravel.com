@@ -10,5 +10,6 @@ export const CACHE_TAG = {
   articleCategoryByArticleCategoryId: (articleCategoryId: string) =>
     `article-category:${articleCategoryId}`,
   pageByPageId: (pageId: string) => `page:${pageId}`,
+  tourByTourId: (tourId: string) => `tour:${tourId}`,
   tourCategoryByTourCategoryId: (tourCategoryId: string) => `tour-category:${tourCategoryId}`,
 };

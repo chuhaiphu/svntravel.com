@@ -1,0 +1,23 @@
+.page {
+  padding-bottom: 0.625rem;
+
+  @media (max-width: 48rem) {
+    padding-bottom: 0.125rem;
+  }
+}
+
+.body {
+  margin-top: 1.25rem;
+
+  @media (max-width: 48rem) {
+    margin-top: 0.875rem;
+  }
+}
+
+.text {
+  padding-inline: 1.25rem;
+
+  @media (max-width: 48rem) {
+    padding-inline: 0;
+  }
+}
