@@ -4,9 +4,9 @@
 }
 
 :where(.lg) {
-  max-width: 62rem;
+  max-width: 64rem;
 }
 
 :where(.xl) {
-  max-width: 75rem;
+  max-width: 80rem;
 }
