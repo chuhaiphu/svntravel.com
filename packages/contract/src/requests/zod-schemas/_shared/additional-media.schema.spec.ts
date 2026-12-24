@@ -65,6 +65,14 @@ describe('additionalMediaField', () => {
     );
   });
 
+  it('removes the bidi control characters of a copied link', () => {
+    const result = additionalMediaField.safeParse({
+      video: { url: '\u2068https://youtu.be/abc\u2069', position: BLOCK_POSITION.BOTTOM },
+    });
+
+    expect(result.data?.video?.url).toBe('https://youtu.be/abc');
+  });
+
   it('refuses an empty gallery', () => {
     const result = additionalMediaField.safeParse({
       gallery: { imageUrls: [], position: BLOCK_POSITION.TOP },

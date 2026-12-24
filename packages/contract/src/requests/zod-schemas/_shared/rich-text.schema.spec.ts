@@ -209,6 +209,12 @@ describe('richTextLinkHrefField', () => {
     expect(richTextLinkHrefField.safeParse(href).success).toBe(false);
   });
 
+  it('removes the bidi control characters of a copied phone number', () => {
+    const result = richTextLinkHrefField.safeParse('https://wa.me/\u202a84912345678\u202c');
+
+    expect(result.data).toBe('https://wa.me/84912345678');
+  });
+
   it('names the refusal', () => {
     expect(firstIssueMessage(richTextLinkHrefField.safeParse('#muc-luc'))).toBe(
       'Enter a link in the correct format',

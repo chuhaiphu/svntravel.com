@@ -1,15 +1,21 @@
 import { z } from 'zod';
 
 import { ALIGN_LIST, HEADING_LEVEL_LIST } from '../../../constants/rich-text.constant.js';
+import { removeBidiControlCharacters } from '../../utils/remove-bidi-control-characters.js';
 
-export const richTextLinkHrefField = z.union(
-  [
-    z.url({ protocol: z.regexes.httpProtocol, hostname: z.regexes.domain }),
-    z.url({ protocol: /^(mailto|tel)$/ }),
-    z.string().regex(/^\/(?![/\\])/),
-  ],
-  { error: 'Enter a link in the correct format' },
-);
+export const richTextLinkHrefField = z
+  .string()
+  .overwrite(removeBidiControlCharacters)
+  .pipe(
+    z.union(
+      [
+        z.url({ protocol: z.regexes.httpProtocol, hostname: z.regexes.domain }),
+        z.url({ protocol: /^(mailto|tel)$/ }),
+        z.string().regex(/^\/(?![/\\])/),
+      ],
+      { error: 'Enter a link in the correct format' },
+    ),
+  );
 
 const textAlignField = z.enum(ALIGN_LIST).nullable();
 

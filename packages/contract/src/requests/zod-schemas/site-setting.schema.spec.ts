@@ -60,6 +60,14 @@ describe('replaceSocialsSchema', () => {
 
     expect(firstIssueMessage(result)).toBe('Enter a link that starts with https://');
   });
+
+  it('removes the bidi control characters of a copied phone number', () => {
+    const result = replaceSocialsSchema.safeParse({
+      value: [{ ...SOCIAL, url: 'https://wa.me/\u202a84912345678\u202c' }],
+    });
+
+    expect(result.data?.value[0].url).toBe('https://wa.me/84912345678');
+  });
 });
 
 describe('replaceBannersSchema', () => {
@@ -77,6 +85,14 @@ describe('replaceBannersSchema', () => {
     expect(firstIssueMessage(result)).toBe(
       'Enter a link that starts with https://, mailto: or tel:',
     );
+  });
+
+  it('removes the bidi control characters of a copied phone number', () => {
+    const result = replaceBannersSchema.safeParse({
+      value: [{ ...BANNER, href: 'tel:\u202a0900000000\u202c' }],
+    });
+
+    expect(result.data?.value[0].href).toBe('tel:0900000000');
   });
 
   it(`accepts ${BANNER_COUNT_MAX} banners`, () => {
@@ -151,6 +167,16 @@ describe('updateSiteSettingSchema — the landing video', () => {
     });
 
     expect(firstIssueMessage(result)).toBe('Enter a link that starts with https://');
+  });
+});
+
+describe('updateSiteSettingSchema — the contact phone', () => {
+  it('removes the bidi control characters of a copied phone number', () => {
+    const result = updateSiteSettingSchema.safeParse({
+      contactPhone: '\u202a+84 900 000 000\u202c',
+    });
+
+    expect(result.data?.contactPhone).toBe('+84 900 000 000');
   });
 });
 

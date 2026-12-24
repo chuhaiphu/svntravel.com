@@ -47,6 +47,15 @@ describe('createMenuSchema', () => {
     );
   });
 
+  it('removes the bidi control characters of a copied phone number from the URL', () => {
+    const result = createMenuSchema.safeParse({
+      ...CREATE_MENU_INPUT,
+      customUrl: 'https://wa.me/\u202a84912345678\u202c',
+    });
+
+    expect(result.data?.customUrl).toBe('https://wa.me/84912345678');
+  });
+
   it('accepts the largest position an Int column holds', () => {
     const result = createMenuSchema.safeParse({
       ...CREATE_MENU_INPUT,

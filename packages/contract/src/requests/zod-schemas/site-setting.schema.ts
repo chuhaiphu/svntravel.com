@@ -9,20 +9,31 @@ import {
 } from '../../constants/site-setting.constant.js';
 import { HH_MM_REGEX } from '../../constants/time.constant.js';
 import { hasUniqueItemList } from '../utils/has-unique-item-list.js';
+import { removeBidiControlCharacters } from '../utils/remove-bidi-control-characters.js';
 
-const httpsLinkField = z.url({
-  protocol: /^https$/,
-  hostname: z.regexes.domain,
-  error: 'Enter a link that starts with https://',
-});
+const httpsLinkField = z
+  .string()
+  .overwrite(removeBidiControlCharacters)
+  .pipe(
+    z.url({
+      protocol: /^https$/,
+      hostname: z.regexes.domain,
+      error: 'Enter a link that starts with https://',
+    }),
+  );
 
-const linkHrefField = z.union(
-  [
-    z.url({ protocol: /^https$/, hostname: z.regexes.domain }),
-    z.url({ protocol: /^(mailto|tel)$/ }),
-  ],
-  { error: 'Enter a link that starts with https://, mailto: or tel:' },
-);
+const linkHrefField = z
+  .string()
+  .overwrite(removeBidiControlCharacters)
+  .pipe(
+    z.union(
+      [
+        z.url({ protocol: /^https$/, hostname: z.regexes.domain }),
+        z.url({ protocol: /^(mailto|tel)$/ }),
+      ],
+      { error: 'Enter a link that starts with https://, mailto: or tel:' },
+    ),
+  );
 
 const socialSchema = z.strictObject({
   id: z.string().trim().min(1),
@@ -76,7 +87,7 @@ export const updateSiteSettingSchema = z.strictObject({
   faviconUrl: z.url().nullish(),
   logoUrl: z.url().nullish(),
   contactEmail: z.email().nullish(),
-  contactPhone: z.string().trim().min(1).nullish(),
+  contactPhone: z.string().overwrite(removeBidiControlCharacters).trim().min(1).nullish(),
   contactAddress: z.string().trim().min(1).nullish(),
   landingVideoUrl: httpsLinkField.nullish(),
   openingHours: z

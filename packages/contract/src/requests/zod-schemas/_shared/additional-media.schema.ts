@@ -5,13 +5,19 @@ import {
   VIDEO_HOSTNAME_REGEX,
 } from '../../../constants/additional-media.constant.js';
 import { BLOCK_POSITION } from '../../../constants/block-position.constant.js';
+import { removeBidiControlCharacters } from '../../utils/remove-bidi-control-characters.js';
 
 const videoBlockField = z.strictObject({
-  url: z.url({
-    protocol: /^https$/,
-    hostname: VIDEO_HOSTNAME_REGEX,
-    error: 'Enter a YouTube or Vimeo link that starts with https://',
-  }),
+  url: z
+    .string()
+    .overwrite(removeBidiControlCharacters)
+    .pipe(
+      z.url({
+        protocol: /^https$/,
+        hostname: VIDEO_HOSTNAME_REGEX,
+        error: 'Enter a YouTube or Vimeo link that starts with https://',
+      }),
+    ),
   thumbnailUrl: z.url().optional(),
   position: z.enum(BLOCK_POSITION),
 });
