@@ -66,7 +66,7 @@ export function ArticleCategoryPageContent({
       <ArticleList
         kind={kind}
         articleCategoryId={articleCategory.id}
-        firstArticleList={articleList.map(generateArticleListItem)}
+        initialArticleList={articleList.map(generateArticleListItem)}
         articleCount={articleCount}
       />
 

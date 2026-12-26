@@ -47,7 +47,7 @@ export function ArticlesPageContent({
 
       <ArticleList
         kind={kind}
-        firstArticleList={articleList.map(generateArticleListItem)}
+        initialArticleList={articleList.map(generateArticleListItem)}
         articleCount={articleCount}
       />
     </Container>

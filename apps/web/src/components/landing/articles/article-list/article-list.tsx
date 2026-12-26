@@ -6,7 +6,7 @@ import { Grid } from '@/components/landing/_shared/grid/grid';
 import { LoadMoreButton } from '@/components/landing/_shared/load-more-button/load-more-button';
 import { ArticleItem } from '@/components/landing/articles/article-item/article-item';
 import { ArticleKindPluralDisplay } from '@/constants/article-constants';
-import { useLoadMore } from '@/hooks/use-load-more';
+import { useIncrementalFetch } from '@/hooks/use-incremental-fetch';
 import type { ArticleListItem } from '@/interfaces/article-interfaces';
 
 import styles from './article-list.module.css';
@@ -14,21 +14,21 @@ import styles from './article-list.module.css';
 interface ArticleListProps {
   kind: ArticleKind;
   articleCategoryId?: string;
-  firstArticleList: ArticleListItem[];
+  initialArticleList: ArticleListItem[];
   articleCount: number;
 }
 
 export function ArticleList({
   kind,
   articleCategoryId,
-  firstArticleList,
+  initialArticleList,
   articleCount,
 }: ArticleListProps) {
-  const { listRef, itemList, total, hasMore, isLoadingMore, loadMore } = useLoadMore({
+  const { itemList, total, hasMore, isFetchingMore, fetchMore } = useIncrementalFetch({
     apiPath: '/api/articles',
     filter: { kind, articleCategoryId },
-    firstItemList: firstArticleList,
-    firstTotal: articleCount,
+    initialItemList: initialArticleList,
+    initialTotal: articleCount,
   });
   const kindLabel = ArticleKindPluralDisplay[kind].toLowerCase();
 
@@ -36,16 +36,16 @@ export function ArticleList({
 
   return (
     <div>
-      <Grid ref={listRef} classNames={{ root: styles.grid }}>
+      <Grid classNames={{ root: styles.grid }}>
         {itemList.map((article) => (
           <ArticleItem key={article.id} kind={kind} article={article} />
         ))}
       </Grid>
       <LoadMoreButton
         hasMore={hasMore}
-        isLoading={isLoadingMore}
+        isLoading={isFetchingMore}
         statusMessage={`Showing ${itemList.length} of ${total} ${kindLabel}.`}
-        onClick={loadMore}
+        onClick={fetchMore}
       />
     </div>
   );

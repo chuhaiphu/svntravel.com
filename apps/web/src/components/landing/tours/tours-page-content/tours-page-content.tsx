@@ -34,7 +34,7 @@ export function ToursPageContent({
         />
       </PageHeading>
 
-      <TourList firstTourList={tourList.map(generateTourListItem)} tourCount={tourCount} />
+      <TourList initialTourList={tourList.map(generateTourListItem)} tourCount={tourCount} />
     </Container>
   );
 }

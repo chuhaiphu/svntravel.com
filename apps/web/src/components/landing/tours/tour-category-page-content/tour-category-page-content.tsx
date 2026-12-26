@@ -62,7 +62,7 @@ export function TourCategoryPageContent({
 
       <TourList
         tourCategoryId={tourCategory.id}
-        firstTourList={tourList.map(generateTourListItem)}
+        initialTourList={tourList.map(generateTourListItem)}
         tourCount={tourCount}
       />
 
