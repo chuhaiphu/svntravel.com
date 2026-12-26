@@ -2,7 +2,7 @@
 
 import type { PaginatedResponse } from '@svntravel/contract';
 import { PERMISSION_ACTION, PERMISSION_RESOURCE } from '@svntravel/permission';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useTransition } from 'react';
 import { LuImage } from 'react-icons/lu';
 import { useDebouncedCallback } from 'use-debounce';
 
@@ -24,12 +24,6 @@ interface MediaPageQuery {
   page: number;
   limit: number;
   search: string | undefined;
-}
-
-interface MediaPageState {
-  query: MediaPageQuery;
-  mediaPage: PaginatedResponse<MediaPickerItem> | null;
-  errorCode: string | null;
 }
 
 const INITIAL_MEDIA_PAGE_QUERY: MediaPageQuery = {
@@ -54,11 +48,15 @@ export function MediaPickerFormDialog({
   onSelect,
 }: MediaPickerFormDialogProps) {
   const { can } = useCurrentActorContext();
+  // A new object starts a read, even with the same values, as after an upload.
   const [mediaPageQuery, setMediaPageQuery] = useState(INITIAL_MEDIA_PAGE_QUERY);
-  const [mediaPageState, setMediaPageState] = useState<MediaPageState | null>(null);
+  const [mediaPage, setMediaPage] = useState<PaginatedResponse<MediaPickerItem> | null>(null);
+  const [mediaPageSearch, setMediaPageSearch] = useState<string | undefined>(undefined);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [isUploading, startUploadTransition] = useTransition();
 
   const canReadMedia = can(PERMISSION_ACTION.READ, PERMISSION_RESOURCE.MEDIA);
-  const isMediaPageCurrent = mediaPageState?.query === mediaPageQuery;
 
   useEffect(() => {
     if (!open || !canReadMedia) return;
@@ -66,7 +64,7 @@ export function MediaPickerFormDialog({
     const abortController = new AbortController();
     const queryString = generateFilterQueryString({ ...mediaPageQuery });
 
-    async function loadMediaPage(loadedQuery: MediaPageQuery) {
+    async function loadMediaPage() {
       try {
         const response = await fetch(`/api/media${queryString}`, {
           signal: abortController.signal,
@@ -77,35 +75,41 @@ export function MediaPickerFormDialog({
         }
 
         const body = await response.json();
-        if (!response.ok) {
-          setMediaPageState({
-            query: loadedQuery,
-            mediaPage: null,
-            errorCode: body.error ?? null,
-          });
-          return;
+        if (response.ok) {
+          setMediaPage(body);
+          setMediaPageSearch(mediaPageQuery.search);
+          setLoadError(null);
+        } else {
+          setMediaPage(null);
+          setLoadError(formatErrorMessage(body.error));
         }
-
-        setMediaPageState({ query: loadedQuery, mediaPage: body, errorCode: null });
       } catch {
         if (abortController.signal.aborted) return;
 
-        setMediaPageState({ query: loadedQuery, mediaPage: null, errorCode: null });
+        setMediaPage(null);
+        setLoadError(formatErrorMessage(null));
       }
+
+      setIsLoading(false);
     }
 
-    loadMediaPage(mediaPageQuery);
+    loadMediaPage();
 
     return () => abortController.abort();
   }, [open, canReadMedia, mediaPageQuery]);
 
+  // A change of the query starts a read, so `isLoading` is set in the same event.
+  // Without the permission to read media, no read starts.
+  function updateMediaPageQuery(nextFields: Partial<MediaPageQuery>) {
+    if (!canReadMedia) return;
+
+    setMediaPageQuery((currentQuery) => ({ ...currentQuery, ...nextFields }));
+    setIsLoading(true);
+  }
+
   const handleSearchChange = useDebouncedCallback(
     (searchTerm: string) =>
-      setMediaPageQuery((currentQuery) => ({
-        ...currentQuery,
-        page: 1,
-        search: searchTerm.trim() || undefined,
-      })),
+      updateMediaPageQuery({ page: 1, search: searchTerm.trim() || undefined }),
     SEARCH_DEBOUNCE_MS,
   );
 
@@ -117,17 +121,27 @@ export function MediaPickerFormDialog({
     setMediaPageQuery(INITIAL_MEDIA_PAGE_QUERY);
   }
 
+  // The images stay on screen until the closing animation ends.
+  // The next opening then starts with the Loader.
+  function handleOpenChangeComplete(isOpen: boolean) {
+    if (isOpen) return;
+
+    setMediaPage(null);
+    setLoadError(null);
+    setIsLoading(false);
+  }
+
   function handlePageChange(page: number) {
-    setMediaPageQuery((currentQuery) => ({ ...currentQuery, page }));
+    updateMediaPageQuery({ page });
   }
 
   function handlePageSizeChange(limit: number) {
-    setMediaPageQuery((currentQuery) => ({ ...currentQuery, page: 1, limit }));
+    updateMediaPageQuery({ page: 1, limit });
   }
 
   function handleUploadSuccess() {
     handleSearchChange.cancel();
-    setMediaPageQuery((currentQuery) => ({ ...currentQuery, page: 1, search: undefined }));
+    updateMediaPageQuery({ page: 1, search: undefined });
   }
 
   function handleSelect(media: MediaPickerItem) {
@@ -135,29 +149,34 @@ export function MediaPickerFormDialog({
     handleOpenChange(false, triggerId);
   }
 
-  const mediaPage = mediaPageState?.mediaPage ?? null;
   const errorMessage = canReadMedia
-    ? formatErrorMessage(mediaPageState?.errorCode ?? null)
+    ? loadError
     : 'You need permission to view media to choose an image.';
-  const isLoading = canReadMedia && !isMediaPageCurrent;
+  // Right after the dialog opens, it has neither images nor an error to show.
+  const isFirstPageLoading = mediaPage === null && errorMessage === null;
 
   return (
     <Dialog
       handle={handle}
       triggerId={triggerId}
       open={open}
+      isLoading={isFirstPageLoading}
+      isLocked={isUploading}
       onOpenChange={(isNextOpen, eventDetails) =>
         handleOpenChange(isNextOpen, eventDetails.trigger?.id ?? triggerId)
       }
+      onOpenChangeComplete={handleOpenChangeComplete}
       renderHeader={() => <DialogHeader icon={LuImage} title="Media" />}
       size="xxl"
       renderFooter={() => (
         <>
-          <Button onClick={() => handleOpenChange(false, triggerId)}>Cancel</Button>
+          <Button onClick={() => handleOpenChange(false, triggerId)} disabled={isUploading}>
+            Cancel
+          </Button>
           <Button
             type="submit"
             form={MEDIA_PICKER_FORM_ID}
-            disabled={!mediaPage}
+            disabled={!mediaPage || isUploading}
             tone="brand"
             variant="solid"
           >
@@ -168,9 +187,11 @@ export function MediaPickerFormDialog({
     >
       <MediaPickerFormDialogContent
         mediaPage={mediaPage}
-        mediaPageSearch={mediaPageState?.query.search}
+        mediaPageSearch={mediaPageSearch}
         errorMessage={errorMessage}
         isLoading={isLoading}
+        isUploading={isUploading}
+        startUploadTransition={startUploadTransition}
         onSearchChange={handleSearchChange}
         onPageChange={handlePageChange}
         onPageSizeChange={handlePageSizeChange}

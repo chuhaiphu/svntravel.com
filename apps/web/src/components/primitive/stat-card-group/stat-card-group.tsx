@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 
+import { LoadingRegion } from '@/components/primitive/loading-region/loading-region';
 import { generateClassNames } from '@/utils/generator/generate-class-names';
 
 import styles from './stat-card-group.module.css';
@@ -26,16 +27,13 @@ export function StatCardGroup({
 }: StatCardGroupProps) {
   return (
     <div role="group" aria-label={ariaLabel} className={styles.root}>
-      <dl
-        aria-busy={isLoading}
-        className={generateClassNames(
-          styles.group,
-          VARIANT_CLASS[variant],
-          isLoading ? styles.loading : undefined,
-        )}
+      <LoadingRegion
+        isLoading={isLoading}
+        loader={null}
+        classNames={{ overlay: styles.loadingOverlay }}
       >
-        {children}
-      </dl>
+        <dl className={generateClassNames(styles.group, VARIANT_CLASS[variant])}>{children}</dl>
+      </LoadingRegion>
     </div>
   );
 }

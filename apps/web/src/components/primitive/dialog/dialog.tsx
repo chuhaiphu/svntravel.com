@@ -5,6 +5,8 @@ import type { ReactElement, ReactNode } from 'react';
 import type { IconType } from 'react-icons';
 import { LuX } from 'react-icons/lu';
 
+import { VinaupLogoIcon } from '@/components/primitive/icon/vinaup-logo-icon';
+import { Loader } from '@/components/primitive/loader/loader';
 import { generateClassNames } from '@/utils/generator/generate-class-names';
 
 import styles from './dialog.module.css';
@@ -76,7 +78,13 @@ type DialogProps = DialogHeading &
     renderFooter?: () => ReactNode;
     // The dialog body.
     children: ReactNode;
+    // True while the dialog reads the data of its body.
+    // A Loader then takes the place of the body.
+    isLoading?: boolean;
     size?: DialogSize;
+    // True while the dialog saves.
+    // The dialog stays open until the server answers, so the user always reads a refusal.
+    isLocked?: boolean;
   };
 
 export function Dialog({
@@ -92,11 +100,25 @@ export function Dialog({
   renderFooter,
   children,
   size = 'sm',
+  isLoading = false,
+  isLocked = false,
 }: DialogProps) {
+  function handleOpenChange(
+    isNextOpen: boolean,
+    eventDetails: BaseUiDialog.Root.ChangeEventDetails,
+  ) {
+    if (isLocked && !isNextOpen) {
+      eventDetails.cancel();
+      return;
+    }
+
+    onOpenChange(isNextOpen, eventDetails);
+  }
+
   return (
     <BaseUiDialog.Root
       open={open}
-      onOpenChange={onOpenChange}
+      onOpenChange={handleOpenChange}
       onOpenChangeComplete={onOpenChangeComplete}
       handle={handle}
       triggerId={triggerId}
@@ -106,7 +128,7 @@ export function Dialog({
       <BaseUiDialog.Portal>
         <BaseUiDialog.Backdrop className={styles.overlay} />
         <BaseUiDialog.Popup className={generateClassNames(styles.content, SIZE_CLASS[size])}>
-          <BaseUiDialog.Close className={styles.close} aria-label="Close">
+          <BaseUiDialog.Close className={styles.close} disabled={isLocked} aria-label="Close">
             <LuX aria-hidden />
           </BaseUiDialog.Close>
 
@@ -121,7 +143,15 @@ export function Dialog({
             )}
           </div>
 
-          <div className={styles.body}>{children}</div>
+          <div aria-busy={isLoading} className={styles.body}>
+            {isLoading ? (
+              <div className={styles.loading}>
+                <Loader size="md" mark={<VinaupLogoIcon />} />
+              </div>
+            ) : (
+              children
+            )}
+          </div>
 
           {renderFooter && <div className={styles.footer}>{renderFooter()}</div>}
         </BaseUiDialog.Popup>

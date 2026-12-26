@@ -11,6 +11,8 @@
   display: block;
   width: 100%;
   height: 100%;
+  background-position: center;
+  background-size: cover;
   border: none;
 }
 
@@ -70,4 +72,19 @@
   background: linear-gradient(var(--svntravel-white), var(--svntravel-white)) center / 38% 36%
     no-repeat;
   transition: transform 0.2s ease;
+}
+
+/* Black, like the background of the player. */
+.overlay {
+  background-color: var(--svntravel-black-alpha-60);
+}
+
+.loader {
+  color: var(--svntravel-amber);
+}
+
+/* The logo has many details, so it is larger than a plain icon. */
+.loaderMark {
+  width: 70%;
+  height: 70%;
 }

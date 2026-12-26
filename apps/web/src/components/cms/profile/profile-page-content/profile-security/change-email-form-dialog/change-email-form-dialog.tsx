@@ -70,6 +70,7 @@ export function ChangeEmailFormDialog() {
   return (
     <Dialog
       open={isOpen}
+      isLocked={isPending}
       onOpenChange={handleOpenChange}
       renderHeader={() => <DialogHeader icon={FiEdit} title="Change sign-in email" />}
       renderTrigger={() => <Button size="sm">Change email</Button>}

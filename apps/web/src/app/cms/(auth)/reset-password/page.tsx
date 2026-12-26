@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 
+import { AppContentSkeleton } from '@/components/cms/_shared/app-content-skeleton/app-content-skeleton';
 import { ResetPasswordForm } from '@/components/cms/auth-layout/reset-password-form/reset-password-form';
 import { OPERATOR_HOST } from '@/constants/app-constants';
 import { generateActorKind } from '@/utils/generator/generate-actor-kind';
@@ -21,7 +22,7 @@ export default function ResetPasswordPage({
       <div className={styles.header}>
         <h1 className={styles.title}>Reset password</h1>
       </div>
-      <Suspense>
+      <Suspense fallback={<AppContentSkeleton layout="panel" />}>
         <ResetPasswordSection searchParams={searchParams} />
       </Suspense>
     </>

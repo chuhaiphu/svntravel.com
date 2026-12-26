@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { LuPlus } from 'react-icons/lu';
 
 import { Button } from '@/components/primitive/button/button';
+import { LoadingRegion } from '@/components/primitive/loading-region/loading-region';
 import { Pagination } from '@/components/primitive/pagination/pagination';
 import { SearchInput } from '@/components/primitive/search-input/search-input';
 import { SingleSelect } from '@/components/primitive/single-select/single-select';
@@ -15,7 +16,6 @@ import { IMAGE_SKELETON_PLACEHOLDER } from '@/constants/image-constants';
 import { MEDIA_PAGE_SIZE_OPTION_LIST } from '@/constants/media-constants';
 import { useCollectionParam } from '@/hooks/use-collection-param';
 import { useCurrentActorContext } from '@/providers/cms/current-actor-provider';
-import { generateClassNames } from '@/utils/generator/generate-class-names';
 
 import styles from './media-page-content.module.css';
 import { UploadMediaDialog } from './upload-media-dialog/upload-media-dialog';
@@ -80,36 +80,34 @@ export function MediaPageContent({ mediaPage, sortBy }: MediaPageContentProps) {
         </div>
       </div>
 
-      {mediaList.length === 0 ? (
-        <p className={styles.empty}>
-          {hasNarrowingFilter ? 'No images match the search.' : 'No images yet.'}
-        </p>
-      ) : (
-        <ul
-          className={generateClassNames(styles.grid, isPending ? styles.loading : undefined)}
-          aria-label="Images"
-          aria-busy={isPending}
-        >
-          {mediaList.map((media) => (
-            <li key={media.id} className={styles.item}>
-              <Link href={`/media/${media.id}` as Route} className={styles.card}>
-                <span className={styles.preview}>
-                  <Image
-                    src={media.url}
-                    alt=""
-                    fill
-                    sizes="(max-width: 39rem) 50vw, 17vw"
-                    placeholder={IMAGE_SKELETON_PLACEHOLDER}
-                    className={styles.image}
-                  />
-                </span>
-                <span className={styles.title}>{media.title ?? media.name}</span>
-                {media.title && <span className={styles.fileName}>{media.name}</span>}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
+      <LoadingRegion isLoading={isPending}>
+        {mediaList.length === 0 ? (
+          <p className={styles.empty}>
+            {hasNarrowingFilter ? 'No images match the search.' : 'No images yet.'}
+          </p>
+        ) : (
+          <ul className={styles.grid} aria-label="Images">
+            {mediaList.map((media) => (
+              <li key={media.id} className={styles.item}>
+                <Link href={`/media/${media.id}` as Route} className={styles.card}>
+                  <span className={styles.preview}>
+                    <Image
+                      src={media.url}
+                      alt=""
+                      fill
+                      sizes="(max-width: 39rem) 50vw, 17vw"
+                      placeholder={IMAGE_SKELETON_PLACEHOLDER}
+                      className={styles.image}
+                    />
+                  </span>
+                  <span className={styles.title}>{media.title ?? media.name}</span>
+                  {media.title && <span className={styles.fileName}>{media.name}</span>}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </LoadingRegion>
 
       <Pagination
         currentPage={meta.page}
@@ -121,6 +119,7 @@ export function MediaPageContent({ mediaPage, sortBy }: MediaPageContentProps) {
         onPageSizeChange={setLimit}
         pageSizeOptionList={MEDIA_PAGE_SIZE_OPTION_LIST}
         pageSizeAriaLabel="Images per page"
+        isLoading={isPending}
       />
     </div>
   );

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 
+import { LoadingRegion } from '@/components/primitive/loading-region/loading-region';
 import type { BaseScheduleTableProps } from '@/components/primitive/schedule-table/schedule-table';
 import { formatWeekdayDate } from '@/utils/formatter/format-weekday-date';
 import { generateClassNames } from '@/utils/generator/generate-class-names';
@@ -56,52 +57,50 @@ export function ScheduleTableTimeline<TData>({
   }
 
   return (
-    <div role="group" aria-label={ariaLabel} tabIndex={0} className={styles.scroller}>
-      <table
-        aria-busy={isLoading}
-        style={{ minWidth }}
-        className={generateClassNames(styles.table, isLoading ? styles.loading : undefined)}
-      >
-        <colgroup>
-          <col style={{ width: `${ROW_HEADER_WIDTH_REM}rem` }} />
-          {periodDateList.map((date) => (
-            <col key={date} />
-          ))}
-        </colgroup>
-
-        <thead>
-          <tr>
-            <th scope="col" className={styles.headerCell}>
-              {rowHeaderLabel}
-            </th>
+    <LoadingRegion isLoading={isLoading}>
+      <div role="group" aria-label={ariaLabel} tabIndex={0} className={styles.scroller}>
+        <table style={{ minWidth }} className={styles.table}>
+          <colgroup>
+            <col style={{ width: `${ROW_HEADER_WIDTH_REM}rem` }} />
             {periodDateList.map((date) => (
-              <th
-                key={date}
-                scope="col"
-                aria-current={date === today ? 'date' : undefined}
-                className={generateClassNames(
-                  styles.headerCell,
-                  date === today ? styles.highlighted : undefined,
-                )}
-              >
-                {formatWeekdayDate(date)}
-              </th>
+              <col key={date} />
             ))}
-          </tr>
-        </thead>
+          </colgroup>
 
-        <tbody>
-          {data.length === 0 ? (
+          <thead>
             <tr>
-              <td className={styles.empty} colSpan={periodDateList.length + 1}>
-                {emptyMessage}
-              </td>
+              <th scope="col" className={styles.headerCell}>
+                {rowHeaderLabel}
+              </th>
+              {periodDateList.map((date) => (
+                <th
+                  key={date}
+                  scope="col"
+                  aria-current={date === today ? 'date' : undefined}
+                  className={generateClassNames(
+                    styles.headerCell,
+                    date === today ? styles.highlighted : undefined,
+                  )}
+                >
+                  {formatWeekdayDate(date)}
+                </th>
+              ))}
             </tr>
-          ) : (
-            data.map(renderTimelineRow)
-          )}
-        </tbody>
-      </table>
-    </div>
+          </thead>
+
+          <tbody>
+            {data.length === 0 ? (
+              <tr>
+                <td className={styles.empty} colSpan={periodDateList.length + 1}>
+                  {emptyMessage}
+                </td>
+              </tr>
+            ) : (
+              data.map(renderTimelineRow)
+            )}
+          </tbody>
+        </table>
+      </div>
+    </LoadingRegion>
   );
 }

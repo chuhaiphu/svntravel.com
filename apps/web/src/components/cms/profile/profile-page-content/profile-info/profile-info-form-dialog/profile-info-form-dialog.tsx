@@ -45,6 +45,7 @@ export function ProfileInfoFormDialog({ actor }: ProfileInfoFormDialogProps) {
   return (
     <Dialog
       open={isOpen}
+      isLocked={isPending}
       onOpenChange={handleOpenChange}
       renderHeader={() => <DialogHeader icon={FiEdit} title="Edit personal info" />}
       renderTrigger={() => (

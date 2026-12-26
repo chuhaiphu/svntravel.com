@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { Suspense } from 'react';
 
 import { getToursApiPublic } from '@/apis/tour-apis';
 import {
   getTourCategoriesApiPublic,
   getTourCategoryBySlugApiPublic,
 } from '@/apis/tour-category-apis';
+import { CategoryPageSkeleton } from '@/components/landing/_shared/category-page-skeleton/category-page-skeleton';
 import { TourCategoryPageContent } from '@/components/landing/tours/tour-category-page-content/tour-category-page-content';
 import { LOAD_MORE_PAGE_SIZE } from '@/constants/filter-constants';
 import {
@@ -15,8 +17,6 @@ import {
 import { formatRichTextExcerpt } from '@/utils/formatter/format-rich-text-excerpt';
 
 const TOUR_CATEGORY_SLUG_PLACEHOLDER = '__placeholder__';
-
-export const instant = false;
 
 interface TourCategoryPageProps {
   params: Promise<{ slug: string }>;
@@ -56,7 +56,15 @@ export async function generateMetadata({ params }: TourCategoryPageProps): Promi
   };
 }
 
-export default async function TourCategoryPage({ params }: TourCategoryPageProps) {
+export default function TourCategoryPage({ params }: TourCategoryPageProps) {
+  return (
+    <Suspense fallback={<CategoryPageSkeleton />}>
+      <TourCategorySection params={params} />
+    </Suspense>
+  );
+}
+
+async function TourCategorySection({ params }: TourCategoryPageProps) {
   const { slug } = await params;
   const tourCategoryResponse = await getTourCategoryBySlugApiPublic(slug);
   if (!tourCategoryResponse.data) notFound();

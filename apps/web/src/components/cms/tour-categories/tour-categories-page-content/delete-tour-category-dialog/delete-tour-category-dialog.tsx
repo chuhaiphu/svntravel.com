@@ -67,6 +67,7 @@ export function DeleteTourCategoryDialog({
     <Dialog
       open={isOpen}
       onOpenChange={handleOpenChange}
+      isLocked={isPending}
       renderHeader={() =>
         isBlocked ? (
           <DialogHeader icon={LuTriangleAlert} title="Cannot delete tour category" />

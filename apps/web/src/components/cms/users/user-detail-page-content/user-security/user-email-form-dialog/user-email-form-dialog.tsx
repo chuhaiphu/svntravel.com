@@ -45,6 +45,7 @@ export function UserEmailFormDialog({ user }: UserEmailFormDialogProps) {
   return (
     <Dialog
       open={isOpen}
+      isLocked={isPending}
       onOpenChange={handleOpenChange}
       renderHeader={() => <DialogHeader icon={FiEdit} title="Change sign-in email" />}
       description="Changing the email sends a notice to the old address."

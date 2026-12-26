@@ -4,17 +4,16 @@ import { Radio } from '@base-ui/react/radio';
 import { RadioGroup } from '@base-ui/react/radio-group';
 import type { MediaResponse, PaginatedResponse } from '@svntravel/contract';
 import Image from 'next/image';
-import { useState, type SubmitEvent } from 'react';
+import { useState, type SubmitEvent, type TransitionStartFunction } from 'react';
 
 import { MediaUpload } from '@/components/cms/_shared/media-upload/media-upload';
+import { LoadingRegion } from '@/components/primitive/loading-region/loading-region';
 import { Pagination } from '@/components/primitive/pagination/pagination';
 import { SearchInput } from '@/components/primitive/search-input/search-input';
 import { SegmentedControl } from '@/components/primitive/segmented-control/segmented-control';
-import { Spinner } from '@/components/primitive/spinner/spinner';
 import { IMAGE_SKELETON_PLACEHOLDER } from '@/constants/image-constants';
 import { MEDIA_PAGE_SIZE_OPTION_LIST } from '@/constants/media-constants';
 import type { MediaPickerItem } from '@/interfaces/media-interfaces';
-import { generateClassNames } from '@/utils/generator/generate-class-names';
 
 import styles from './media-picker-form-dialog-content.module.css';
 
@@ -31,8 +30,10 @@ const TAB_OPTION_LIST = [
 interface MediaPickerFormDialogContentProps {
   mediaPage: PaginatedResponse<MediaPickerItem> | null;
   mediaPageSearch: string | undefined;
-  errorMessage: string;
+  errorMessage: string | null;
   isLoading: boolean;
+  isUploading: boolean;
+  startUploadTransition: TransitionStartFunction;
   onSearchChange: (searchTerm: string) => void;
   onPageChange: (page: number) => void;
   onPageSizeChange: (limit: number) => void;
@@ -45,6 +46,8 @@ export function MediaPickerFormDialogContent({
   mediaPageSearch,
   errorMessage,
   isLoading,
+  isUploading,
+  startUploadTransition,
   onSearchChange,
   onPageChange,
   onPageSizeChange,
@@ -88,20 +91,13 @@ export function MediaPickerFormDialogContent({
   }
 
   function renderMediaPage() {
-    if (!mediaPage && isLoading) {
-      return (
-        <p className={styles.status} role="status">
-          <Spinner />
-          <span className={styles.label}>Loading…</span>
-        </p>
-      );
-    }
-
     if (!mediaPage) {
       return (
-        <p className={styles.loadError} role="alert">
-          {errorMessage}
-        </p>
+        <LoadingRegion isLoading={isLoading}>
+          <p className={styles.loadError} role="alert">
+            {errorMessage}
+          </p>
+        </LoadingRegion>
       );
     }
 
@@ -119,39 +115,37 @@ export function MediaPickerFormDialogContent({
             </p>
           )}
 
-          {mediaPage.items.length === 0 ? (
-            <p className={styles.empty}>
-              {mediaPageSearch ? 'No images match the search.' : 'No images yet.'}
-            </p>
-          ) : (
-            <RadioGroup<string | null>
-              value={selectedMedia?.id ?? null}
-              onValueChange={handleSelectedMediaChange}
-              aria-label="Images"
-              aria-busy={isLoading}
-              className={generateClassNames(
-                styles.grid,
-                isLoading ? styles.loading : undefined,
-              )}
-            >
-              {mediaPage.items.map((media) => (
-                <Radio.Root key={media.id} value={media.id} className={styles.card}>
-                  <span className={styles.preview}>
-                    <Image
-                      src={media.url}
-                      alt=""
-                      fill
-                      sizes="(max-width: 39rem) 50vw, 17vw"
-                      placeholder={IMAGE_SKELETON_PLACEHOLDER}
-                      className={styles.image}
-                    />
-                  </span>
-                  <span className={styles.title}>{media.title ?? media.name}</span>
-                  {media.title && <span className={styles.fileName}>{media.name}</span>}
-                </Radio.Root>
-              ))}
-            </RadioGroup>
-          )}
+          <LoadingRegion isLoading={isLoading}>
+            {mediaPage.items.length === 0 ? (
+              <p className={styles.empty}>
+                {mediaPageSearch ? 'No images match the search.' : 'No images yet.'}
+              </p>
+            ) : (
+              <RadioGroup<string | null>
+                value={selectedMedia?.id ?? null}
+                onValueChange={handleSelectedMediaChange}
+                aria-label="Images"
+                className={styles.grid}
+              >
+                {mediaPage.items.map((media) => (
+                  <Radio.Root key={media.id} value={media.id} className={styles.card}>
+                    <span className={styles.preview}>
+                      <Image
+                        src={media.url}
+                        alt=""
+                        fill
+                        sizes="(max-width: 39rem) 50vw, 17vw"
+                        placeholder={IMAGE_SKELETON_PLACEHOLDER}
+                        className={styles.image}
+                      />
+                    </span>
+                    <span className={styles.title}>{media.title ?? media.name}</span>
+                    {media.title && <span className={styles.fileName}>{media.name}</span>}
+                  </Radio.Root>
+                ))}
+              </RadioGroup>
+            )}
+          </LoadingRegion>
         </form>
 
         <Pagination
@@ -164,6 +158,7 @@ export function MediaPickerFormDialogContent({
           onPageSizeChange={onPageSizeChange}
           pageSizeOptionList={MEDIA_PAGE_SIZE_OPTION_LIST}
           pageSizeAriaLabel="Images per page"
+          isLoading={isLoading}
         />
       </>
     );
@@ -189,11 +184,16 @@ export function MediaPickerFormDialogContent({
         onValueChange={setTabValue}
         options={TAB_OPTION_LIST}
         ariaLabel="Image source"
+        disabled={isUploading}
       />
       {tabValue === LIBRARY_TAB ? (
         libraryPanel
       ) : (
-        <MediaUpload onUploadSuccess={handleUploadSuccess} />
+        <MediaUpload
+          isUploading={isUploading}
+          startUploadTransition={startUploadTransition}
+          onUploadSuccess={handleUploadSuccess}
+        />
       )}
     </div>
   );

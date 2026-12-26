@@ -114,6 +114,7 @@ export function SingleSelectSearchable({
               render={
                 <SearchInput
                   variant="row"
+                  isLoading={isLoading}
                   placeholder={searchPlaceholder}
                   aria-label={label ?? ariaLabel}
                 />

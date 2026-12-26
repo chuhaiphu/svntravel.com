@@ -205,6 +205,7 @@ export function UsersPageContent({ userPage, userRoleList, filter }: UsersPageCo
         onPageChange={setPage}
         pageSize={meta.limit}
         onPageSizeChange={setLimit}
+        isLoading={isPending}
       />
     </div>
   );

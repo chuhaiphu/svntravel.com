@@ -2,8 +2,9 @@ import { ACTOR_KIND } from '@svntravel/contract';
 import { headers } from 'next/headers';
 import { Suspense } from 'react';
 
-import { VinaupLogoIcon } from '@/components/cms/_shared/vinaup-logo-icon/vinaup-logo-icon';
+import { AppContentSkeleton } from '@/components/cms/_shared/app-content-skeleton/app-content-skeleton';
 import { LoginForm } from '@/components/cms/auth-layout/login-form/login-form';
+import { VinaupLogoIcon } from '@/components/primitive/icon/vinaup-logo-icon';
 import { OPERATOR_HOST } from '@/constants/app-constants';
 import { generateActorKind } from '@/utils/generator/generate-actor-kind';
 
@@ -29,7 +30,7 @@ export default function LoginPage({
           <VinaupLogoIcon className={styles.logo} />
         </h1>
       </div>
-      <Suspense>
+      <Suspense fallback={<AppContentSkeleton layout="panel" />}>
         <LoginFormSection searchParams={searchParams} />
       </Suspense>
     </>

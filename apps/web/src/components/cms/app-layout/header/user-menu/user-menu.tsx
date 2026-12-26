@@ -8,7 +8,9 @@ import { useTransition } from 'react';
 import { LuLogOut, LuMail, LuUserCog } from 'react-icons/lu';
 
 import { Avatar } from '@/components/primitive/avatar/avatar';
+import { Loader } from '@/components/primitive/loader/loader';
 import { useCurrentActorContext } from '@/providers/cms/current-actor-provider';
+import { useToastContext } from '@/providers/toast-provider';
 
 import styles from './user-menu.module.css';
 
@@ -16,6 +18,7 @@ const PROFILE_HREF = '/profile' as Route;
 
 export function UserMenu() {
   const { getActor, logout } = useCurrentActorContext();
+  const { showToast } = useToastContext();
   const [isPending, startTransition] = useTransition();
 
   const actor = getActor();
@@ -26,7 +29,8 @@ export function UserMenu() {
 
   function handleLogout() {
     startTransition(async () => {
-      await logout();
+      const response = await logout();
+      if (!response.success) showToast({ variant: 'error', description: response.error });
     });
   }
 
@@ -71,7 +75,13 @@ export function UserMenu() {
               closeOnClick={false}
               onClick={handleLogout}
             >
-              <LuLogOut className={styles.itemIcon} aria-hidden />
+              {isPending ? (
+                <span className={styles.itemIcon}>
+                  <Loader />
+                </span>
+              ) : (
+                <LuLogOut className={styles.itemIcon} aria-hidden />
+              )}
               <span className={styles.label}>{isPending ? 'Logging out…' : 'Logout'}</span>
             </Menu.Item>
           </Menu.Popup>

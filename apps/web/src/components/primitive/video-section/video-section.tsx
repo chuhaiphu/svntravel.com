@@ -3,6 +3,9 @@
 import { useState } from 'react';
 import { BsYoutube } from 'react-icons/bs';
 
+import { SvntravelLogoIcon } from '@/components/primitive/icon/svntravel-logo-icon';
+import { Loader } from '@/components/primitive/loader/loader';
+import { LoadingRegion } from '@/components/primitive/loading-region/loading-region';
 import { generateClassNames } from '@/utils/generator/generate-class-names';
 
 import styles from './video-section.module.css';
@@ -102,15 +105,38 @@ interface VideoSectionProps {
 
 export function VideoSection({ url, title, thumbnailUrl, classNames }: VideoSectionProps) {
   const [isPlaying, setIsPlaying] = useState(false);
+  // True from the press until `onLoad` of the <iframe> runs,
+  // because the browser calls `onLoad` once the player page has loaded.
+  const [isPlayerLoading, setIsPlayerLoading] = useState(false);
   const embedUrl = parseEmbeddedUrl(url);
 
   if (!embedUrl) return null;
 
   const posterUrl = thumbnailUrl ?? parseVideoThumbnailUrl(url);
+  const posterStyle = posterUrl ? { backgroundImage: `url(${posterUrl})` } : undefined;
+  const posterClassName = thumbnailUrl ? undefined : styles.youtubePoster;
   const autoplayEmbedUrl = embedUrl + (embedUrl.includes('?') ? '&autoplay=1' : '?autoplay=1');
 
+  function handlePlay() {
+    setIsPlaying(true);
+    setIsPlayerLoading(true);
+  }
+
   return (
-    <div className={generateClassNames(classNames?.root, styles.root)}>
+    <LoadingRegion
+      isLoading={isPlayerLoading}
+      loader={
+        <Loader
+          size="lg"
+          mark={<SvntravelLogoIcon />}
+          classNames={{ root: styles.loader, mark: styles.loaderMark }}
+        />
+      }
+      classNames={{
+        root: generateClassNames(classNames?.root, styles.root),
+        overlay: styles.overlay,
+      }}
+    >
       {isPlaying ? (
         <iframe
           loading="lazy"
@@ -119,19 +145,22 @@ export function VideoSection({ url, title, thumbnailUrl, classNames }: VideoSect
           referrerPolicy="strict-origin-when-cross-origin"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
           allowFullScreen
-          className={styles.frame}
+          onLoad={() => setIsPlayerLoading(false)}
+          className={generateClassNames(styles.frame, posterClassName)}
+          // The frame is empty while the player loads, so it keeps the poster.
+          style={isPlayerLoading ? posterStyle : undefined}
         />
       ) : (
         <button
           type="button"
-          className={generateClassNames(styles.play, !thumbnailUrl && styles.youtubePoster)}
-          style={posterUrl ? { backgroundImage: `url(${posterUrl})` } : undefined}
-          onClick={() => setIsPlaying(true)}
+          className={generateClassNames(styles.play, posterClassName)}
+          style={posterStyle}
+          onClick={handlePlay}
           aria-label={`Play video: ${title}`}
         >
           <BsYoutube aria-hidden className={styles.playIcon} />
         </button>
       )}
-    </div>
+    </LoadingRegion>
   );
 }

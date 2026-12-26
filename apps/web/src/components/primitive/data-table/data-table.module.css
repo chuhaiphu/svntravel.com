@@ -61,11 +61,6 @@
   color: var(--cms-gray-500);
 }
 
-:where(.loading) {
-  opacity: 0.55;
-  pointer-events: none;
-}
-
 .row:not(:last-child) .cell {
   border-bottom: 1px solid var(--cms-gray-200);
 }

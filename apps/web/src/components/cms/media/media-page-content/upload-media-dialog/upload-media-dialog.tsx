@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type ReactElement } from 'react';
+import { useState, useTransition, type ReactElement } from 'react';
 import { LuUpload } from 'react-icons/lu';
 
 import { MediaUpload } from '@/components/cms/_shared/media-upload/media-upload';
@@ -13,17 +13,23 @@ interface UploadMediaDialogProps {
 
 export function UploadMediaDialog({ renderTrigger }: UploadMediaDialogProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const [isUploading, startUploadTransition] = useTransition();
 
   return (
     <Dialog
       open={isOpen}
+      isLocked={isUploading}
       onOpenChange={setIsOpen}
       renderHeader={() => <DialogHeader icon={LuUpload} title="Upload images" />}
       renderTrigger={renderTrigger}
       size="lg"
-      renderFooter={() => <Button onClick={() => setIsOpen(false)}>Close</Button>}
+      renderFooter={() => (
+        <Button onClick={() => setIsOpen(false)} disabled={isUploading}>
+          Close
+        </Button>
+      )}
     >
-      <MediaUpload />
+      <MediaUpload isUploading={isUploading} startUploadTransition={startUploadTransition} />
     </Dialog>
   );
 }

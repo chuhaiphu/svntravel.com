@@ -53,6 +53,7 @@ export function MenuFormDialog({ flatMenuList, renderTrigger }: MenuFormDialogPr
   return (
     <Dialog
       open={isOpen}
+      isLocked={isPending}
       onOpenChange={handleOpenChange}
       renderHeader={() => <DialogHeader icon={LuPlus} title="New menu item" />}
       renderTrigger={renderTrigger}

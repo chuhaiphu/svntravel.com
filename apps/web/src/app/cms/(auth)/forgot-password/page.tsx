@@ -3,6 +3,7 @@ import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 
+import { AppContentSkeleton } from '@/components/cms/_shared/app-content-skeleton/app-content-skeleton';
 import { ForgotPasswordForm } from '@/components/cms/auth-layout/forgot-password-form/forgot-password-form';
 import { OPERATOR_HOST } from '@/constants/app-constants';
 import { generateActorKind } from '@/utils/generator/generate-actor-kind';
@@ -16,7 +17,7 @@ export default function ForgotPasswordPage() {
         <h1 className={styles.title}>Forgot password</h1>
         <p className={styles.subtitle}>Set a new password</p>
       </div>
-      <Suspense>
+      <Suspense fallback={<AppContentSkeleton layout="panel" />}>
         <ForgotPasswordSection />
       </Suspense>
     </>

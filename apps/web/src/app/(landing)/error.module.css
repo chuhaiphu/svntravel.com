@@ -37,8 +37,14 @@
   cursor: pointer;
   transition: transform 0.2s ease;
 
-  &:hover {
+  &:hover:not(:disabled) {
     transform: scale(var(--hover-scale));
+  }
+
+  &:disabled {
+    background-color: var(--svntravel-sage-light);
+    color: var(--svntravel-dark-gray);
+    cursor: not-allowed;
   }
 
   &:focus-visible {

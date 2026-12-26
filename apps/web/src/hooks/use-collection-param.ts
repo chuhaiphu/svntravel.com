@@ -3,7 +3,7 @@
 import type { CollectionParam } from '@svntravel/contract';
 import type { Route } from 'next';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useTransition } from 'react';
+import { useRef, useTransition } from 'react';
 import { useDebouncedCallback } from 'use-debounce';
 
 import { SEARCH_DEBOUNCE_MS } from '@/constants/filter-constants';
@@ -31,6 +31,9 @@ export function useCollectionParam() {
   const pathname = usePathname();
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  // The params of the last navigation asked for.
+  // `searchParams` holds them only once that navigation is done.
+  const requestedParamRef = useRef<ListParam>({});
 
   const sortOrderParam = searchParams.get('sortOrder');
 
@@ -44,12 +47,16 @@ export function useCollectionParam() {
   };
 
   function applyParam(newParamObj: Partial<ListParam>) {
-    const nextParamObj = generateCollectionParamObj<ListParam>(param, newParamObj);
-    const nextUrl = `${pathname}${generateFilterQueryString({
+    const currentParamObj: ListParam = {
       ...Object.fromEntries(searchParams.entries()),
-      ...nextParamObj,
-    })}` as Route;
+      ...param,
+    };
+    // A filter picked while another one is still loading adds to it.
+    const baseParamObj = isPending ? requestedParamRef.current : currentParamObj;
+    const nextParamObj = generateCollectionParamObj(baseParamObj, newParamObj);
+    const nextUrl = `${pathname}${generateFilterQueryString(nextParamObj)}` as Route;
 
+    requestedParamRef.current = nextParamObj;
     startTransition(() => router.replace(nextUrl, { scroll: false }));
   }
 

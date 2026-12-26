@@ -56,6 +56,12 @@
   background: var(--cms-black);
   border-color: var(--cms-black);
 
+  &:disabled {
+    color: #ffffff;
+    background: var(--cms-gray-500);
+    border-color: var(--cms-gray-500);
+  }
+
   &:hover:not(:disabled) {
     background: var(--cms-gray-800);
     border-color: var(--cms-gray-800);
@@ -65,6 +71,11 @@
 .label {
   text-box: trim-both cap alphabetic;
   margin-block: calc((1lh - 1cap) / 2);
+}
+
+.loader {
+  display: inline-flex;
+  color: var(--cms-black);
 }
 
 .ellipsis {

@@ -31,12 +31,14 @@ export type MultiSelectGroupedProps = BaseMultiSelectProps &
     groupList: SelectionGroup[];
     selectedOptions: SelectOption[];
     allSelectedLabel: string;
+    onOpenChange?: (isOpen: boolean) => void;
   };
 
 export function MultiSelectGrouped(props: MultiSelectGroupedProps) {
   const {
     values,
     onValuesChange,
+    onOpenChange,
     groupList,
     selectedOptions,
     allSelectedLabel,
@@ -64,6 +66,7 @@ export function MultiSelectGrouped(props: MultiSelectGroupedProps) {
 
   function handleOpenChange(isOpen: boolean) {
     if (isOpen) setSearchTerm('');
+    onOpenChange?.(isOpen);
   }
 
   function handleSelectedIdSetChange(selectedIdSet: Set<string>) {

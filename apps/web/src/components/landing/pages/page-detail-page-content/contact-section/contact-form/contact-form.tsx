@@ -13,7 +13,7 @@ import {
   type TurnstileWidgetHandle,
 } from '@/components/landing/_shared/turnstile-widget/turnstile-widget';
 import { SubmitFormIcon } from '@/components/primitive/icon/submit-form-icon';
-import { Spinner } from '@/components/primitive/spinner/spinner';
+import { Loader } from '@/components/primitive/loader/loader';
 import { TextInput } from '@/components/primitive/text-input/text-input';
 import { Textarea } from '@/components/primitive/textarea/textarea';
 import { useForm, type FieldErrors, type FormValidator } from '@/hooks/use-form';
@@ -76,6 +76,7 @@ export function ContactForm({ captchaSiteKey }: ContactFormProps) {
   );
 
   const isVerifying = Boolean(captchaSiteKey) && !captchaToken;
+  const isLocked = isVerifying || isPending;
   const fieldClassNames = {
     wrapper: styles.field,
     label: styles.label,
@@ -175,13 +176,13 @@ export function ContactForm({ captchaSiteKey }: ContactFormProps) {
       <button
         type="submit"
         className={styles.submit}
-        disabled={isVerifying || isPending}
+        disabled={isLocked}
         aria-busy={isPending || undefined}
       >
         <span className={styles.submitLabel}>{isVerifying ? 'Verifying…' : 'Send'}</span>
-        {isPending ? (
-          <span className={styles.submitSpinner}>
-            <Spinner />
+        {isLocked ? (
+          <span className={styles.submitLoader}>
+            <Loader />
           </span>
         ) : (
           <SubmitFormIcon className={styles.submitIcon} />

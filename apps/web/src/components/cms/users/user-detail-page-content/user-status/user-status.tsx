@@ -84,6 +84,7 @@ export function UserStatus({ user }: UserStatusProps) {
       {canUpdateUser && (
         <Dialog
           open={isOpen}
+          isLocked={isPending}
           onOpenChange={handleOpenChange}
           renderHeader={() => (
             <DialogHeader

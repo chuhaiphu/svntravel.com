@@ -243,6 +243,7 @@ export function CustomTourRequestsPageContent({
         onPageChange={setPage}
         pageSize={meta.limit}
         onPageSizeChange={setLimit}
+        isLoading={isPending}
       />
     </div>
   );

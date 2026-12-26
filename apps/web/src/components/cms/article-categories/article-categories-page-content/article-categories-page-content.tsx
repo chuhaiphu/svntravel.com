@@ -6,6 +6,7 @@ import type {
   UpdateArticleCategoryRequest,
 } from '@svntravel/contract';
 import { PERMISSION_ACTION } from '@svntravel/permission';
+import { useSearchParams } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { LuPlus, LuSave, LuTrash2 } from 'react-icons/lu';
 
@@ -32,14 +33,13 @@ import { DeleteArticleCategoryDialog } from './delete-article-category-dialog/de
 interface ArticleCategoriesPageContentProps {
   kind: ArticleKind;
   articleCategoryList: ArticleCategoryResponse[];
-  selectedArticleCategoryId?: string;
 }
 
 export function ArticleCategoriesPageContent({
   kind,
   articleCategoryList,
-  selectedArticleCategoryId,
 }: ArticleCategoriesPageContentProps) {
+  const searchParams = useSearchParams();
   const { can } = useCurrentActorContext();
   const { showToast } = useToastContext();
   const [isPending, startTransition] = useTransition();
@@ -52,9 +52,23 @@ export function ArticleCategoriesPageContent({
   const kindLower = kindLabel.toLowerCase();
 
   const flatArticleCategoryList = generateFlatTreeList(generateTreeList(articleCategoryList));
+  const selectedArticleCategoryId = searchParams.get('id');
   const selectedArticleCategory = flatArticleCategoryList.find(
     (articleCategory) => articleCategory.id === selectedArticleCategoryId,
   );
+
+  // The API returns every category with its full details,
+  // and the browser already holds that data in `articleCategoryList`.
+  // The browser finds the selected category by its `id` in that data,
+  // so it does not need to ask the server for the category again.
+  // `window.history.pushState` skips that unnecessary request.
+  // It only changes the `id` in the URL,
+  // and the screen shows the details of the category at once.
+  function handleSelect(articleCategoryId: string) {
+    if (articleCategoryId === selectedArticleCategoryId) return;
+
+    window.history.pushState(null, '', `?id=${articleCategoryId}`);
+  }
 
   function handleSubmit(articleCategoryId: string, input: UpdateArticleCategoryRequest) {
     setFormError(null);
@@ -137,9 +151,10 @@ export function ArticleCategoriesPageContent({
               {flatArticleCategoryList.map((articleCategory) => (
                 <ArticleCategoryTreeItem
                   key={articleCategory.id}
-                  kind={kind}
                   articleCategory={articleCategory}
                   isSelected={articleCategory.id === selectedArticleCategory?.id}
+                  isLocked={isPending}
+                  onSelect={handleSelect}
                 />
               ))}
             </ul>

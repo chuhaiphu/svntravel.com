@@ -1,12 +1,14 @@
 import { ARTICLE_KIND } from '@svntravel/contract';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { Suspense } from 'react';
 
 import { getArticlesApiPublic } from '@/apis/article-apis';
 import {
   getArticleCategoriesApiPublic,
   getArticleCategoryBySlugApiPublic,
 } from '@/apis/article-category-apis';
+import { CategoryPageSkeleton } from '@/components/landing/_shared/category-page-skeleton/category-page-skeleton';
 import { ArticleCategoryPageContent } from '@/components/landing/articles/article-category-page-content/article-category-page-content';
 import { LOAD_MORE_PAGE_SIZE } from '@/constants/filter-constants';
 import {
@@ -16,8 +18,6 @@ import {
 import { formatRichTextExcerpt } from '@/utils/formatter/format-rich-text-excerpt';
 
 const BLOG_CATEGORY_SLUG_PLACEHOLDER = '__placeholder__';
-
-export const instant = false;
 
 interface BlogCategoryPageProps {
   params: Promise<{ slug: string }>;
@@ -57,7 +57,15 @@ export async function generateMetadata({ params }: BlogCategoryPageProps): Promi
   };
 }
 
-export default async function BlogCategoryPage({ params }: BlogCategoryPageProps) {
+export default function BlogCategoryPage({ params }: BlogCategoryPageProps) {
+  return (
+    <Suspense fallback={<CategoryPageSkeleton />}>
+      <BlogCategorySection params={params} />
+    </Suspense>
+  );
+}
+
+async function BlogCategorySection({ params }: BlogCategoryPageProps) {
   const { slug } = await params;
   const blogCategoryResponse = await getArticleCategoryBySlugApiPublic(ARTICLE_KIND.BLOG, slug);
   if (!blogCategoryResponse.data) notFound();

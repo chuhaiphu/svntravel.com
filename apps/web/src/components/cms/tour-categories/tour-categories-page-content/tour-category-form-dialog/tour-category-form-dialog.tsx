@@ -61,6 +61,7 @@ export function TourCategoryFormDialog({
     <Dialog
       open={isOpen}
       onOpenChange={handleOpenChange}
+      isLocked={isPending}
       renderHeader={() => <DialogHeader icon={LuPlus} title="New tour category" />}
       renderTrigger={renderTrigger}
       renderFooter={() => (

@@ -63,6 +63,7 @@ export function DeleteMediaDialog({ media, renderTrigger }: DeleteMediaDialogPro
   return (
     <Dialog
       open={isOpen}
+      isLocked={isPending}
       onOpenChange={handleOpenChange}
       renderHeader={() =>
         isBlocked ? (

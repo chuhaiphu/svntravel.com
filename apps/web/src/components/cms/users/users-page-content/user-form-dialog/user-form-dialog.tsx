@@ -46,6 +46,7 @@ export function UserFormDialog({ userRoleList, renderTrigger }: UserFormDialogPr
   return (
     <Dialog
       open={isOpen}
+      isLocked={isPending}
       onOpenChange={handleOpenChange}
       renderHeader={() => <DialogHeader icon={LuPlus} title="New user" />}
       description="They sign in with the password you set here. We email them the sign-in link and their email address. Tell them the password yourself."

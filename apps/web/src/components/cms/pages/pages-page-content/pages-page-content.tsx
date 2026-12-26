@@ -219,6 +219,7 @@ export function PagesPageContent({ pagePage, userList, filter }: PagesPageConten
         onPageChange={setPage}
         pageSize={meta.limit}
         onPageSizeChange={setLimit}
+        isLoading={isPending}
       />
     </div>
   );

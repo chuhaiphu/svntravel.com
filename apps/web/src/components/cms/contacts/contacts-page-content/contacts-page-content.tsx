@@ -172,6 +172,7 @@ export function ContactsPageContent({ contactSubmissionPage }: ContactsPageConte
         onPageChange={setPage}
         pageSize={meta.limit}
         onPageSizeChange={setLimit}
+        isLoading={isPending}
       />
     </div>
   );

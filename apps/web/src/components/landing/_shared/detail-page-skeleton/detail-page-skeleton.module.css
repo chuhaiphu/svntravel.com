@@ -1,0 +1,43 @@
+/* At least as tall as the screen, so the footer stays below it. */
+.page {
+  min-height: 100vh;
+}
+
+/* As tall as the heading of a blog: a title of one line and the line of categories. */
+.heading {
+  height: 7.375rem;
+  border-radius: 0.75rem;
+  background-color: var(--svntravel-mist);
+
+  @media (max-width: 48rem) {
+    height: 6rem;
+  }
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  margin-top: 1.25rem;
+
+  @media (max-width: 48rem) {
+    gap: 0.75rem;
+    margin-top: 0.875rem;
+  }
+}
+
+.infoBar {
+  height: 1.3125rem;
+  border-radius: 0.5rem;
+  background-color: var(--svntravel-mist-dark);
+}
+
+.content {
+  height: 30rem;
+  border-radius: 1.125rem;
+  background-color: var(--svntravel-mist-dark);
+
+  @media (max-width: 48rem) {
+    border-radius: 0.875rem;
+  }
+}

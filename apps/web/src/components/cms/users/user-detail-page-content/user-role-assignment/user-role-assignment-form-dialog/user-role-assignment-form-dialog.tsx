@@ -49,6 +49,7 @@ export function UserRoleAssignmentFormDialog({
   return (
     <Dialog
       open={isOpen}
+      isLocked={isPending}
       onOpenChange={handleOpenChange}
       renderHeader={() => <DialogHeader icon={FiEdit} title="Change role" />}
       renderTrigger={() => (

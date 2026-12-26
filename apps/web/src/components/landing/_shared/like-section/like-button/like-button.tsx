@@ -3,7 +3,9 @@
 import { useTransition } from 'react';
 import { LuHeart } from 'react-icons/lu';
 
+import { Loader } from '@/components/primitive/loader/loader';
 import type { LikeAction } from '@/interfaces/like-interfaces';
+import { useToastContext } from '@/providers/toast-provider';
 
 import styles from './like-button.module.css';
 
@@ -22,14 +24,15 @@ export function LikeButton({
   likeAction,
   unlikeAction,
 }: LikeButtonProps) {
+  const { showToast } = useToastContext();
   const [isPending, startTransition] = useTransition();
 
   function handleClick() {
     if (isPending) return;
 
     startTransition(async () => {
-      if (liked) await unlikeAction(itemId);
-      else await likeAction(itemId);
+      const response = liked ? await unlikeAction(itemId) : await likeAction(itemId);
+      if (!response.success) showToast({ variant: 'error', description: response.error });
     });
   }
 
@@ -42,7 +45,13 @@ export function LikeButton({
       onClick={handleClick}
       className={styles.button}
     >
-      <LuHeart aria-hidden className={styles.icon} />
+      {isPending ? (
+        <span className={styles.loader}>
+          <Loader />
+        </span>
+      ) : (
+        <LuHeart aria-hidden className={styles.icon} />
+      )}
       <span className={styles.label}>{likes}</span>
     </button>
   );

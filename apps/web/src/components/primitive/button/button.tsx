@@ -2,7 +2,7 @@
 
 import type { ComponentPropsWithRef, MouseEvent, ReactNode } from 'react';
 
-import { Spinner } from '@/components/primitive/spinner/spinner';
+import { Loader } from '@/components/primitive/loader/loader';
 import { generateClassNames } from '@/utils/generator/generate-class-names';
 
 import styles from './button.module.css';
@@ -70,6 +70,9 @@ export function Button({
     onClick?.(event);
   }
 
+  // In a button without text, the loader replaces the icon, so the button keeps its width.
+  const isIconReplaced = isLoading && children === undefined;
+
   return (
     <button
       type={type}
@@ -85,9 +88,9 @@ export function Button({
       {...buttonProps}
       onClick={handleClick}
     >
-      {leftSection}
+      {!isIconReplaced && leftSection}
       {children !== undefined && <span className={styles.label}>{children}</span>}
-      {isLoading && <Spinner />}
+      {isLoading && <Loader />}
     </button>
   );
 }

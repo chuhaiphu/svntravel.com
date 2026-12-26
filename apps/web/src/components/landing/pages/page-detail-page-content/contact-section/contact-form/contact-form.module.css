@@ -90,10 +90,6 @@
   &:disabled {
     color: var(--svntravel-dark-gray);
     cursor: not-allowed;
-
-    .submitIcon {
-      opacity: 0.4;
-    }
   }
 
   @media (max-width: 48rem) {
@@ -107,15 +103,14 @@
 }
 
 .submitIcon,
-.submitSpinner {
+.submitLoader {
   flex: none;
   width: var(--icon-xl);
 }
 
-/* The spinner takes the width of the icon, so the word Send keeps its place. */
-.submitSpinner {
+/* The loader takes the width of the icon, so the word Send keeps its place. */
+.submitLoader {
   display: flex;
   justify-content: center;
-  color: var(--svntravel-black);
   font-size: var(--icon-md);
 }

@@ -47,6 +47,7 @@ export function BookingFormDialog({ booking, open, onOpenChange }: BookingFormDi
     <Dialog
       open={open}
       onOpenChange={handleOpenChange}
+      isLocked={isPending}
       renderHeader={() => <DialogHeader icon={FiEdit} title="Edit booking" />}
       size="md"
       renderFooter={() => (

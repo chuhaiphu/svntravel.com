@@ -9,23 +9,15 @@ import { TourCategoriesPageContent } from '@/components/cms/tour-categories/tour
 import { generateApiError } from '@/utils/generator/generate-api-error';
 import { isPermissionGranted } from '@/utils/predicate/is-permission-granted';
 
-interface TourCategoryListParam {
-  id?: string;
-}
-
-interface CmsTourCategoriesPageProps {
-  searchParams: Promise<TourCategoryListParam>;
-}
-
-export default function CmsTourCategoriesPage({ searchParams }: CmsTourCategoriesPageProps) {
+export default function CmsTourCategoriesPage() {
   return (
     <Suspense fallback={<AppContentSkeleton layout="listDetail" />}>
-      <TourCategoriesSection searchParams={searchParams} />
+      <TourCategoriesSection />
     </Suspense>
   );
 }
 
-async function TourCategoriesSection({ searchParams }: CmsTourCategoriesPageProps) {
+async function TourCategoriesSection() {
   const currentActorResponse = await getCurrentActorApiPrivate();
   if (!currentActorResponse.data) throw generateApiError(currentActorResponse);
 
@@ -36,14 +28,8 @@ async function TourCategoriesSection({ searchParams }: CmsTourCategoriesPageProp
   );
   if (!canReadTour) redirect('/');
 
-  const param = await searchParams;
   const tourCategoriesResponse = await getTourCategoriesApiPublic();
   if (!tourCategoriesResponse.data) throw generateApiError(tourCategoriesResponse);
 
-  return (
-    <TourCategoriesPageContent
-      tourCategoryList={tourCategoriesResponse.data}
-      selectedTourCategoryId={param.id}
-    />
-  );
+  return <TourCategoriesPageContent tourCategoryList={tourCategoriesResponse.data} />;
 }

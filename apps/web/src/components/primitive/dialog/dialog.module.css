@@ -105,8 +105,13 @@
   color: var(--cms-gray-500);
   cursor: pointer;
 
-  &:hover {
+  &:hover:not(:disabled) {
     color: var(--cms-gray-600);
+  }
+
+  &:disabled {
+    color: var(--cms-gray-400);
+    cursor: not-allowed;
   }
 
   svg {
@@ -167,6 +172,13 @@
   padding: 1.25rem;
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+
+/* The `auto` margin centres the loader in the room that the dialog has. */
+.loading {
+  display: flex;
+  margin: auto;
+  padding-block: 2rem;
 }
 
 .footer {

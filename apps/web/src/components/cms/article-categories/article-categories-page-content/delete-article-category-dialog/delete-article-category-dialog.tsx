@@ -76,6 +76,7 @@ export function DeleteArticleCategoryDialog({
   return (
     <Dialog
       open={isOpen}
+      isLocked={isPending}
       onOpenChange={handleOpenChange}
       renderHeader={() =>
         isBlocked ? (

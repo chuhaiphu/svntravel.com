@@ -22,11 +22,6 @@
   gap: 1rem;
 }
 
-.loading {
-  opacity: 0.55;
-  pointer-events: none;
-}
-
 .card {
   display: flex;
   flex-direction: column;
@@ -106,20 +101,6 @@
   padding: 2.5rem 1rem;
   font-size: var(--text-sm);
   color: var(--cms-gray-600);
-}
-
-.status {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0;
-  font-size: var(--text-sm);
-  color: var(--cms-gray-600);
-}
-
-.label {
-  text-box: trim-both cap alphabetic;
-  margin-block: calc((1lh - 1cap) / 2);
 }
 
 @container dialog (width >= 42rem) {

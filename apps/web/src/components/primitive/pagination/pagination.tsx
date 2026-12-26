@@ -1,7 +1,9 @@
 'use client';
 
+import { useState, type ReactNode } from 'react';
 import { LuChevronLeft, LuChevronRight } from 'react-icons/lu';
 
+import { Loader } from '@/components/primitive/loader/loader';
 import { SingleSelect } from '@/components/primitive/single-select/single-select';
 import { generateClassNames } from '@/utils/generator/generate-class-names';
 
@@ -15,6 +17,8 @@ const PAGE_SIZE_OPTION_LIST = [5, 10, 20, 50, 100].map((pageSize) => ({
 const PAGE_ELLIPSIS = 'ellipsis';
 
 type PaginationItem = number | typeof PAGE_ELLIPSIS;
+
+type PaginationButton = 'previous' | 'next' | number;
 
 const SIBLING_COUNT = 1;
 
@@ -37,6 +41,8 @@ export interface PaginationProps {
   onPageSizeChange?: (pageSize: number) => void;
   pageSizeOptionList?: { value: string; label: string }[];
   pageSizeAriaLabel?: string;
+  // True while the page picked last is still loading.
+  isLoading?: boolean;
   classNames?: PaginationClassNames;
 }
 
@@ -50,8 +56,12 @@ export function Pagination({
   onPageSizeChange,
   pageSizeOptionList = PAGE_SIZE_OPTION_LIST,
   pageSizeAriaLabel = 'Rows per page',
+  isLoading = false,
   classNames,
 }: PaginationProps) {
+  const [requestedButton, setRequestedButton] = useState<PaginationButton | null>(null);
+  if (!isLoading && requestedButton !== null) setRequestedButton(null);
+
   const isPageSizeVisible = pageSize !== undefined && onPageSizeChange !== undefined;
   const isTotalVisible = totalCount !== undefined;
   const isNavVisible = totalPages > 1;
@@ -91,6 +101,23 @@ export function Pagination({
       totalPages,
     ];
 
+  function handleButtonClick(button: PaginationButton, nextPage: number) {
+    if (nextPage === currentPage) return;
+
+    setRequestedButton(button);
+    onPageChange(nextPage);
+  }
+
+  function renderButtonContent(button: PaginationButton, content: ReactNode) {
+    if (button !== requestedButton) return content;
+
+    return (
+      <span className={styles.loader}>
+        <Loader />
+      </span>
+    );
+  }
+
   return (
     <div className={generateClassNames(classNames?.wrapper, styles.pagination)}>
       {isPageSizeVisible && (
@@ -113,11 +140,11 @@ export function Pagination({
           <button
             type="button"
             className={styles.step}
-            onClick={() => onPageChange(currentPage - 1)}
-            disabled={currentPage <= 1}
+            onClick={() => handleButtonClick('previous', currentPage - 1)}
+            disabled={isLoading || currentPage <= 1}
             aria-label="Previous page"
           >
-            <LuChevronLeft aria-hidden />
+            {renderButtonContent('previous', <LuChevronLeft aria-hidden />)}
           </button>
 
           {paginationItemList.map((pageItem, pageItemIndex) =>
@@ -137,14 +164,15 @@ export function Pagination({
                   styles.page,
                   pageItem === currentPage ? styles.current : undefined,
                 )}
-                onClick={() => {
-                  if (pageItem === currentPage) return;
-                  onPageChange(pageItem);
-                }}
+                onClick={() => handleButtonClick(pageItem, pageItem)}
+                disabled={isLoading}
                 aria-current={pageItem === currentPage ? 'page' : undefined}
                 aria-label={`Page ${pageItem}`}
               >
-                <span className={styles.label}>{pageItem}</span>
+                {renderButtonContent(
+                  pageItem,
+                  <span className={styles.label}>{pageItem}</span>,
+                )}
               </button>
             ),
           )}
@@ -152,11 +180,11 @@ export function Pagination({
           <button
             type="button"
             className={styles.step}
-            onClick={() => onPageChange(currentPage + 1)}
-            disabled={currentPage >= totalPages}
+            onClick={() => handleButtonClick('next', currentPage + 1)}
+            disabled={isLoading || currentPage >= totalPages}
             aria-label="Next page"
           >
-            <LuChevronRight aria-hidden />
+            {renderButtonContent('next', <LuChevronRight aria-hidden />)}
           </button>
         </nav>
       )}

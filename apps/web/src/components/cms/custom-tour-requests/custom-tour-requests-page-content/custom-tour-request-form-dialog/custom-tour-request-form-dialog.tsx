@@ -57,6 +57,7 @@ export function CustomTourRequestFormDialog({
     <Dialog
       open={open}
       onOpenChange={handleOpenChange}
+      isLocked={isPending}
       renderHeader={() => <DialogHeader icon={FiEdit} title="Edit custom tour request" />}
       size="md"
       renderFooter={() => (

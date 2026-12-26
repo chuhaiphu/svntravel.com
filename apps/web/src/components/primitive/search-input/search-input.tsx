@@ -2,6 +2,7 @@
 
 import { LuSearch } from 'react-icons/lu';
 
+import { Loader } from '@/components/primitive/loader/loader';
 import { TextInput, type TextInputProps } from '@/components/primitive/text-input/text-input';
 import { generateClassNames } from '@/utils/generator/generate-class-names';
 
@@ -24,18 +25,29 @@ export interface SearchInputProps extends Omit<
   'type' | 'adornment' | 'classNames' | 'label' | 'error'
 > {
   variant?: SearchInputVariant;
+  // True while the results of the typed text are still loading.
+  isLoading?: boolean;
   classNames?: SearchInputClassNames;
 }
 
 export function SearchInput({
   variant = 'standalone',
+  isLoading = false,
   classNames,
   ...inputProps
 }: SearchInputProps) {
+  const adornment = isLoading ? (
+    <span className={styles.icon}>
+      <Loader />
+    </span>
+  ) : (
+    <LuSearch className={styles.icon} aria-hidden />
+  );
+
   return (
     <TextInput
       type="search"
-      adornment={<LuSearch className={styles.icon} aria-hidden />}
+      adornment={adornment}
       classNames={{
         wrapper: classNames?.wrapper,
         field: generateClassNames(classNames?.field, styles.field, VARIANT_CLASS[variant]),

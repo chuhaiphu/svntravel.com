@@ -73,6 +73,7 @@ export function RoleFormDialog({
   return (
     <Dialog
       open={isOpen}
+      isLocked={isPending}
       onOpenChange={handleOpenChange}
       renderHeader={() => (
         <DialogHeader

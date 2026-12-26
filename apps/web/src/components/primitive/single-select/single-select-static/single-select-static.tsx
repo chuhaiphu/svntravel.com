@@ -4,6 +4,7 @@ import { Select as BaseUiSelect } from '@base-ui/react/select';
 import { useId, type ReactNode } from 'react';
 import { LuCheck, LuChevronDown } from 'react-icons/lu';
 
+import { Loader } from '@/components/primitive/loader/loader';
 import { RequiredMark } from '@/components/primitive/required-mark/required-mark';
 import type {
   BaseSingleSelectProps,
@@ -24,6 +25,8 @@ const VARIANT_CLASS: Record<SingleSelectVariant, string> = {
 export type SingleSelectStaticProps = BaseSingleSelectProps &
   SingleSelectLabel & {
     variant?: SingleSelectVariant;
+    // True while the content of the picked option is still loading.
+    isLoading?: boolean;
     renderTrigger?: (selectedOption?: SelectOption) => ReactNode;
   };
 
@@ -37,6 +40,7 @@ export function SingleSelectStatic({
   id,
   disabled,
   variant = 'standalone',
+  isLoading = false,
   renderTrigger,
   error,
   required,
@@ -52,7 +56,7 @@ export function SingleSelectStatic({
         if (nextValue !== null) onValueChange(nextValue);
       }}
       required={required}
-      disabled={disabled}
+      disabled={disabled || isLoading}
     >
       {label && (
         <BaseUiSelect.Label className={classNames?.label}>
@@ -80,7 +84,7 @@ export function SingleSelectStatic({
               {selectedOption?.leftSection}
               <span className={styles.triggerText}>{selectedOption?.label ?? placeholder}</span>
             </span>
-            <LuChevronDown className={styles.icon} aria-hidden />
+            {isLoading ? <Loader /> : <LuChevronDown className={styles.icon} aria-hidden />}
           </>
         )}
       </BaseUiSelect.Trigger>

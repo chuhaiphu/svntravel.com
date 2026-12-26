@@ -18,6 +18,12 @@
   overflow-y: clip;
   color: var(--svntravel-slate);
 
+  /* The margin keeps the first link off the edge of the closed group, */
+  /* so Next.js notices the link when the group opens and loads its page ahead. */
+  > li:first-child {
+    margin-top: 0.25rem;
+  }
+
   > li:last-child {
     margin-bottom: 0.25rem;
   }

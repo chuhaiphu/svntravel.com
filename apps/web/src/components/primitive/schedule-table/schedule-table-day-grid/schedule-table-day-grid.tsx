@@ -2,6 +2,7 @@
 
 import type { MouseEvent, ReactNode } from 'react';
 
+import { LoadingRegion } from '@/components/primitive/loading-region/loading-region';
 import type { BaseScheduleTableProps } from '@/components/primitive/schedule-table/schedule-table';
 import { DAYS_PER_WEEK, WeekdayDisplay, WeekdayOptions } from '@/constants/calendar-constants';
 import { formatDayMonth } from '@/utils/formatter/format-day-month';
@@ -73,38 +74,36 @@ export function ScheduleTableDayGrid({
   }
 
   return (
-    <div role="group" aria-label={ariaLabel} tabIndex={0} className={styles.scroller}>
-      <table
-        aria-busy={isLoading}
-        style={{ minWidth }}
-        className={generateClassNames(styles.table, isLoading ? styles.loading : undefined)}
-      >
-        <thead>
-          <tr>
-            {WeekdayOptions.map((weekday) => (
-              <th key={weekday.value} scope="col" className={styles.headerCell}>
-                {WeekdayDisplay[Number(weekday.value)]}
-              </th>
-            ))}
-          </tr>
-        </thead>
-
-        <tbody>
-          {emptyMessage !== undefined ? (
+    <LoadingRegion isLoading={isLoading}>
+      <div role="group" aria-label={ariaLabel} tabIndex={0} className={styles.scroller}>
+        <table style={{ minWidth }} className={styles.table}>
+          <thead>
             <tr>
-              <td className={styles.empty} colSpan={DAYS_PER_WEEK}>
-                {emptyMessage}
-              </td>
+              {WeekdayOptions.map((weekday) => (
+                <th key={weekday.value} scope="col" className={styles.headerCell}>
+                  {WeekdayDisplay[Number(weekday.value)]}
+                </th>
+              ))}
             </tr>
-          ) : (
-            periodGrid.map((week) => (
-              <tr key={week[0]} className={styles.row}>
-                {week.map(renderDayGridCell)}
+          </thead>
+
+          <tbody>
+            {emptyMessage !== undefined ? (
+              <tr>
+                <td className={styles.empty} colSpan={DAYS_PER_WEEK}>
+                  {emptyMessage}
+                </td>
               </tr>
-            ))
-          )}
-        </tbody>
-      </table>
-    </div>
+            ) : (
+              periodGrid.map((week) => (
+                <tr key={week[0]} className={styles.row}>
+                  {week.map(renderDayGridCell)}
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+    </LoadingRegion>
   );
 }

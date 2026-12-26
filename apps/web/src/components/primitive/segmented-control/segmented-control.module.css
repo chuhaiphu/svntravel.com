@@ -64,6 +64,23 @@
   &[data-disabled][data-pressed] {
     color: #ffffff;
   }
+
+  &:has(.loader) {
+    color: var(--cms-black);
+
+    .label {
+      translate: -0.375rem;
+    }
+  }
+}
+
+/* Absolute, so the option keeps its width while it loads.
+   The label moves aside for it inside the padding of the option. */
+.loader {
+  position: absolute;
+  inset-inline-end: 0.3125rem;
+  display: inline-flex;
+  font-size: 0.75rem;
 }
 
 :where(.label) {

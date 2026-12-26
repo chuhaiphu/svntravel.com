@@ -1,0 +1,70 @@
+@keyframes loader-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes loader-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Like an icon: as tall as the text around it, in the colour of that text. */
+:where(.root) {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 1em;
+  height: 1em;
+}
+
+/* A loader that stands alone in a region waits 150 ms, so a fast answer never flashes it. */
+:where(.sm, .md, .lg) {
+  color: var(--cms-black);
+  animation: loader-fade-in 0.2s ease-out 0.15s backwards;
+}
+
+:where(.sm) {
+  width: 2rem;
+  height: 2rem;
+}
+
+:where(.md) {
+  width: 3.5rem;
+  height: 3.5rem;
+}
+
+:where(.lg) {
+  width: 5rem;
+  height: 5rem;
+}
+
+:where(.ring) {
+  position: absolute;
+  inset: 0;
+  border: 2px solid color-mix(in srgb, currentColor 20%, transparent);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: loader-spin 0.5s linear infinite;
+}
+
+/* An icon of any proportions is drawn whole, in the middle of this square. */
+:where(.mark) {
+  width: 55%;
+  height: 55%;
+  color: var(--cms-gray-600);
+}
+
+:where(.mark > svg) {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.ring) {
+    animation: none;
+  }
+}

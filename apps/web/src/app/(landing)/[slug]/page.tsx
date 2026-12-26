@@ -1,10 +1,12 @@
 import { PAGE_TYPE } from '@svntravel/contract';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { Suspense } from 'react';
 
 import { getCaptchaSettingApiPublic } from '@/apis/captcha-setting-apis';
 import { getAllPagesApiPublic, getPageBySlugApiPublic } from '@/apis/page-apis';
 import { getSiteSettingApiPublic } from '@/apis/site-setting-apis';
+import { DetailPageSkeleton } from '@/components/landing/_shared/detail-page-skeleton/detail-page-skeleton';
 import { PageDetailPageContent } from '@/components/landing/pages/page-detail-page-content/page-detail-page-content';
 import {
   SEO_DESCRIPTION_LENGTH_MAX,
@@ -13,8 +15,6 @@ import {
 import { formatRichTextExcerpt } from '@/utils/formatter/format-rich-text-excerpt';
 
 const PAGE_SLUG_PLACEHOLDER = '__placeholder__';
-
-export const instant = false;
 
 interface PageDetailPageProps {
   params: Promise<{ slug: string }>;
@@ -52,7 +52,15 @@ export async function generateMetadata({ params }: PageDetailPageProps): Promise
   };
 }
 
-export default async function PageDetailPage({ params }: PageDetailPageProps) {
+export default function PageDetailPage({ params }: PageDetailPageProps) {
+  return (
+    <Suspense fallback={<DetailPageSkeleton />}>
+      <PageDetailSection params={params} />
+    </Suspense>
+  );
+}
+
+async function PageDetailSection({ params }: PageDetailPageProps) {
   const { slug } = await params;
   const [pageResponse, siteSettingResponse] = await Promise.all([
     getPageBySlugApiPublic(slug),

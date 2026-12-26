@@ -10,6 +10,7 @@ import {
   LuChevronRight,
 } from 'react-icons/lu';
 
+import { LoadingRegion } from '@/components/primitive/loading-region/loading-region';
 import { generateClassNames } from '@/utils/generator/generate-class-names';
 
 import styles from './data-table.module.css';
@@ -279,24 +280,25 @@ export function DataTable<TData>({
   }
 
   return (
-    <div role="group" aria-label={ariaLabel} tabIndex={0} className={styles.scroller}>
-      <table
-        aria-busy={isLoading}
-        style={{ minWidth }}
-        className={generateClassNames(styles.table, isLoading ? styles.loading : undefined)}
-      >
-        <colgroup>
-          {columns.map((column) => (
-            <col key={column.key} style={column.width ? { width: column.width } : undefined} />
-          ))}
-        </colgroup>
+    <LoadingRegion isLoading={isLoading}>
+      <div role="group" aria-label={ariaLabel} tabIndex={0} className={styles.scroller}>
+        <table style={{ minWidth }} className={styles.table}>
+          <colgroup>
+            {columns.map((column) => (
+              <col
+                key={column.key}
+                style={column.width ? { width: column.width } : undefined}
+              />
+            ))}
+          </colgroup>
 
-        <thead>
-          <tr>{columns.map(renderHeaderCell)}</tr>
-        </thead>
+          <thead>
+            <tr>{columns.map(renderHeaderCell)}</tr>
+          </thead>
 
-        {body}
-      </table>
-    </div>
+          {body}
+        </table>
+      </div>
+    </LoadingRegion>
   );
 }

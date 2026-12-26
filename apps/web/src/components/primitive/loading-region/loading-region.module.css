@@ -1,0 +1,37 @@
+@keyframes loading-region-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* `isolation` keeps every z-index of the content below the overlay and below the app header. */
+:where(.root) {
+  position: relative;
+  isolation: isolate;
+}
+
+:where(.overlay) {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: inherit;
+  background: var(--surface-loading);
+  backdrop-filter: blur(4px);
+  cursor: progress;
+  animation: loading-region-fade-in 0.1s ease-out;
+}
+
+/* Two regions that wait at the same time show one overlay, the outer one. */
+.root[aria-busy='true'] .root > .overlay {
+  display: none;
+}
+
+/* `sticky` keeps the loader in the visible part of a region that is taller than the screen. */
+.loader {
+  position: sticky;
+  display: flex;
+  inset-block: min(6rem, 30%);
+}

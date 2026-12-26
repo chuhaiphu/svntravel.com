@@ -111,14 +111,6 @@
   color: var(--svntravel-slate);
 }
 
-.pendingIcon {
-  display: inline-flex;
-  order: -1;
-  flex: none;
-  font-size: var(--icon-md);
-  color: var(--svntravel-rust);
-}
-
 .input {
   width: 100%;
   font-size: var(--text-base);
@@ -186,6 +178,28 @@
   &:empty {
     display: none;
   }
+}
+
+.loading {
+  display: flex;
+  justify-content: center;
+  padding-block: 2rem;
+}
+
+/* Cream, like the background of the popup, and as wide as the selected background of a row. */
+.overlay {
+  inset-inline: -0.75rem;
+  background-color: var(--svntravel-cream-alpha-60);
+}
+
+.loader {
+  color: var(--svntravel-rust);
+}
+
+/* The logo has many details, so it is larger than a plain icon. */
+.loaderMark {
+  width: 70%;
+  height: 70%;
 }
 
 .status {

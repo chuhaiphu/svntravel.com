@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-import { VinaupLogoIcon } from '@/components/cms/_shared/vinaup-logo-icon/vinaup-logo-icon';
+import { VinaupLogoIcon } from '@/components/primitive/icon/vinaup-logo-icon';
 
 import styles from './app-version.module.css';
 

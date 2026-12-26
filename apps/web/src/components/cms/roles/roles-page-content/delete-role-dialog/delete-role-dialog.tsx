@@ -63,6 +63,7 @@ export function DeleteRoleDialog({
   return (
     <Dialog
       open={open}
+      isLocked={isPending}
       onOpenChange={handleOpenChange}
       renderHeader={() =>
         isBlocked ? (

@@ -236,6 +236,7 @@ export function ToursPageContent({
         onPageChange={setPage}
         pageSize={meta.limit}
         onPageSizeChange={setLimit}
+        isLoading={isPending}
       />
     </div>
   );

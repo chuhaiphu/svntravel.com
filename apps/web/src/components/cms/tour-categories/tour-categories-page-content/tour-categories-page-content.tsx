@@ -2,6 +2,7 @@
 
 import type { TourCategoryResponse, UpdateTourCategoryRequest } from '@svntravel/contract';
 import { PERMISSION_ACTION, PERMISSION_RESOURCE } from '@svntravel/permission';
+import { useSearchParams } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { LuPlus, LuSave, LuTrash2 } from 'react-icons/lu';
 
@@ -23,13 +24,12 @@ import { TourCategoryTreeItem } from './tour-category-tree-item/tour-category-tr
 
 interface TourCategoriesPageContentProps {
   tourCategoryList: TourCategoryResponse[];
-  selectedTourCategoryId?: string;
 }
 
 export function TourCategoriesPageContent({
   tourCategoryList,
-  selectedTourCategoryId,
 }: TourCategoriesPageContentProps) {
+  const searchParams = useSearchParams();
   const { can } = useCurrentActorContext();
   const { showToast } = useToastContext();
   const [isPending, startTransition] = useTransition();
@@ -39,9 +39,23 @@ export function TourCategoriesPageContent({
   } | null>(null);
 
   const flatTourCategoryList = generateFlatTreeList(generateTreeList(tourCategoryList));
+  const selectedTourCategoryId = searchParams.get('id');
   const selectedTourCategory = flatTourCategoryList.find(
     (tourCategory) => tourCategory.id === selectedTourCategoryId,
   );
+
+  // The API returns every category with its full details,
+  // and the browser already holds that data in `tourCategoryList`.
+  // The browser finds the selected category by its `id` in that data,
+  // so it does not need to ask the server for the category again.
+  // `window.history.pushState` skips that unnecessary request.
+  // It only changes the `id` in the URL,
+  // and the screen shows the details of the category at once.
+  function handleSelect(tourCategoryId: string) {
+    if (tourCategoryId === selectedTourCategoryId) return;
+
+    window.history.pushState(null, '', `?id=${tourCategoryId}`);
+  }
 
   function handleSubmit(tourCategoryId: string, input: UpdateTourCategoryRequest) {
     setFormError(null);
@@ -122,6 +136,8 @@ export function TourCategoriesPageContent({
                   key={tourCategory.id}
                   tourCategory={tourCategory}
                   isSelected={tourCategory.id === selectedTourCategory?.id}
+                  isLocked={isPending}
+                  onSelect={handleSelect}
                 />
               ))}
             </ul>

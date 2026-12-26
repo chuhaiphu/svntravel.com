@@ -18,7 +18,7 @@ interface CurrentActorContextType {
     action: PermissionActionExcludingManage,
     resource: PermissionResourceExcludingAll,
   ) => boolean;
-  logout: () => Promise<void>;
+  logout: () => Promise<ActionResponse<void>>;
 }
 
 interface CurrentActorProviderProps {
@@ -45,9 +45,13 @@ export function CurrentActorProvider({
   );
 
   const logout = async () => {
-    await onLogout();
-    window.localStorage.setItem('ONLOGOUT_EVENT', Date.now().toString());
-    router.replace('/login' as Route);
+    const response = await onLogout();
+    if (response.success) {
+      window.localStorage.setItem('ONLOGOUT_EVENT', Date.now().toString());
+      router.replace('/login' as Route);
+    }
+
+    return response;
   };
 
   useEffect(() => {

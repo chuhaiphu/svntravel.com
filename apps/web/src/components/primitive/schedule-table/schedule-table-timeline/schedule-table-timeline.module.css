@@ -16,11 +16,6 @@
   font-size: var(--text-sm);
 }
 
-.loading {
-  opacity: 0.55;
-  pointer-events: none;
-}
-
 .headerCell {
   overflow: hidden;
   padding: 0.8rem;

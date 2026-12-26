@@ -6,9 +6,10 @@ import type { Route } from 'next';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { LuSearch, LuX } from 'react-icons/lu';
-import { useDebounce } from 'use-debounce';
 
-import { Spinner } from '@/components/primitive/spinner/spinner';
+import { SvntravelLogoIcon } from '@/components/primitive/icon/svntravel-logo-icon';
+import { Loader } from '@/components/primitive/loader/loader';
+import { LoadingRegion } from '@/components/primitive/loading-region/loading-region';
 import { ERROR_MESSAGES_MAP_EN } from '@/constants/error-constants';
 import { SEARCH_DEBOUNCE_MS } from '@/constants/filter-constants';
 import type { SiteSearchItem, SiteSearchResponse } from '@/interfaces/site-search-interfaces';
@@ -20,66 +21,89 @@ interface SiteSearchGroup {
   items: SiteSearchItem[];
 }
 
+async function fetchSearchResult(searchTerm: string): Promise<SiteSearchResponse> {
+  const response = await fetch(`/api/site-search?search=${encodeURIComponent(searchTerm)}`);
+  if (!response.ok) throw new Error(`The site search failed with status ${response.status}.`);
+
+  return response.json();
+}
+
 export function SiteSearch() {
   const [isOpen, setIsOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [searchResult, setSearchResult] = useState<SiteSearchResponse | null>(null);
-  const [isPending, setIsPending] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const [isError, setIsError] = useState(false);
 
-  const trimmedSearchTerm = searchTerm.trim();
-  const [debouncedSearchTerm] = useDebounce(trimmedSearchTerm, SEARCH_DEBOUNCE_MS);
+  const hasSearchTerm = searchTerm.trim() !== '';
 
   useEffect(() => {
-    if (!debouncedSearchTerm) return;
+    if (!hasSearchTerm) return;
 
     let ignore = false;
-    fetch(`/api/site-search?search=${encodeURIComponent(debouncedSearchTerm)}`)
-      .then((response) => (response.ok ? response.json() : null))
-      .catch(() => null)
-      .then((response: SiteSearchResponse | null) => {
-        if (ignore) return;
-        setSearchResult(response);
-        setIsError(response === null);
-        setIsPending(false);
-      });
 
+    async function loadSearchResult() {
+      try {
+        const loadedSearchResult = await fetchSearchResult(searchTerm);
+        if (ignore) return;
+
+        setSearchResult(loadedSearchResult);
+      } catch {
+        if (ignore) return;
+
+        setSearchResult(null);
+        setIsError(true);
+      }
+
+      setIsLoading(false);
+    }
+
+    const timeoutId = setTimeout(loadSearchResult, SEARCH_DEBOUNCE_MS);
+
+    // This cleanup runs when the term changes,
+    // so the answer for an older term never reaches the screen.
     return () => {
       ignore = true;
+      clearTimeout(timeoutId);
     };
-  }, [debouncedSearchTerm]);
+  }, [searchTerm, hasSearchTerm]);
 
   function handleSearchTermChange(nextSearchTerm: string) {
-    const nextTrimmedSearchTerm = nextSearchTerm.trim();
     setSearchTerm(nextSearchTerm);
-    setIsPending(nextTrimmedSearchTerm !== '' && nextTrimmedSearchTerm !== debouncedSearchTerm);
+    setIsLoading(nextSearchTerm.trim() !== '');
+    setIsError(false);
   }
 
   function handleOpenChange(isNextOpen: boolean) {
     setIsOpen(isNextOpen);
-    if (isNextOpen) {
-      setSearchTerm('');
-      setIsPending(false);
-    }
+    if (isNextOpen) handleSearchTermChange('');
   }
 
   const groupList: SiteSearchGroup[] =
-    trimmedSearchTerm && searchResult
+    hasSearchTerm && searchResult
       ? [
           { value: 'Pages', items: searchResult.pageList },
           { value: 'Tours', items: searchResult.tourList },
           { value: 'Blogs', items: searchResult.blogList },
         ].filter((group) => group.items.length > 0)
       : [];
+  const hasResult = groupList.length > 0;
 
   function formatStatusMessage(): string | null {
-    if (!trimmedSearchTerm) return 'Type a keyword to search pages, tours and blogs.';
+    if (!hasSearchTerm) return 'Type a keyword to search pages, tours and blogs.';
     if (isError) return ERROR_MESSAGES_MAP_EN._FALLBACK_;
-    if (groupList.length === 0) return 'No matching results.';
-    return null;
+    if (isLoading || hasResult) return null;
+    return 'No matching results.';
   }
 
   const statusMessage = formatStatusMessage();
+  const loader = (
+    <Loader
+      size="md"
+      mark={<SvntravelLogoIcon />}
+      classNames={{ root: styles.loader, mark: styles.loaderMark }}
+    />
+  );
 
   return (
     <Dialog.Root open={isOpen} onOpenChange={handleOpenChange}>
@@ -108,51 +132,55 @@ export function SiteSearch() {
                     placeholder="Search pages, tours and blogs"
                     className={styles.input}
                   />
-                  {isPending ? (
-                    <span className={styles.pendingIcon}>
-                      <Spinner />
-                    </span>
-                  ) : (
-                    <LuSearch className={styles.fieldIcon} aria-hidden />
-                  )}
+                  <LuSearch className={styles.fieldIcon} aria-hidden />
                 </div>
                 <Dialog.Close aria-label="Close search" className={styles.close}>
                   <LuX className={styles.closeIcon} aria-hidden />
                 </Dialog.Close>
               </div>
 
-              <div className={styles.body}>
+              <div aria-busy={isLoading} className={styles.body}>
                 <Autocomplete.Status>
                   {statusMessage && <p className={styles.status}>{statusMessage}</p>}
                 </Autocomplete.Status>
 
-                <Autocomplete.List aria-busy={isPending || undefined} className={styles.list}>
-                  {(group: SiteSearchGroup) => (
-                    <Autocomplete.Group key={group.value} items={group.items}>
-                      <Autocomplete.GroupLabel className={styles.groupLabel}>
-                        {group.value}
-                      </Autocomplete.GroupLabel>
-                      <Autocomplete.Collection>
-                        {(item: SiteSearchItem) => (
-                          <Autocomplete.Item
-                            key={item.id}
-                            value={item}
-                            render={
-                              <Link
-                                href={item.href as Route}
-                                tabIndex={-1}
-                                onNavigate={() => handleOpenChange(false)}
-                              />
-                            }
-                            className={styles.item}
-                          >
-                            {item.title}
-                          </Autocomplete.Item>
-                        )}
-                      </Autocomplete.Collection>
-                    </Autocomplete.Group>
-                  )}
-                </Autocomplete.List>
+                {/* Without results there is nothing to cover, so the loader stands alone. */}
+                {isLoading && !hasResult && <div className={styles.loading}>{loader}</div>}
+
+                <LoadingRegion
+                  isLoading={isLoading && hasResult}
+                  loader={loader}
+                  classNames={{ overlay: styles.overlay }}
+                >
+                  <Autocomplete.List className={styles.list}>
+                    {(group: SiteSearchGroup) => (
+                      <Autocomplete.Group key={group.value} items={group.items}>
+                        <Autocomplete.GroupLabel className={styles.groupLabel}>
+                          {group.value}
+                        </Autocomplete.GroupLabel>
+                        <Autocomplete.Collection>
+                          {(item: SiteSearchItem) => (
+                            <Autocomplete.Item
+                              key={item.id}
+                              value={item}
+                              disabled={isLoading}
+                              render={
+                                <Link
+                                  href={item.href as Route}
+                                  tabIndex={-1}
+                                  onNavigate={() => handleOpenChange(false)}
+                                />
+                              }
+                              className={styles.item}
+                            >
+                              {item.title}
+                            </Autocomplete.Item>
+                          )}
+                        </Autocomplete.Collection>
+                      </Autocomplete.Group>
+                    )}
+                  </Autocomplete.List>
+                </LoadingRegion>
               </div>
             </Autocomplete.Root>
           </Dialog.Popup>

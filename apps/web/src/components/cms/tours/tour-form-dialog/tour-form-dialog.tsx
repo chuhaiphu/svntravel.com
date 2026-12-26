@@ -52,6 +52,7 @@ export function TourFormDialog({ renderTrigger }: TourFormDialogProps) {
     <Dialog
       open={isOpen}
       onOpenChange={handleOpenChange}
+      isLocked={isPending}
       renderHeader={() => <DialogHeader icon={LuPlus} title="New tour" />}
       renderTrigger={renderTrigger}
       renderFooter={() => (

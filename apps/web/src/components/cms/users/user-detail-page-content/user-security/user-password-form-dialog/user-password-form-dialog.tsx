@@ -48,6 +48,7 @@ export function UserPasswordFormDialog({ user }: UserPasswordFormDialogProps) {
   return (
     <Dialog
       open={isOpen}
+      isLocked={isPending}
       onOpenChange={handleOpenChange}
       renderHeader={() => <DialogHeader icon={FiEdit} title="Reset password" />}
       description="Resetting the password signs the user out on every device and sends them an email."

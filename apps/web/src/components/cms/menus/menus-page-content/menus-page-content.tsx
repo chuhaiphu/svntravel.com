@@ -2,6 +2,7 @@
 
 import type { MenuTreeResponse, UpdateMenuRequest } from '@svntravel/contract';
 import { PERMISSION_ACTION, PERMISSION_RESOURCE } from '@svntravel/permission';
+import { useSearchParams } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { LuPlus, LuSave, LuTrash2 } from 'react-icons/lu';
 
@@ -19,17 +20,31 @@ import styles from './menus-page-content.module.css';
 
 interface MenusPageContentProps {
   menuTreeList: MenuTreeResponse[];
-  selectedMenuId?: string;
 }
 
-export function MenusPageContent({ menuTreeList, selectedMenuId }: MenusPageContentProps) {
+export function MenusPageContent({ menuTreeList }: MenusPageContentProps) {
+  const searchParams = useSearchParams();
   const { can } = useCurrentActorContext();
   const { showToast } = useToastContext();
   const [isPending, startTransition] = useTransition();
   const [formError, setFormError] = useState<{ menuId: string; message: string } | null>(null);
 
   const flatMenuList = generateFlatTreeList(menuTreeList);
+  const selectedMenuId = searchParams.get('id');
   const selectedMenu = flatMenuList.find((menu) => menu.id === selectedMenuId);
+
+  // The API returns the whole menu tree with the full details of every item,
+  // and the browser already holds that data in `menuTreeList`.
+  // The browser finds the selected item by its `id` in that data,
+  // so it does not need to ask the server for the item again.
+  // `window.history.pushState` skips that unnecessary request.
+  // It only changes the `id` in the URL,
+  // and the screen shows the details of the item at once.
+  function handleSelect(menuId: string) {
+    if (menuId === selectedMenuId) return;
+
+    window.history.pushState(null, '', `?id=${menuId}`);
+  }
 
   function handleSubmit(menuId: string, input: UpdateMenuRequest) {
     setFormError(null);
@@ -107,6 +122,8 @@ export function MenusPageContent({ menuTreeList, selectedMenuId }: MenusPageCont
                   key={menu.id}
                   menu={menu}
                   isSelected={menu.id === selectedMenu?.id}
+                  isLocked={isPending}
+                  onSelect={handleSelect}
                 />
               ))}
             </ul>

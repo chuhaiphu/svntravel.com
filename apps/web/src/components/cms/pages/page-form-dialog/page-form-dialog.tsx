@@ -51,6 +51,7 @@ export function PageFormDialog({ renderTrigger }: PageFormDialogProps) {
   return (
     <Dialog
       open={isOpen}
+      isLocked={isPending}
       onOpenChange={handleOpenChange}
       renderHeader={() => <DialogHeader icon={LuPlus} title="New page" />}
       renderTrigger={renderTrigger}

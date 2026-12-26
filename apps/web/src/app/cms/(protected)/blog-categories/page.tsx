@@ -10,23 +10,15 @@ import { ArticleCategoriesPageContent } from '@/components/cms/article-categorie
 import { generateApiError } from '@/utils/generator/generate-api-error';
 import { isPermissionGranted } from '@/utils/predicate/is-permission-granted';
 
-interface BlogCategoryListParam {
-  id?: string;
-}
-
-interface CmsBlogCategoriesPageProps {
-  searchParams: Promise<BlogCategoryListParam>;
-}
-
-export default function CmsBlogCategoriesPage({ searchParams }: CmsBlogCategoriesPageProps) {
+export default function CmsBlogCategoriesPage() {
   return (
     <Suspense fallback={<AppContentSkeleton layout="listDetail" />}>
-      <BlogCategoriesSection searchParams={searchParams} />
+      <BlogCategoriesSection />
     </Suspense>
   );
 }
 
-async function BlogCategoriesSection({ searchParams }: CmsBlogCategoriesPageProps) {
+async function BlogCategoriesSection() {
   const currentActorResponse = await getCurrentActorApiPrivate();
   if (!currentActorResponse.data) throw generateApiError(currentActorResponse);
 
@@ -37,7 +29,6 @@ async function BlogCategoriesSection({ searchParams }: CmsBlogCategoriesPageProp
   );
   if (!canReadBlog) redirect('/');
 
-  const param = await searchParams;
   const articleCategoriesResponse = await getArticleCategoriesApiPublic(ARTICLE_KIND.BLOG);
   if (!articleCategoriesResponse.data) throw generateApiError(articleCategoriesResponse);
 
@@ -45,7 +36,6 @@ async function BlogCategoriesSection({ searchParams }: CmsBlogCategoriesPageProp
     <ArticleCategoriesPageContent
       kind={ARTICLE_KIND.BLOG}
       articleCategoryList={articleCategoriesResponse.data}
-      selectedArticleCategoryId={param.id}
     />
   );
 }

@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { Suspense } from 'react';
 
 import { getSiteSettingApiPublic } from '@/apis/site-setting-apis';
 import { getAllToursApiPublic, getTourBySlugApiPublic } from '@/apis/tour-apis';
 import { TourDetailPageContent } from '@/components/landing/tours/tour-detail-page-content/tour-detail-page-content';
+import { TourDetailPageSkeleton } from '@/components/landing/tours/tour-detail-page-skeleton/tour-detail-page-skeleton';
 import {
   SEO_DESCRIPTION_LENGTH_MAX,
   SHARED_OPEN_GRAPH,
@@ -11,8 +13,6 @@ import {
 import { formatRichTextExcerpt } from '@/utils/formatter/format-rich-text-excerpt';
 
 const TOUR_SLUG_PLACEHOLDER = '__placeholder__';
-
-export const instant = false;
 
 interface TourDetailPageProps {
   params: Promise<{ slug: string }>;
@@ -50,7 +50,15 @@ export async function generateMetadata({ params }: TourDetailPageProps): Promise
   };
 }
 
-export default async function TourDetailPage({ params }: TourDetailPageProps) {
+export default function TourDetailPage({ params }: TourDetailPageProps) {
+  return (
+    <Suspense fallback={<TourDetailPageSkeleton />}>
+      <TourDetailSection params={params} />
+    </Suspense>
+  );
+}
+
+async function TourDetailSection({ params }: TourDetailPageProps) {
   const { slug } = await params;
   const [tourResponse, siteSettingResponse] = await Promise.all([
     getTourBySlugApiPublic(slug),

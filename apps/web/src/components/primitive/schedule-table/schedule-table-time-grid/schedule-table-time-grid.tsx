@@ -3,6 +3,7 @@
 import type { TimeZone } from '@svntravel/contract';
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 
+import { LoadingRegion } from '@/components/primitive/loading-region/loading-region';
 import type {
   BaseScheduleTableProps,
   ScheduleTableSlotMinutes,
@@ -211,79 +212,76 @@ export function ScheduleTableTimeGrid<TData>({
   }
 
   return (
-    <div
-      ref={scrollerRef}
-      role="group"
-      aria-label={ariaLabel}
-      tabIndex={0}
-      className={styles.scroller}
-    >
-      <table
-        aria-busy={isLoading}
-        style={{ minWidth }}
-        className={generateClassNames(
-          styles.table,
-          isLoading ? styles.loading : undefined,
-          styles.timeGrid,
-        )}
+    <LoadingRegion isLoading={isLoading}>
+      <div
+        ref={scrollerRef}
+        role="group"
+        aria-label={ariaLabel}
+        tabIndex={0}
+        className={styles.scroller}
       >
-        <colgroup>
-          <col style={{ width: `${TIME_AXIS_WIDTH_REM}rem` }} />
-          {periodDateList.map((date) => (
-            <col key={date} />
-          ))}
-        </colgroup>
-
-        <thead>
-          <tr>
-            <td className={generateClassNames(styles.headerCell, styles.timeAxisCorner)} />
+        <table
+          style={{ minWidth }}
+          className={generateClassNames(styles.table, styles.timeGrid)}
+        >
+          <colgroup>
+            <col style={{ width: `${TIME_AXIS_WIDTH_REM}rem` }} />
             {periodDateList.map((date) => (
-              <th
-                key={date}
-                scope="col"
-                aria-current={date === today ? 'date' : undefined}
+              <col key={date} />
+            ))}
+          </colgroup>
+
+          <thead>
+            <tr>
+              <td className={generateClassNames(styles.headerCell, styles.timeAxisCorner)} />
+              {periodDateList.map((date) => (
+                <th
+                  key={date}
+                  scope="col"
+                  aria-current={date === today ? 'date' : undefined}
+                  className={generateClassNames(
+                    styles.headerCell,
+                    date === today ? styles.highlighted : undefined,
+                  )}
+                >
+                  {formatWeekdayDate(date)}
+                </th>
+              ))}
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr>
+              <td
                 className={generateClassNames(
-                  styles.headerCell,
-                  date === today ? styles.highlighted : undefined,
+                  styles.cell,
+                  styles.timeGridCell,
+                  styles.timeAxisCell,
                 )}
               >
-                {formatWeekdayDate(date)}
-              </th>
-            ))}
-          </tr>
-        </thead>
-
-        <tbody>
-          <tr>
-            <td
-              className={generateClassNames(
-                styles.cell,
-                styles.timeGridCell,
-                styles.timeAxisCell,
-              )}
-            >
-              <div className={styles.timeAxis} style={{ height: dayHeight }}>
-                {slotStartMinuteList.map((slotStartMinute) => (
-                  <span
-                    key={slotStartMinute}
-                    ref={
-                      slotStartMinute === SCROLL_START_MINUTE_OF_DAY
-                        ? scrollStartLabelRef
-                        : undefined
-                    }
-                    aria-hidden
-                    className={styles.slotLabel}
-                    style={{ top: generateMinuteOffset(slotStartMinute) }}
-                  >
-                    {formatMinuteOfDay(slotStartMinute)}
-                  </span>
-                ))}
-              </div>
-            </td>
-            {periodDateList.map(renderDayColumn)}
-          </tr>
-        </tbody>
-      </table>
-    </div>
+                <div className={styles.timeAxis} style={{ height: dayHeight }}>
+                  {slotStartMinuteList.map((slotStartMinute) => (
+                    <span
+                      key={slotStartMinute}
+                      ref={
+                        slotStartMinute === SCROLL_START_MINUTE_OF_DAY
+                          ? scrollStartLabelRef
+                          : undefined
+                      }
+                      aria-hidden
+                      className={styles.slotLabel}
+                      style={{ top: generateMinuteOffset(slotStartMinute) }}
+                    >
+                      {formatMinuteOfDay(slotStartMinute)}
+                    </span>
+                  ))}
+                </div>
+              </td>
+              {periodDateList.map(renderDayColumn)}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </LoadingRegion>
   );
 }

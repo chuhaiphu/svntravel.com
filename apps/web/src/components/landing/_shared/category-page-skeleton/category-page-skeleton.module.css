@@ -1,0 +1,34 @@
+/* At least as tall as the screen, so the footer stays below it. */
+.page {
+  min-height: 100vh;
+}
+
+/* As tall as the heading of a category: a title of one line and the intro. */
+.heading {
+  height: 8.75rem;
+  border-radius: 0.75rem;
+  background-color: var(--svntravel-mist);
+
+  @media (max-width: 48rem) {
+    height: 9rem;
+  }
+}
+
+.grid {
+  margin-top: 2.5rem;
+
+  @media (max-width: 48rem) {
+    margin-top: 1.375rem;
+  }
+}
+
+.card {
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 1.125rem;
+  background-color: var(--svntravel-mist-dark);
+
+  @media (max-width: 48rem) {
+    border-radius: 0.875rem;
+  }
+}

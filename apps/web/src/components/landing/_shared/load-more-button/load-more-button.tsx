@@ -1,4 +1,4 @@
-import { Spinner } from '@/components/primitive/spinner/spinner';
+import { Loader } from '@/components/primitive/loader/loader';
 
 import styles from './load-more-button.module.css';
 
@@ -25,13 +25,13 @@ export function LoadMoreButton({
       {hasMore && (
         <button
           type="button"
-          aria-disabled={isLoading || undefined}
+          disabled={isLoading}
           aria-busy={isLoading || undefined}
           onClick={onClick}
           className={styles.button}
         >
           <span className={styles.label}>Load more</span>
-          {isLoading && <Spinner />}
+          {isLoading && <Loader />}
         </button>
       )}
     </>

@@ -53,6 +53,7 @@ export function DeletePageDialog({ page, onDeleted, renderTrigger }: DeletePageD
   return (
     <Dialog
       open={isOpen}
+      isLocked={isPending}
       onOpenChange={handleOpenChange}
       renderHeader={() =>
         isBlocked ? (

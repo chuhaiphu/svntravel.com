@@ -50,6 +50,7 @@ export function DeleteUserDialog({ user }: DeleteUserDialogProps) {
   return (
     <Dialog
       open={isOpen}
+      isLocked={isPending}
       onOpenChange={handleOpenChange}
       renderHeader={() =>
         isBlocked ? (

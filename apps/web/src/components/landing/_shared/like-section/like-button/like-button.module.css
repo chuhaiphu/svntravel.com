@@ -13,7 +13,7 @@
     color 0.2s ease,
     transform 0.2s ease;
 
-  &:hover {
+  &:hover:not([aria-disabled='true']) {
     color: var(--svntravel-amber-dark);
     transform: scale(var(--hover-scale));
 
@@ -31,6 +31,11 @@
   &[aria-pressed='true'] .icon {
     fill: currentColor;
   }
+
+  &[aria-disabled='true'] {
+    color: var(--svntravel-dark-gray);
+    cursor: not-allowed;
+  }
 }
 
 .icon {
@@ -39,6 +44,13 @@
   height: var(--icon-md);
   color: var(--svntravel-teal-dark);
   transition: color 0.2s ease;
+}
+
+/* As large as the heart, so the number of likes keeps its place. */
+.loader {
+  display: inline-flex;
+  flex: none;
+  font-size: var(--icon-md);
 }
 
 .label {

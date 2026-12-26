@@ -45,6 +45,7 @@ export function ChangePasswordFormDialog() {
   return (
     <Dialog
       open={isOpen}
+      isLocked={isPending}
       onOpenChange={handleOpenChange}
       renderHeader={() => <DialogHeader icon={FiEdit} title="Change password" />}
       renderTrigger={() => <Button size="sm">Change password</Button>}

@@ -9,23 +9,15 @@ import { MenusPageContent } from '@/components/cms/menus/menus-page-content/menu
 import { generateApiError } from '@/utils/generator/generate-api-error';
 import { isPermissionGranted } from '@/utils/predicate/is-permission-granted';
 
-interface MenuListParam {
-  id?: string;
-}
-
-interface CmsMenusPageProps {
-  searchParams: Promise<MenuListParam>;
-}
-
-export default function CmsMenusPage({ searchParams }: CmsMenusPageProps) {
+export default function CmsMenusPage() {
   return (
     <Suspense fallback={<AppContentSkeleton layout="listDetail" />}>
-      <MenusSection searchParams={searchParams} />
+      <MenusSection />
     </Suspense>
   );
 }
 
-async function MenusSection({ searchParams }: CmsMenusPageProps) {
+async function MenusSection() {
   const currentActorResponse = await getCurrentActorApiPrivate();
   if (!currentActorResponse.data) throw generateApiError(currentActorResponse);
 
@@ -36,9 +28,8 @@ async function MenusSection({ searchParams }: CmsMenusPageProps) {
   );
   if (!canReadMenu) redirect('/');
 
-  const param = await searchParams;
   const menusResponse = await getMenusApiPublic();
   if (!menusResponse.data) throw generateApiError(menusResponse);
 
-  return <MenusPageContent menuTreeList={menusResponse.data} selectedMenuId={param.id} />;
+  return <MenusPageContent menuTreeList={menusResponse.data} />;
 }

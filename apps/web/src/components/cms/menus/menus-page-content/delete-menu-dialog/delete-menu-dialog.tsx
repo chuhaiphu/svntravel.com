@@ -57,6 +57,7 @@ export function DeleteMenuDialog({ menu, renderTrigger }: DeleteMenuDialogProps)
   return (
     <Dialog
       open={isOpen}
+      isLocked={isPending}
       onOpenChange={handleOpenChange}
       renderHeader={() =>
         isBlocked ? (

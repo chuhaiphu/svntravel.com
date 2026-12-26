@@ -59,6 +59,7 @@ export function ArticleFormDialog({ kind, renderTrigger }: ArticleFormDialogProp
   return (
     <Dialog
       open={isOpen}
+      isLocked={isPending}
       onOpenChange={handleOpenChange}
       renderHeader={() => <DialogHeader icon={LuPlus} title={`New ${kindLower}`} />}
       renderTrigger={renderTrigger}

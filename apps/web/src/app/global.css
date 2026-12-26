@@ -31,7 +31,9 @@
   --svntravel-black-alpha-30: rgba(0, 0, 0, 0.3);
   --svntravel-black-alpha-40: rgba(0, 0, 0, 0.4);
   --svntravel-black-alpha-50: rgba(0, 0, 0, 0.5);
+  --svntravel-black-alpha-60: rgba(0, 0, 0, 0.6);
   --svntravel-black-alpha-90: rgba(0, 0, 0, 0.9);
+  --svntravel-cream-alpha-60: rgba(250, 247, 242, 0.6);
   --svntravel-white-alpha-50: rgba(255, 255, 255, 0.5);
 
   --cms-black: #171717;
@@ -86,6 +88,7 @@
   --surface-header: #ffffff;
   --surface-navbar: var(--cms-black);
   --surface-highlight: var(--cms-yellow-50);
+  --surface-loading: rgb(255 255 255 / 0.6);
   --surface-backdrop: rgb(23 23 23 / 0.45);
 
   --header-height: 4rem;

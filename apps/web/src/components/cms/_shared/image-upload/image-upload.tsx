@@ -7,8 +7,10 @@ import { LuCamera } from 'react-icons/lu';
 import { Avatar } from '@/components/primitive/avatar/avatar';
 import { DialogTrigger, type DialogHandle } from '@/components/primitive/dialog/dialog';
 import ImageUploadIcon from '@/components/primitive/icon/image-upload-icon.svg';
+import { VinaupLogoIcon } from '@/components/primitive/icon/vinaup-logo-icon';
+import { Loader } from '@/components/primitive/loader/loader';
+import { LoadingRegion } from '@/components/primitive/loading-region/loading-region';
 import { Skeleton } from '@/components/primitive/skeleton/skeleton';
-import { Spinner } from '@/components/primitive/spinner/spinner';
 import { IMAGE_FALLBACK_DELAY_MS } from '@/constants/image-constants';
 import { generateClassNames } from '@/utils/generator/generate-class-names';
 
@@ -53,35 +55,35 @@ export function ImageUpload({
 
   return (
     <div className={generateClassNames(styles.wrapper, SIZE_CLASS[size])}>
-      {isAvatar ? (
-        <Avatar src={imageUrl} name={name} size="lg" />
-      ) : (
-        <BaseUiAvatar.Root className={styles.frame}>
-          {imageUrl && (
-            <BaseUiAvatar.Image className={styles.image} src={imageUrl} alt="Current image" />
-          )}
-          <BaseUiAvatar.Fallback
-            delay={imageUrl ? IMAGE_FALLBACK_DELAY_MS : 0}
-            render={(props, state) =>
-              state.imageLoadingStatus === 'loading' ? (
-                <span {...props} className={styles.loading}>
-                  <Skeleton classNames={{ skeleton: styles.skeleton }} />
-                </span>
-              ) : (
-                <span {...props} className={styles.fallback}>
-                  <ImageUploadIcon aria-hidden className={styles.fallbackIcon} />
-                </span>
-              )
-            }
-          />
-        </BaseUiAvatar.Root>
-      )}
-
-      {isLoading && (
-        <span className={styles.overlay} aria-hidden>
-          <Spinner />
-        </span>
-      )}
+      <LoadingRegion
+        isLoading={isLoading}
+        loader={<Loader size="sm" mark={<VinaupLogoIcon />} />}
+        classNames={{ root: styles.region }}
+      >
+        {isAvatar ? (
+          <Avatar src={imageUrl} name={name} size="lg" />
+        ) : (
+          <BaseUiAvatar.Root className={styles.frame}>
+            {imageUrl && (
+              <BaseUiAvatar.Image className={styles.image} src={imageUrl} alt="Current image" />
+            )}
+            <BaseUiAvatar.Fallback
+              delay={imageUrl ? IMAGE_FALLBACK_DELAY_MS : 0}
+              render={(props, state) =>
+                state.imageLoadingStatus === 'loading' ? (
+                  <span {...props} className={styles.loading}>
+                    <Skeleton classNames={{ skeleton: styles.skeleton }} />
+                  </span>
+                ) : (
+                  <span {...props} className={styles.fallback}>
+                    <ImageUploadIcon aria-hidden className={styles.fallbackIcon} />
+                  </span>
+                )
+              }
+            />
+          </BaseUiAvatar.Root>
+        )}
+      </LoadingRegion>
 
       {imageUrl
         ? (onImagePickerOpen || onRemoveFile) && (

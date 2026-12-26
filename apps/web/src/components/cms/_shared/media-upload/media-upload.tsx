@@ -2,13 +2,13 @@
 
 import type { MediaResponse } from '@svntravel/contract';
 import Image from 'next/image';
-import { useEffect, useRef, useState, useTransition } from 'react';
+import { useEffect, useRef, useState, type TransitionStartFunction } from 'react';
 import { LuCheck, LuCopy, LuFileX, LuX } from 'react-icons/lu';
 
 import { uploadMediaActionPrivate } from '@/actions/media-actions';
 import { CopyButton } from '@/components/primitive/copy-button/copy-button';
 import { Dropzone, type RejectedFile } from '@/components/primitive/dropzone/dropzone';
-import { Spinner } from '@/components/primitive/spinner/spinner';
+import { Loader } from '@/components/primitive/loader/loader';
 import { Tooltip } from '@/components/primitive/tooltip/tooltip';
 import { IMAGE_SKELETON_PLACEHOLDER } from '@/constants/image-constants';
 import { UPLOAD_ACCEPT, UPLOAD_MAX_FILE_SIZE_BYTES } from '@/constants/upload-constants';
@@ -28,12 +28,17 @@ interface UploadFileItem {
 }
 
 interface MediaUploadProps {
+  isUploading: boolean;
+  startUploadTransition: TransitionStartFunction;
   onUploadSuccess?: (uploadedMediaList: MediaResponse[]) => void;
 }
 
-export function MediaUpload({ onUploadSuccess }: MediaUploadProps) {
+export function MediaUpload({
+  isUploading,
+  startUploadTransition,
+  onUploadSuccess,
+}: MediaUploadProps) {
   const { showToast } = useToastContext();
-  const [isUploading, startUploadTransition] = useTransition();
   const [uploadFileList, setUploadFileList] = useState<UploadFileItem[]>([]);
   const previewUrlListRef = useRef<string[]>([]);
 
@@ -85,17 +90,15 @@ export function MediaUpload({ onUploadSuccess }: MediaUploadProps) {
 
         const response = await uploadMediaActionPrivate(formData);
 
+        // Both updates stay outside a transition,
+        // so the row of each file changes as soon as that file is done.
         if (!response.success) {
-          startUploadTransition(() =>
-            updateUploadFile(uploadFile.id, { status: 'failed', errorMessage: response.error }),
-          );
+          updateUploadFile(uploadFile.id, { status: 'failed', errorMessage: response.error });
           continue;
         }
 
         uploadedMediaList.push(response.data);
-        startUploadTransition(() =>
-          updateUploadFile(uploadFile.id, { status: 'uploaded', url: response.data.url }),
-        );
+        updateUploadFile(uploadFile.id, { status: 'uploaded', url: response.data.url });
       }
 
       const hasFailure =
@@ -147,7 +150,7 @@ export function MediaUpload({ onUploadSuccess }: MediaUploadProps) {
 
               {uploadFile.status === 'uploading' && (
                 <span className={styles.status}>
-                  <Spinner />
+                  <Loader />
                   Uploading…
                 </span>
               )}
