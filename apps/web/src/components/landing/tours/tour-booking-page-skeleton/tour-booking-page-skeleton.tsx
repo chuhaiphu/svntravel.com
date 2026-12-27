@@ -11,7 +11,6 @@ export function TourBookingPageSkeleton() {
       </Container>
 
       <Container size="lg" classNames={{ root: styles.body }}>
-        <Skeleton classNames={{ skeleton: styles.tourCard }} />
         <Skeleton classNames={{ skeleton: styles.formCard }} />
       </Container>
     </div>

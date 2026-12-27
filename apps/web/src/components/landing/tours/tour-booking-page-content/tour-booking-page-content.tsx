@@ -2,7 +2,7 @@ import { Container } from '@/components/landing/_shared/container/container';
 import { PageHeading } from '@/components/landing/_shared/page-heading/page-heading';
 import type { BookableTour } from '@/interfaces/tour-interfaces';
 
-import { BookedTourCard } from './booked-tour-card/booked-tour-card';
+import { BookedTourSection } from './booked-tour-section/booked-tour-section';
 import { BookingForm } from './booking-form/booking-form';
 import styles from './tour-booking-page-content.module.css';
 
@@ -19,9 +19,8 @@ export function TourBookingPageContent({ tour, captchaSiteKey }: TourBookingPage
       </Container>
 
       <Container size="lg" classNames={{ root: styles.body }}>
-        <BookedTourCard tour={tour} />
-
         <div className={styles.formCard}>
+          <BookedTourSection tour={tour} />
           <BookingForm
             tourId={tour.id}
             adultPrice={tour.adultPrice}
