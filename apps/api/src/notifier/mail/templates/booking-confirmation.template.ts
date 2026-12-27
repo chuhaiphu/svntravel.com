@@ -1,4 +1,4 @@
-import { formatCalendarDate } from '#src/_common/utils/formatter/format-calendar-date.js';
+import { formatFullDate } from '#src/_common/utils/formatter/format-full-date.js';
 import { generateEscapedHtml } from '#src/_common/utils/generator/string-generator/generate-escaped-html.js';
 
 import type { BookingMailContent, RenderedEmailBody } from '../../notifier.interface.js';
@@ -15,7 +15,7 @@ export function renderBookingConfirmation({
   totalPrice,
   customerName,
 }: BookingMailContent): RenderedEmailBody {
-  const departureDateLine = formatCalendarDate(departureDate);
+  const departureDateLine = formatFullDate(departureDate);
   const totalPriceLine = `${PRICE_FORMATTER.format(totalPrice)} VND`;
 
   const html = `<!doctype html>
@@ -35,7 +35,7 @@ export function renderBookingConfirmation({
               <td style="font-weight:700;">${generateEscapedHtml(tourTitle)}</td>
             </tr>
             <tr>
-              <td style="padding:0 12px 0 0;color:#515151;white-space:nowrap;">Departure date</td>
+              <td style="padding:0 12px 0 0;color:#515151;white-space:nowrap;vertical-align:top;">Departure date</td>
               <td style="font-weight:700;">${departureDateLine}</td>
             </tr>
             <tr>

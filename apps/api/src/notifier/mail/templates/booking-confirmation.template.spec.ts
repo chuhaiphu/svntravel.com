@@ -33,11 +33,11 @@ describe('renderBookingConfirmation', () => {
     expect(text).not.toContain('x-note');
   });
 
-  it('writes the departure date and the total in the English format', () => {
+  it('writes the departure date in words and the total with commas', () => {
     const { html } = renderBookingConfirmation(BOOKING);
 
     expect(html).toContain('lang="en"');
-    expect(html).toContain('15/01/2027');
+    expect(html).toContain('Friday, January 15, 2027');
     expect(html).toContain('7,980,000 VND');
   });
 });

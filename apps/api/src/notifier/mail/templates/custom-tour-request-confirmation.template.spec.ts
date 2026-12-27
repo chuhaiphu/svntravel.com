@@ -34,11 +34,11 @@ describe('renderCustomTourRequestConfirmation', () => {
     expect(text).not.toContain('x-note');
   });
 
-  it('writes the departure date and the return date', () => {
+  it('writes the departure date and the return date in words', () => {
     const { html } = renderCustomTourRequestConfirmation(CUSTOM_TOUR_REQUEST);
 
     expect(html).toContain('lang="en"');
-    expect(html).toContain('15/01/2027');
-    expect(html).toContain('20/01/2027');
+    expect(html).toContain('Friday, January 15, 2027');
+    expect(html).toContain('Wednesday, January 20, 2027');
   });
 });
