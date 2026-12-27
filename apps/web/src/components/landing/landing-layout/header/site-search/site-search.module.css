@@ -28,8 +28,13 @@
 }
 
 .triggerIcon {
-  width: var(--icon-lg);
-  height: var(--icon-lg);
+  width: var(--icon-xl);
+  height: var(--icon-xl);
+
+  @media (max-width: 48rem) {
+    width: var(--icon-lg);
+    height: var(--icon-lg);
+  }
 }
 
 .backdrop {

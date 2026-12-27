@@ -83,8 +83,14 @@
 /* The margin gives the icon the size of the button that replaces it. */
 .provinceSelectFallback {
   flex: none;
-  width: var(--icon-lg);
-  height: var(--icon-lg);
-  margin: calc((2.75rem - var(--icon-lg)) / 2);
+  width: var(--icon-xl);
+  height: var(--icon-xl);
+  margin: calc((2.75rem - var(--icon-xl)) / 2);
   color: var(--svntravel-black);
+
+  @media (max-width: 48rem) {
+    width: var(--icon-lg);
+    height: var(--icon-lg);
+    margin: calc((2.75rem - var(--icon-lg)) / 2);
+  }
 }
