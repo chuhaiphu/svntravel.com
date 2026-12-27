@@ -32,7 +32,7 @@ export interface NumberInputClassNames {
   error?: string;
 }
 
-type NumberInputLabel =
+export type NumberInputLabel =
   { label: string; ariaLabel?: never } | { label?: never; ariaLabel: string };
 
 type NumberInputStepper =

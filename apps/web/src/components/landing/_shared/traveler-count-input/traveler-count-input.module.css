@@ -1,0 +1,42 @@
+.field {
+  .group {
+    &:has(.input[aria-invalid='true']) {
+      border-color: var(--svntravel-rust);
+    }
+
+    &:has(.input:focus-visible) {
+      border-color: var(--svntravel-teal-dark);
+      outline: 2px solid var(--svntravel-yellow);
+    }
+  }
+
+  .stepButton {
+    &:hover:not(:disabled) {
+      background-color: var(--svntravel-sage-light);
+    }
+
+    &:disabled {
+      color: color-mix(in srgb, var(--svntravel-slate) 50%, transparent);
+    }
+  }
+}
+
+.group {
+  width: 8rem;
+  height: 2.75rem;
+  border-color: var(--svntravel-teal-gray);
+  border-radius: 0.5rem;
+  background-color: var(--svntravel-white);
+  box-shadow: none;
+}
+
+.stepButton {
+  width: 2.5rem;
+  border-color: var(--svntravel-teal-gray);
+  color: var(--svntravel-black);
+}
+
+.input {
+  color: var(--svntravel-black);
+  font-size: var(--text-base);
+}

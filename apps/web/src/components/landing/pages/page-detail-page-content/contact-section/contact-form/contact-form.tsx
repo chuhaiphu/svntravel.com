@@ -8,12 +8,11 @@ import {
 import { useRef, useState, useTransition, type SubmitEvent } from 'react';
 
 import { createContactSubmissionActionPublic } from '@/actions/contact-submission-actions';
+import { SendButton } from '@/components/landing/_shared/send-button/send-button';
 import {
   TurnstileWidget,
   type TurnstileWidgetHandle,
 } from '@/components/landing/_shared/turnstile-widget/turnstile-widget';
-import { SubmitFormIcon } from '@/components/primitive/icon/submit-form-icon';
-import { Loader } from '@/components/primitive/loader/loader';
 import { TextInput } from '@/components/primitive/text-input/text-input';
 import { Textarea } from '@/components/primitive/textarea/textarea';
 import { useForm, type FieldErrors, type FormValidator } from '@/hooks/use-form';
@@ -76,7 +75,6 @@ export function ContactForm({ captchaSiteKey }: ContactFormProps) {
   );
 
   const isVerifying = Boolean(captchaSiteKey) && !captchaToken;
-  const isLocked = isVerifying || isPending;
   const fieldClassNames = {
     wrapper: styles.field,
     label: styles.label,
@@ -173,21 +171,7 @@ export function ContactForm({ captchaSiteKey }: ContactFormProps) {
         />
       )}
 
-      <button
-        type="submit"
-        className={styles.submit}
-        disabled={isLocked}
-        aria-busy={isPending || undefined}
-      >
-        <span className={styles.submitLabel}>{isVerifying ? 'Verifying…' : 'Send'}</span>
-        {isLocked ? (
-          <span className={styles.submitLoader}>
-            <Loader />
-          </span>
-        ) : (
-          <SubmitFormIcon className={styles.submitIcon} />
-        )}
-      </button>
+      <SendButton isVerifying={isVerifying} isPending={isPending} />
     </form>
   );
 }

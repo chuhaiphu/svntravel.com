@@ -19,19 +19,11 @@ import {
 } from '@/constants/custom-tour-request-constants';
 import { ProvinceDisplay } from '@/constants/province-constants';
 import { formatDate } from '@/utils/formatter/format-date';
+import { formatHotelStarRating } from '@/utils/formatter/format-hotel-star-rating';
 import { formatTravelDates } from '@/utils/formatter/format-travel-dates';
 import { formatTravelerCount } from '@/utils/formatter/format-traveler-count';
 
 import styles from './custom-tour-request-detail-dialog.module.css';
-
-// Example: 3 gives '3 stars', and 1 gives '1 star'.
-// A request without a hotel rating gives null, so the row shows its empty message.
-const generateHotelDescription = (hotelStarRating: number | null) => {
-  if (hotelStarRating === null) return null;
-  if (hotelStarRating === 1) return '1 star';
-
-  return `${hotelStarRating} stars`;
-};
 
 interface CustomTourRequestDetailDialogProps {
   customTourRequest: CustomTourRequestResponse;
@@ -50,11 +42,13 @@ export function CustomTourRequestDetailDialog({
   onEdit,
   onDelete,
 }: CustomTourRequestDetailDialogProps) {
-  const { provinces, tourCategoryTitles, roomType, status } = customTourRequest;
+  const { provinces, tourCategoryTitles, hotelStarRating, roomType, status } =
+    customTourRequest;
   const provinceNameList = provinces.map((province) => ProvinceDisplay[province]);
   const provincesDescription = provinceNameList.length > 0 ? provinceNameList.join(', ') : null;
   const tourCategoriesDescription =
     tourCategoryTitles.length > 0 ? tourCategoryTitles.join(', ') : null;
+  const hotelDescription = hotelStarRating ? formatHotelStarRating(hotelStarRating) : null;
   const roomTypeDescription = roomType ? RoomTypeDisplay[roomType] : null;
 
   const itemList: DescriptionListItem[] = [
@@ -65,10 +59,7 @@ export function CustomTourRequestDetailDialog({
     { term: 'Travelers', description: formatTravelerCount(customTourRequest) },
     { term: 'Provinces', description: provincesDescription },
     { term: 'Tour categories', description: tourCategoriesDescription },
-    {
-      term: 'Hotel',
-      description: generateHotelDescription(customTourRequest.hotelStarRating),
-    },
+    { term: 'Hotel', description: hotelDescription },
     { term: 'Room type', description: roomTypeDescription },
     {
       term: 'Customer note',

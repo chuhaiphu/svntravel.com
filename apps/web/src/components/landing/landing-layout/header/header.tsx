@@ -40,7 +40,7 @@ export function Header({ logoUrl, siteName, socialList, menuList }: HeaderProps)
           )}
         </Link>
 
-        <Link href="#" className={styles.customTourLink}>
+        <Link href="/custom-tour" className={styles.customTourLink}>
           Customized Tour
         </Link>
         <SiteSearch />

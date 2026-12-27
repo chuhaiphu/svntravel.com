@@ -1,0 +1,77 @@
+.root {
+  display: grid;
+  align-content: start;
+  gap: 0.25rem;
+
+  input::placeholder {
+    color: var(--svntravel-slate);
+  }
+
+  .toggle:hover:not(:disabled) {
+    color: var(--svntravel-amber-dark);
+    transform: scale(var(--hover-scale));
+  }
+}
+
+.toggle {
+  color: var(--svntravel-slate);
+  transition:
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.fullDate {
+  font-size: var(--text-sm);
+  color: var(--svntravel-slate);
+}
+
+.popup {
+  border: none;
+  background-color: var(--svntravel-cream);
+  box-shadow: 0 10px 30px var(--svntravel-black-alpha-15);
+
+  .levelButton:hover,
+  .navButton:hover {
+    background-color: var(--svntravel-sage-light);
+    color: var(--svntravel-navy);
+  }
+
+  .day,
+  .levelCell {
+    &:hover:not([aria-disabled='true'], [aria-selected='true']) {
+      background-color: var(--svntravel-sage-light);
+      color: var(--svntravel-navy);
+      box-shadow: none;
+    }
+
+    &[aria-current] {
+      color: var(--svntravel-navy);
+    }
+
+    &[aria-disabled='true'] {
+      color: color-mix(in srgb, var(--svntravel-slate) 50%, transparent);
+    }
+
+    &[aria-selected='true'] {
+      background-color: var(--svntravel-teal-dark);
+      color: var(--svntravel-white);
+    }
+  }
+}
+
+.heading,
+.levelButton,
+.day,
+.levelCell {
+  color: var(--svntravel-navy);
+}
+
+.navButton,
+.weekday {
+  color: var(--svntravel-slate);
+}
+
+.levelCell {
+  border-color: var(--svntravel-sage-light);
+  box-shadow: none;
+}

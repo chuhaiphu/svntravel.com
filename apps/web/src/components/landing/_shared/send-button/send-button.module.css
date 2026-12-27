@@ -1,0 +1,52 @@
+.button {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  gap: 0.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: none;
+  background-color: transparent;
+  color: var(--svntravel-black);
+  font-size: var(--text-lg);
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+
+  &:hover:not(:disabled) {
+    transform: scale(var(--hover-scale));
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--svntravel-yellow);
+    outline-offset: 1px;
+    box-shadow: 0 0 0 1px var(--svntravel-black);
+  }
+
+  &:disabled {
+    color: var(--svntravel-dark-gray);
+    cursor: not-allowed;
+  }
+
+  @media (max-width: 48rem) {
+    font-size: var(--text-base);
+  }
+}
+
+.label {
+  text-box: trim-both cap alphabetic;
+  margin-block: calc((1lh - 1cap) / 2);
+}
+
+.icon,
+.loader {
+  flex: none;
+  width: var(--icon-xl);
+}
+
+/* The loader takes the width of the icon, so the word Send keeps its place. */
+.loader {
+  display: flex;
+  justify-content: center;
+  font-size: var(--icon-md);
+}

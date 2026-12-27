@@ -1,4 +1,5 @@
 import type {
+  CreateCustomTourRequestRequest,
   CustomTourRequestFilterRequest,
   CustomTourRequestResponse,
   PaginatedResponse,
@@ -7,7 +8,18 @@ import type {
 
 import { generateFilterQueryString } from '@/utils/generator/generate-filter-query-string';
 
-import { apiPrivate } from './_base';
+import { apiPrivate, apiPublic } from './_base';
+
+export async function createCustomTourRequestApiPublic(
+  input: CreateCustomTourRequestRequest,
+  clientIpHeader: Record<string, string>,
+) {
+  return apiPublic<undefined>('/custom-tour-requests', {
+    method: 'POST',
+    headers: clientIpHeader,
+    body: JSON.stringify(input),
+  });
+}
 
 export async function getCustomTourRequestsApiPrivate(filter: CustomTourRequestFilterRequest) {
   const queryString = generateFilterQueryString({ ...filter });

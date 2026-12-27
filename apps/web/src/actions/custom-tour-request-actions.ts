@@ -1,18 +1,28 @@
 'use server';
 
 import type {
+  CreateCustomTourRequestRequest,
   CustomTourRequestResponse,
   UpdateCustomTourRequestRequest,
 } from '@svntravel/contract';
 import { refresh } from 'next/cache';
 
 import {
+  createCustomTourRequestApiPublic,
   deleteCustomTourRequestApiPrivate,
   updateCustomTourRequestApiPrivate,
 } from '@/apis/custom-tour-request-apis';
 import type { ActionResponse } from '@/interfaces/_base-interfaces';
 
-import { executeApi } from './_base';
+import { executeApi, readClientIpHeader } from './_base';
+
+export async function createCustomTourRequestActionPublic(
+  input: CreateCustomTourRequestRequest,
+): Promise<ActionResponse<undefined>> {
+  const clientIpHeader = await readClientIpHeader();
+
+  return executeApi(() => createCustomTourRequestApiPublic(input, clientIpHeader));
+}
 
 export async function updateCustomTourRequestActionPrivate(
   customTourRequestId: string,

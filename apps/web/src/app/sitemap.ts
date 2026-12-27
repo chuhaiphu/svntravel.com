@@ -27,6 +27,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: SITE_BASE_URL },
     { url: `${SITE_BASE_URL}/tours` },
     { url: `${SITE_BASE_URL}/blogs` },
+    { url: `${SITE_BASE_URL}/custom-tour` },
   ];
 
   const tourRouteList: MetadataRoute.Sitemap = (toursResponse.data ?? []).map((tour) => ({

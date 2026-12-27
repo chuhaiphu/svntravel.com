@@ -7,6 +7,9 @@ import {
 
 import type { BadgeTone } from '@/components/primitive/badge/badge';
 
+export const CUSTOM_TOUR_DESCRIPTION =
+  'Design your own tour by selecting the days and itinerary that suit your plans.';
+
 export const CustomTourRequestStatusDisplay: Record<CustomTourRequestStatus, string> = {
   [CUSTOM_TOUR_REQUEST_STATUS.PENDING]: 'Pending',
   [CUSTOM_TOUR_REQUEST_STATUS.CONFIRMED]: 'Confirmed',
@@ -33,3 +36,8 @@ export const RoomTypeDisplay: Record<RoomType, string> = {
   [ROOM_TYPE.FAMILY]: 'Family',
   [ROOM_TYPE.SUITE]: 'Suite',
 };
+
+export const RoomTypeOptions = Object.values(ROOM_TYPE).map((roomType) => ({
+  value: roomType,
+  label: RoomTypeDisplay[roomType],
+}));

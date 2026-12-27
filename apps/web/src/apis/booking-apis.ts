@@ -1,13 +1,25 @@
 import type {
   BookingFilterRequest,
   BookingResponse,
+  CreateBookingRequest,
   PaginatedResponse,
   UpdateBookingRequest,
 } from '@svntravel/contract';
 
 import { generateFilterQueryString } from '@/utils/generator/generate-filter-query-string';
 
-import { apiPrivate } from './_base';
+import { apiPrivate, apiPublic } from './_base';
+
+export async function createBookingApiPublic(
+  input: CreateBookingRequest,
+  clientIpHeader: Record<string, string>,
+) {
+  return apiPublic<undefined>('/bookings', {
+    method: 'POST',
+    headers: clientIpHeader,
+    body: JSON.stringify(input),
+  });
+}
 
 export async function getBookingsApiPrivate(filter: BookingFilterRequest) {
   const queryString = generateFilterQueryString({ ...filter });

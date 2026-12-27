@@ -33,6 +33,7 @@ import {
 import { TextInput } from '@/components/primitive/text-input/text-input';
 import { Tooltip } from '@/components/primitive/tooltip/tooltip';
 import { SITE_BASE_URL } from '@/constants/app-constants';
+import { ADULT_AGE_LABEL, CHILD_AGE_LABEL } from '@/constants/tour-constants';
 import { VisibilityOptions } from '@/constants/visibility-constants';
 import { useCurrentActorContext } from '@/providers/cms/current-actor-provider';
 import { useToastContext } from '@/providers/toast-provider';
@@ -421,7 +422,8 @@ export function TourInfoSection({
                   Adult price
                 </label>
                 <Hint ariaLabel="Explain the Adult price field">
-                  Only public tours with an adult price accept bookings.
+                  The price for one adult, {ADULT_AGE_LABEL}. Only public tours with an adult
+                  price accept bookings.
                 </Hint>
               </div>
               <NumberInput
@@ -454,7 +456,8 @@ export function TourInfoSection({
                   Child price
                 </label>
                 <Hint ariaLabel="Explain the Child price field">
-                  Enter 0 if children travel free. Leave it empty to accept adults only.
+                  The price for one child, {CHILD_AGE_LABEL}. Enter 0 if children travel free.
+                  Leave it empty to accept adults only.
                 </Hint>
               </div>
               <NumberInput

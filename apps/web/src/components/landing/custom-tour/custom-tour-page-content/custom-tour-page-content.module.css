@@ -1,0 +1,37 @@
+.page {
+  padding-bottom: 0.625rem;
+
+  @media (max-width: 48rem) {
+    padding-bottom: 0.125rem;
+  }
+}
+
+.description {
+  max-width: 48.125rem;
+  margin: 0.375rem auto 0;
+  font-size: var(--text-lg);
+  line-height: 1.5rem;
+
+  @media (max-width: 48rem) {
+    font-size: var(--text-base);
+  }
+}
+
+.body {
+  margin-top: 1.25rem;
+
+  @media (max-width: 48rem) {
+    margin-top: 0.875rem;
+  }
+}
+
+.formCard {
+  padding: 1.5rem;
+  border-radius: 0.75rem;
+  background-color: var(--svntravel-white);
+  box-shadow: 0 4px 12px var(--svntravel-black-alpha-20);
+
+  @media (max-width: 48rem) {
+    padding: 1.25rem 1rem;
+  }
+}

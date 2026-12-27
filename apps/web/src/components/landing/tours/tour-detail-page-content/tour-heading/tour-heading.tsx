@@ -15,7 +15,7 @@ interface TourHeadingProps {
 }
 
 export function TourHeading({ tour, inquiryUrl }: TourHeadingProps) {
-  const { title, durationDays, adultPrice, discountPrice, categories } = tour;
+  const { slug, title, durationDays, adultPrice, discountPrice, categories } = tour;
   const price = discountPrice ?? adultPrice;
   const hasPrice = price !== null;
   const hasDiscount = discountPrice !== null && adultPrice !== null;
@@ -51,7 +51,7 @@ export function TourHeading({ tour, inquiryUrl }: TourHeadingProps) {
       {(hasPrice || inquiryUrl) && (
         <div className={styles.actionList}>
           {hasPrice && (
-            <Link href="#" className={styles.actionLink}>
+            <Link href={`/tours/${slug}/booking`} className={styles.actionLink}>
               <span className={styles.label}>Book now</span>
             </Link>
           )}

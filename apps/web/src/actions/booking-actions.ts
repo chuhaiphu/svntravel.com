@@ -1,12 +1,28 @@
 'use server';
 
-import type { BookingResponse, UpdateBookingRequest } from '@svntravel/contract';
+import type {
+  BookingResponse,
+  CreateBookingRequest,
+  UpdateBookingRequest,
+} from '@svntravel/contract';
 import { refresh } from 'next/cache';
 
-import { deleteBookingApiPrivate, updateBookingApiPrivate } from '@/apis/booking-apis';
+import {
+  createBookingApiPublic,
+  deleteBookingApiPrivate,
+  updateBookingApiPrivate,
+} from '@/apis/booking-apis';
 import type { ActionResponse } from '@/interfaces/_base-interfaces';
 
-import { executeApi } from './_base';
+import { executeApi, readClientIpHeader } from './_base';
+
+export async function createBookingActionPublic(
+  input: CreateBookingRequest,
+): Promise<ActionResponse<undefined>> {
+  const clientIpHeader = await readClientIpHeader();
+
+  return executeApi(() => createBookingApiPublic(input, clientIpHeader));
+}
 
 export async function updateBookingActionPrivate(
   bookingId: string,
