@@ -12,7 +12,9 @@ const nextConfig: NextConfig = {
   // (__dirname is valid here because Next.js transpiles next.config.ts to CJS).
   outputFileTracingRoot: path.join(__dirname, '../../'),
   reactCompiler: true,
-  deploymentId: process.env.VERSION?.replace(/\./g, '-'),
+  // An empty VERSION in .env becomes undefined,
+  // because next dev never starts React in the browser when deploymentId is an empty string.
+  deploymentId: process.env.VERSION?.replace(/\./g, '-') || undefined,
   devIndicators: {
     position: 'bottom-right',
   },
@@ -23,6 +25,7 @@ const nextConfig: NextConfig = {
     },
     turbopackFileSystemCacheForDev: false,
   },
+  agentRules: false,
   images: {
     // For `/_next/image?url=https://cms-media.svntravel.com/a.jpg&w=256&q=75`,
     // this app downloads a.jpg from https://cms-media.svntravel.com and resizes it.
