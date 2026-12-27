@@ -10,7 +10,7 @@ import { generateFilterQueryString } from '@/utils/generator/generate-filter-que
 
 interface UseIncrementalFetchOptions<Item> {
   apiPath: string;
-  filter: Record<string, string | undefined>;
+  filter: Record<string, string | string[] | undefined>;
   initialItemList: Item[];
   initialTotal: number;
 }
@@ -28,7 +28,8 @@ async function fetchListPage<Item>(requestUrl: string): Promise<PaginatedRespons
  * Appends the next pages of a landing list to its first page, which the server has already rendered.
  *
  * @param apiPath - The route handler that answers one page, e.g. `'/api/tours'`.
- * @param filter - The filter of the first page, e.g. `{ tourCategoryId: 'sa-pa-uuid' }`.
+ * @param filter - The filter of the first page, e.g. `{ tourCategoryId: 'sa-pa-uuid' }`
+ *   or `{ provinces: ['HA_NOI', 'HUE'] }`.
  *   Every next page sends the same filter, so `total` always counts the same list.
  * @param initialItemList - The items of the first page, e.g. 12 tours.
  * @param initialTotal - The number of items in the whole list, e.g. `30`.

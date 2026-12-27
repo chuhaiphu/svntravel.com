@@ -36,3 +36,8 @@ export const ProvinceDisplay: Record<Province, string> = {
   [PROVINCE.CA_MAU]: 'Ca Mau',
   [PROVINCE.AN_GIANG]: 'An Giang',
 };
+
+// The CMS and the landing list the provinces from A to Z.
+export const PROVINCE_OPTION_LIST = Object.values(PROVINCE)
+  .map((province) => ({ value: province, label: ProvinceDisplay[province] }))
+  .sort((a, b) => a.label.localeCompare(b.label));

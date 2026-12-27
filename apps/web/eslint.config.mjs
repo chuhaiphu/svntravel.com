@@ -83,7 +83,11 @@ const eslintConfig = defineConfig([
           basePath: import.meta.dirname,
           zones: [
             {
-              target: ['./src/app/(landing)', './src/components/landing'],
+              target: [
+                './src/app/(landing)',
+                './src/components/landing',
+                './src/providers/landing',
+              ],
               from: [
                 './src/app/cms',
                 './src/components/cms',
@@ -99,7 +103,11 @@ const eslintConfig = defineConfig([
                 './src/providers/cms',
                 './src/stores/cms',
               ],
-              from: ['./src/app/(landing)', './src/components/landing'],
+              from: [
+                './src/app/(landing)',
+                './src/components/landing',
+                './src/providers/landing',
+              ],
               message: 'CMS imports only CMS code and the shared layers below it.',
             },
             {
@@ -116,6 +124,7 @@ const eslintConfig = defineConfig([
                 './src/components/cms',
                 './src/components/landing',
                 './src/providers/cms',
+                './src/providers/landing',
                 './src/stores/cms',
               ],
               message: 'A shared layer serves both sides, so it imports neither.',

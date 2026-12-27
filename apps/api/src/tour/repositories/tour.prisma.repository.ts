@@ -98,6 +98,7 @@ const buildWhereClause = ({
     ? { contains: filter.search, mode: Prisma.QueryMode.insensitive }
     : undefined,
   homePosition: toHomePositionClause(filter.isPinned),
+  provinces: filter.provinces ? { hasSome: filter.provinces } : undefined,
   tourCategoryTours: tourCategoryIdList
     ? { some: { tourCategoryId: { in: tourCategoryIdList } } }
     : undefined,

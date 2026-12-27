@@ -1,4 +1,5 @@
 import type { Province } from '@svntravel/contract';
+import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 import { CopyLinkButton } from '@/components/landing/_shared/copy-link-button/copy-link-button';
@@ -6,6 +7,7 @@ import { EyeIcon } from '@/components/primitive/icon/eye-icon';
 import { LocationIcon } from '@/components/primitive/icon/location-icon';
 import { ProvinceDisplay } from '@/constants/province-constants';
 import { generateClassNames } from '@/utils/generator/generate-class-names';
+import { generateToursPath } from '@/utils/generator/generate-tours-path';
 
 import styles from './detail-info-bar.module.css';
 
@@ -31,10 +33,19 @@ export function DetailInfoBar({
   return (
     <div className={generateClassNames(classNames?.root, styles.infoBar)}>
       {provinceList.length > 0 && (
-        <p className={styles.location}>
+        <div className={styles.location}>
           <LocationIcon className={styles.locationIcon} />
-          {provinceList.map((province) => ProvinceDisplay[province]).join(', ')}
-        </p>
+          <ul className={styles.provinceList}>
+            {provinceList.map((province, index) => (
+              <li key={province} className={styles.province}>
+                <Link href={generateToursPath([province])} className={styles.provinceLink}>
+                  {ProvinceDisplay[province]}
+                </Link>
+                {index < provinceList.length - 1 && ', '}
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
 
       <div className={styles.actionList}>

@@ -1,5 +1,7 @@
 'use client';
 
+import type { Province } from '@svntravel/contract';
+
 import { Grid } from '@/components/landing/_shared/grid/grid';
 import { LoadMoreButton } from '@/components/landing/_shared/load-more-button/load-more-button';
 import { TourItem } from '@/components/landing/_shared/tour-item/tour-item';
@@ -10,14 +12,20 @@ import styles from './tour-list.module.css';
 
 interface TourListProps {
   tourCategoryId?: string;
+  provinceList?: Province[];
   initialTourList: TourListItem[];
   tourCount: number;
 }
 
-export function TourList({ tourCategoryId, initialTourList, tourCount }: TourListProps) {
+export function TourList({
+  tourCategoryId,
+  provinceList,
+  initialTourList,
+  tourCount,
+}: TourListProps) {
   const { itemList, total, hasMore, isFetchingMore, fetchMore } = useIncrementalFetch({
     apiPath: '/api/tours',
-    filter: { tourCategoryId },
+    filter: { tourCategoryId, provinces: provinceList },
     initialItemList: initialTourList,
     initialTotal: tourCount,
   });

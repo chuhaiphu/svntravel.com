@@ -1,0 +1,13 @@
+.overlay {
+  background-color: var(--svntravel-cream-alpha-60);
+}
+
+.loader {
+  color: var(--svntravel-rust);
+}
+
+/* The logo has many details, so it is larger than a plain icon. */
+.loaderMark {
+  width: 70%;
+  height: 70%;
+}

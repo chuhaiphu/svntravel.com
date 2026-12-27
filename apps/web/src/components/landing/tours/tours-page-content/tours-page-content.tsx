@@ -1,21 +1,26 @@
-import type { TourCategoryResponse, TourPublicResponse } from '@svntravel/contract';
+import type { Province, TourCategoryResponse, TourPublicResponse } from '@svntravel/contract';
 
 import { CategoryNav } from '@/components/landing/_shared/category-nav/category-nav';
 import { Container } from '@/components/landing/_shared/container/container';
 import { PageHeading } from '@/components/landing/_shared/page-heading/page-heading';
 import { TourList } from '@/components/landing/tours/tour-list/tour-list';
+import { LocationIcon } from '@/components/primitive/icon/location-icon';
+import { ProvinceDisplay } from '@/constants/province-constants';
 import { generateTourListItem } from '@/utils/generator/generate-tour-list-item';
 
 import styles from './tours-page-content.module.css';
+import { ToursRegion } from './tours-region/tours-region';
 
 interface ToursPageContentProps {
   tourCategoryList: TourCategoryResponse[];
+  provinceList: Province[];
   tourList: TourPublicResponse[];
   tourCount: number;
 }
 
 export function ToursPageContent({
   tourCategoryList,
+  provinceList,
   tourList,
   tourCount,
 }: ToursPageContentProps) {
@@ -25,16 +30,31 @@ export function ToursPageContent({
 
   return (
     <Container size="xl" classNames={{ root: styles.page }}>
-      <PageHeading title="Tours">
-        <CategoryNav
-          ariaLabel="Tour categories"
-          categoriesPath="/tours/categories"
-          categoryList={topLevelTourCategoryList}
-          classNames={{ root: styles.nav }}
-        />
-      </PageHeading>
+      <ToursRegion>
+        <PageHeading title="Tours">
+          {provinceList.length > 0 ? (
+            <p className={styles.location}>
+              <LocationIcon className={styles.locationIcon} />
+              {provinceList.map((province) => ProvinceDisplay[province]).join(', ')}
+            </p>
+          ) : (
+            <CategoryNav
+              ariaLabel="Tour categories"
+              categoriesPath="/tours/categories"
+              categoryList={topLevelTourCategoryList}
+              classNames={{ root: styles.nav }}
+            />
+          )}
+        </PageHeading>
 
-      <TourList initialTourList={tourList.map(generateTourListItem)} tourCount={tourCount} />
+        {/* The key starts a new list when the provinces change, because the old pages belong to the old filter. */}
+        <TourList
+          key={provinceList.join(',')}
+          provinceList={provinceList}
+          initialTourList={tourList.map(generateTourListItem)}
+          tourCount={tourCount}
+        />
+      </ToursRegion>
     </Container>
   );
 }

@@ -29,6 +29,13 @@ describe('generateFilterQueryString', () => {
     expect(buildQueryString()).toBe('');
   });
 
+  it('writes a list as one param and drops an empty list', () => {
+    expect(generateFilterQueryString({ provinces: ['HA_NOI', 'HUE'], page: 2 })).toBe(
+      '?provinces=HA_NOI%2CHUE&page=2',
+    );
+    expect(generateFilterQueryString({ provinces: [] })).toBe('');
+  });
+
   it('encodes a value that would otherwise break the query string', () => {
     expect(generateFilterQueryString({ search: 'hanoi & hue' })).toBe('?search=hanoi+%26+hue');
   });

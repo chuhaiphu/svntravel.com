@@ -1,27 +1,13 @@
 'use client';
 
-import { PROVINCE, PROVINCE_COUNT_MAX, type Province } from '@svntravel/contract';
+import { PROVINCE_COUNT_MAX, type Province } from '@svntravel/contract';
 import { useState } from 'react';
 
 import { MultiSelect } from '@/components/primitive/multi-select/multi-select';
-import { ProvinceDisplay } from '@/constants/province-constants';
+import { PROVINCE_OPTION_LIST } from '@/constants/province-constants';
+import { generateMatchedProvinceOptionList } from '@/utils/generator/generate-matched-province-option-list';
 
 import styles from './province-section.module.css';
-
-const PROVINCE_OPTION_LIST = Object.values(PROVINCE).map((province) => ({
-  value: province,
-  label: ProvinceDisplay[province],
-}));
-
-function narrowProvinceOptionList(searchTerm: string) {
-  const normalizedTerm = searchTerm.trim().toLowerCase();
-
-  return normalizedTerm
-    ? PROVINCE_OPTION_LIST.filter((option) =>
-        option.label.toLowerCase().includes(normalizedTerm),
-      )
-    : PROVINCE_OPTION_LIST;
-}
 
 interface ProvinceSectionProps {
   provinces: Province[];
@@ -55,7 +41,7 @@ export function ProvinceSection({
           searchable
           values={provinces}
           onValuesChange={handleProvincesChange}
-          options={narrowProvinceOptionList(provinceSearchTerm)}
+          options={generateMatchedProvinceOptionList(provinceSearchTerm)}
           selectedOptions={PROVINCE_OPTION_LIST}
           searchTerm={provinceSearchTerm}
           onSearchTermChange={setProvinceSearchTerm}

@@ -4,6 +4,7 @@ import { Suspense, type ReactNode } from 'react';
 import { Toast } from '@/components/primitive/toast/toast';
 import { SITE_BASE_URL } from '@/constants/app-constants';
 import { FALLBACK_SITE_NAME } from '@/constants/site-setting-constants';
+import { ProvinceFilterTransitionProvider } from '@/providers/landing/province-filter-transition-provider';
 import { ToastProvider } from '@/providers/toast-provider';
 
 import { Footer } from './footer/footer';
@@ -36,15 +37,17 @@ export function LandingLayoutContent({
 
   const landingShell = (
     <ToastProvider>
-      <Header
-        logoUrl={siteSetting?.logoUrl ?? null}
-        siteName={siteName}
-        socialList={socialList}
-        menuList={menuList}
-      />
-      <main id="main-content" tabIndex={-1} className={styles.main}>
-        {children}
-      </main>
+      <ProvinceFilterTransitionProvider>
+        <Header
+          logoUrl={siteSetting?.logoUrl ?? null}
+          siteName={siteName}
+          socialList={socialList}
+          menuList={menuList}
+        />
+        <main id="main-content" tabIndex={-1} className={styles.main}>
+          {children}
+        </main>
+      </ProvinceFilterTransitionProvider>
       <Footer socialList={socialList} />
       <Toast closeLabel="Close" />
     </ToastProvider>

@@ -248,6 +248,18 @@ describe('publicTourFilterSchema', () => {
     expect(result.success && result.data.isPinned).toBe(true);
   });
 
+  it('reads a comma-separated province list from the query string', () => {
+    const result = publicTourFilterSchema.safeParse({ provinces: 'HA_NOI,HUE' });
+
+    expect(result.success && result.data.provinces).toEqual(['HA_NOI', 'HUE']);
+  });
+
+  it('refuses a province outside the list', () => {
+    const result = publicTourFilterSchema.safeParse({ provinces: 'HA_NOI,PARIS' });
+
+    expect(firstIssueCode(result)).toBe('invalid_value');
+  });
+
   it('refuses the author filter of the CMS list', () => {
     const result = publicTourFilterSchema.safeParse({ authorUserId: 'user-1' });
 

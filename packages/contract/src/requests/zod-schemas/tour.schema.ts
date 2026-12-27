@@ -146,6 +146,13 @@ export const replaceTourCategoriesSchema = z.strictObject({
   }),
 });
 
+// The query string holds every province in one parameter, e.g. `provinces=HA_NOI,HUE`.
+const provinceListField = z
+  .string()
+  .transform((value) => value.split(','))
+  .pipe(z.array(z.enum(PROVINCE)))
+  .optional();
+
 const tourRangeFieldSchema = {
   createdAtFrom: instantField,
   createdAtTo: instantField,
@@ -158,6 +165,7 @@ export const tourFilterSchema = z
     ...generateSortParam(['title', 'createdAt', 'updatedAt', 'views', 'likes', 'homePosition']),
     ...tourRangeFieldSchema,
     tourCategoryId: z.string().min(1).optional(),
+    provinces: provinceListField,
     authorUserId: z.string().min(1).optional(),
     visibility: z.enum(VISIBILITY).optional(),
     isPinned: booleanField,
@@ -171,6 +179,7 @@ export const publicTourFilterSchema = z
     ...generateSortParam(['title', 'createdAt', 'views', 'likes', 'homePosition']),
     ...tourRangeFieldSchema,
     tourCategoryId: z.string().min(1).optional(),
+    provinces: provinceListField,
     isPinned: booleanField,
   })
   .superRefine(refineCreatedAtRange);

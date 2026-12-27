@@ -79,3 +79,12 @@
     display: none;
   }
 }
+
+/* The margin gives the icon the size of the button that replaces it. */
+.provinceSelectFallback {
+  flex: none;
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+  margin: calc((2.75rem - var(--icon-lg)) / 2);
+  color: var(--svntravel-black);
+}

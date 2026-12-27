@@ -51,6 +51,14 @@ describe('PrismaTourRepository', () => {
     expect(readArgs(tableMock.tour.findMany).where.homePosition).toEqual(clause);
   });
 
+  it('finds the tours that visit at least one of the chosen provinces', async () => {
+    await tourRepository.findAll({ filter: { provinces: ['HA_NOI', 'HUE'] } }, 1, 10);
+
+    expect(readArgs(tableMock.tour.findMany).where.provinces).toEqual({
+      hasSome: ['HA_NOI', 'HUE'],
+    });
+  });
+
   it('puts the most recently updated tour first among tours at the same home position', async () => {
     await tourRepository.findAll(
       { filter: { sortBy: 'homePosition', sortOrder: 'asc' } },

@@ -1,0 +1,191 @@
+.trigger {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: none;
+  border-radius: 0.5rem;
+  background-color: transparent;
+  box-shadow: none;
+  color: var(--svntravel-black);
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    transform 0.2s ease;
+
+  &:hover {
+    color: var(--svntravel-amber-dark);
+    transform: scale(var(--hover-scale));
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--svntravel-yellow);
+    outline-offset: 1px;
+    box-shadow: 0 0 0 1px var(--svntravel-black);
+  }
+}
+
+.triggerIcon {
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+}
+
+.count {
+  position: absolute;
+  right: 0.1875rem;
+  bottom: 0.1875rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 50%;
+  background-color: var(--svntravel-green);
+  color: var(--svntravel-teal-dark);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.popup {
+  width: 20rem;
+  max-width: calc(100vw - 1rem);
+  max-height: min(28rem, var(--available-height));
+  border: none;
+  background-color: var(--svntravel-cream);
+  color: var(--svntravel-navy);
+  box-shadow: 0 10px 30px var(--svntravel-black-alpha-15);
+
+  .searchField:focus-within {
+    border-color: var(--svntravel-teal-dark);
+    outline: 2px solid var(--svntravel-yellow);
+  }
+
+  .option[data-highlighted] {
+    background-color: var(--svntravel-sage-light);
+  }
+
+  .option[data-selected] .box {
+    border-color: var(--svntravel-teal-dark);
+    background-color: var(--svntravel-teal-dark);
+  }
+}
+
+.searchField {
+  gap: 0.625rem;
+  height: 2.75rem;
+  margin: 0.75rem 0.75rem 0.5rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--svntravel-teal-gray);
+  border-radius: 0.5rem;
+
+  svg {
+    width: var(--icon-md);
+    height: var(--icon-md);
+    color: var(--svntravel-slate);
+  }
+
+  input {
+    font-size: var(--text-base);
+    color: var(--svntravel-navy);
+
+    &::placeholder {
+      color: var(--svntravel-slate);
+    }
+
+    /* Chrome and Safari draw this button in blue. */
+    &::-webkit-search-cancel-button {
+      display: none;
+    }
+  }
+}
+
+.emptyMessage {
+  color: var(--svntravel-slate);
+}
+
+.option {
+  gap: 0.75rem;
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.5rem;
+  color: var(--svntravel-navy);
+  font-size: var(--text-base);
+}
+
+.box {
+  width: 1.125rem;
+  height: 1.125rem;
+  border-color: var(--svntravel-teal-gray);
+  box-shadow: none;
+}
+
+.footer {
+  justify-content: space-between;
+  border-top-color: var(--svntravel-sage-light);
+}
+
+.clear {
+  padding: 0.5rem 0.25rem;
+  border: none;
+  background: none;
+  color: var(--svntravel-navy);
+  font-size: var(--text-base);
+  text-decoration: underline;
+  text-underline-offset: 0.25rem;
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    transform 0.2s ease;
+
+  &:hover {
+    color: var(--svntravel-amber-dark);
+    transform: scale(var(--hover-scale));
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--svntravel-yellow);
+    outline-offset: 1px;
+    box-shadow: 0 0 0 1px var(--svntravel-black);
+  }
+}
+
+.apply {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding-inline: 1.25rem;
+  border: none;
+  border-radius: 0.5rem;
+  background-color: var(--svntravel-green);
+  color: var(--svntravel-teal-dark);
+  font-size: var(--text-base);
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+
+  &:hover:not(:disabled) {
+    transform: scale(var(--hover-scale));
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--svntravel-yellow);
+    outline-offset: 1px;
+    box-shadow: 0 0 0 1px var(--svntravel-black);
+  }
+
+  &:disabled {
+    background-color: var(--svntravel-sage-light);
+    color: var(--svntravel-dark-gray);
+    cursor: not-allowed;
+  }
+}
+
+.label {
+  text-box: trim-both cap alphabetic;
+  margin-block: calc((1lh - 1cap) / 2);
+}

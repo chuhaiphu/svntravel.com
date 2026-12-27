@@ -36,6 +36,33 @@
   }
 }
 
+.provinceList {
+  min-width: 0;
+  list-style: none;
+}
+
+.province {
+  display: inline;
+}
+
+.provinceLink {
+  display: inline-block;
+  transition:
+    color 0.2s ease,
+    transform 0.2s ease;
+
+  &:hover {
+    color: var(--svntravel-amber-dark);
+    transform: scale(var(--hover-scale));
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--svntravel-yellow);
+    outline-offset: 1px;
+    box-shadow: 0 0 0 1px var(--svntravel-black);
+  }
+}
+
 .actionList {
   display: flex;
   flex: none;
