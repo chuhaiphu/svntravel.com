@@ -23,7 +23,7 @@ export interface MultiSelectClassNames {
 export interface BaseMultiSelectProps {
   values: string[];
   onValuesChange: (values: string[]) => void;
-  placeholder: string;
+  placeholder?: string;
   id?: string;
   error?: string;
   disabled?: boolean;

@@ -1,4 +1,4 @@
-.trigger {
+:where(.trigger) {
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
@@ -14,7 +14,9 @@
   box-shadow: 0 1px 2px var(--cms-gray-300);
   cursor: pointer;
   transition: border-color 0.15s ease;
+}
 
+.trigger {
   &:focus-visible {
     border-color: var(--cms-black);
     outline: var(--cms-focus-ring);
@@ -31,7 +33,7 @@
   }
 }
 
-.triggerLabel {
+:where(.triggerLabel) {
   min-width: 0;
   overflow: hidden;
   white-space: nowrap;
@@ -39,16 +41,16 @@
   text-align: start;
 }
 
-.placeholder {
+:where(.placeholder) {
   color: var(--cms-gray-400);
 }
 
-.icon {
+:where(.icon) {
   flex: none;
   color: var(--cms-gray-500);
 }
 
-.content {
+:where(.content) {
   display: flex;
   flex-direction: column;
   width: var(--anchor-width);
@@ -59,7 +61,7 @@
   border-radius: 0.75rem;
 }
 
-.list {
+:where(.list) {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -69,7 +71,7 @@
   padding: 0.25rem;
 }
 
-.option {
+:where(.option) {
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -80,7 +82,9 @@
   cursor: pointer;
   outline: none;
   user-select: none;
+}
 
+.option {
   &[data-highlighted] {
     background: var(--cms-gray-100);
   }
@@ -91,7 +95,7 @@
   }
 }
 
-.box {
+:where(.box) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -107,23 +111,31 @@
     border-color 0.15s ease;
 }
 
-.indicator {
+:where(.indicator) {
   display: inline-flex;
   font-size: 0.7rem;
   color: #ffffff;
 }
 
-.optionLabel {
+:where(.optionLabel) {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
   min-width: 0;
 }
 
-.state {
+:where(.state) {
   margin: 0;
   padding: 0.75rem;
   font-size: var(--text-sm);
   color: var(--cms-gray-600);
   text-align: center;
+}
+
+:where(.footer) {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border-top: 1px solid var(--cms-gray-200);
 }

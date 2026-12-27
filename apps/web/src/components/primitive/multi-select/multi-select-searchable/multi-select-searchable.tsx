@@ -1,11 +1,12 @@
 'use client';
 
 import { Combobox } from '@base-ui/react/combobox';
-import { useId } from 'react';
+import { useId, type ReactNode } from 'react';
 import { LuCheck, LuChevronDown } from 'react-icons/lu';
 
 import type {
   BaseMultiSelectProps,
+  MultiSelectClassNames,
   MultiSelectLabel,
 } from '@/components/primitive/multi-select/multi-select';
 import { RequiredMark } from '@/components/primitive/required-mark/required-mark';
@@ -15,6 +16,15 @@ import { generateClassNames } from '@/utils/generator/generate-class-names';
 
 import styles from './multi-select-searchable.module.css';
 
+export interface MultiSelectSearchableClassNames extends MultiSelectClassNames {
+  content?: string;
+  searchField?: string;
+  emptyMessage?: string;
+  option?: string;
+  box?: string;
+  footer?: string;
+}
+
 export type MultiSelectSearchableProps = BaseMultiSelectProps &
   MultiSelectLabel & {
     options: SelectOption[];
@@ -23,6 +33,12 @@ export type MultiSelectSearchableProps = BaseMultiSelectProps &
     onSearchTermChange: (searchTerm: string) => void;
     searchPlaceholder?: string;
     emptyMessage?: string;
+    open?: boolean;
+    onOpenChange?: (isOpen: boolean) => void;
+    renderTrigger?: (selectedOptionList: SelectOption[]) => ReactNode;
+    // The action row under the options (e.g. Clear / Apply).
+    renderFooter?: () => ReactNode;
+    classNames?: MultiSelectSearchableClassNames;
   };
 
 export function MultiSelectSearchable({
@@ -41,6 +57,10 @@ export function MultiSelectSearchable({
   onSearchTermChange,
   searchPlaceholder,
   emptyMessage,
+  open,
+  onOpenChange,
+  renderTrigger,
+  renderFooter,
   classNames,
 }: MultiSelectSearchableProps) {
   const errorId = useId();
@@ -54,6 +74,7 @@ export function MultiSelectSearchable({
 
   function handleOpenChange(isOpen: boolean) {
     if (isOpen) onSearchTermChange('');
+    onOpenChange?.(isOpen);
   }
 
   const select = (
@@ -65,6 +86,7 @@ export function MultiSelectSearchable({
       onValueChange={onValuesChange}
       inputValue={searchTerm}
       onInputValueChange={onSearchTermChange}
+      open={open}
       onOpenChange={handleOpenChange}
       autoHighlight
       modal
@@ -85,15 +107,21 @@ export function MultiSelectSearchable({
         aria-describedby={error ? errorId : undefined}
         className={generateClassNames(classNames?.trigger, styles.trigger)}
       >
-        <span
-          className={generateClassNames(
-            styles.triggerLabel,
-            triggerLabel ? undefined : styles.placeholder,
-          )}
-        >
-          {triggerLabel || placeholder}
-        </span>
-        <LuChevronDown className={styles.icon} aria-hidden />
+        {renderTrigger ? (
+          renderTrigger(selectedOptionList)
+        ) : (
+          <>
+            <span
+              className={generateClassNames(
+                styles.triggerLabel,
+                triggerLabel ? undefined : styles.placeholder,
+              )}
+            >
+              {triggerLabel || placeholder}
+            </span>
+            <LuChevronDown className={styles.icon} aria-hidden />
+          </>
+        )}
       </Combobox.Trigger>
 
       <Combobox.Portal>
@@ -104,19 +132,27 @@ export function MultiSelectSearchable({
           align="start"
           sideOffset={4}
         >
-          <Combobox.Popup aria-label={label ?? ariaLabel} className={styles.content}>
+          <Combobox.Popup
+            aria-label={label ?? ariaLabel}
+            className={generateClassNames(classNames?.content, styles.content)}
+          >
             <Combobox.Input
               render={
                 <SearchInput
                   variant="row"
                   placeholder={searchPlaceholder}
                   aria-label={label ?? ariaLabel}
+                  classNames={{ field: classNames?.searchField }}
                 />
               }
             />
 
             <Combobox.Empty>
-              {emptyMessage && <p className={styles.state}>{emptyMessage}</p>}
+              {emptyMessage && (
+                <p className={generateClassNames(classNames?.emptyMessage, styles.state)}>
+                  {emptyMessage}
+                </p>
+              )}
             </Combobox.Empty>
 
             <Combobox.List className={styles.list}>
@@ -124,9 +160,9 @@ export function MultiSelectSearchable({
                 <Combobox.Item
                   key={option.value}
                   value={option.value}
-                  className={styles.option}
+                  className={generateClassNames(classNames?.option, styles.option)}
                 >
-                  <span className={styles.box}>
+                  <span className={generateClassNames(classNames?.box, styles.box)}>
                     <Combobox.ItemIndicator className={styles.indicator}>
                       <LuCheck aria-hidden />
                     </Combobox.ItemIndicator>
@@ -138,6 +174,12 @@ export function MultiSelectSearchable({
                 </Combobox.Item>
               )}
             </Combobox.List>
+
+            {renderFooter && (
+              <div className={generateClassNames(classNames?.footer, styles.footer)}>
+                {renderFooter()}
+              </div>
+            )}
           </Combobox.Popup>
         </Combobox.Positioner>
       </Combobox.Portal>
