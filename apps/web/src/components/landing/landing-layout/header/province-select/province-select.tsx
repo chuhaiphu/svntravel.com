@@ -1,7 +1,7 @@
 'use client';
 
 import type { Province } from '@svntravel/contract';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
 import { LocationIcon } from '@/components/primitive/icon/location-icon';
@@ -17,7 +17,6 @@ import styles from './province-select.module.css';
 
 export function ProvinceSelect() {
   const router = useRouter();
-  const pathname = usePathname();
   const searchParams = useSearchParams();
   const { isPending, startTransition } = useProvinceFilterTransitionContext();
   const [isOpen, setIsOpen] = useState(false);
@@ -38,8 +37,7 @@ export function ProvinceSelect() {
 
     // The select stays open until the tours of these provinces are on the screen.
     startTransition(() => {
-      if (pathname === '/tours') router.replace(toursPath);
-      else router.push(toursPath);
+      router.replace(toursPath);
       setIsOpen(false);
     });
   }
