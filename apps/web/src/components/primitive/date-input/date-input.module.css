@@ -9,7 +9,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.toggle {
+:where(.toggle) {
   position: absolute;
   right: 0.5rem;
   display: flex;
@@ -24,7 +24,9 @@
     width: var(--icon-md);
     height: var(--icon-md);
   }
+}
 
+.toggle {
   &:hover:not(:disabled) {
     color: var(--cms-black);
   }
@@ -40,14 +42,14 @@
   }
 }
 
-.popup {
+:where(.popup) {
   padding: 0.75rem;
   background: #ffffff;
   border: 1px solid var(--cms-gray-300);
   border-radius: 0.75rem;
 }
 
-.close {
+:where(.close) {
   position: absolute;
   width: 1px;
   height: 1px;

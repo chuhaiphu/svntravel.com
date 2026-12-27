@@ -1,4 +1,4 @@
-.dateCalendar {
+:where(.dateCalendar) {
   --day-size: 2.25rem;
   display: flex;
   flex-direction: column;
@@ -6,21 +6,21 @@
   width: calc(7 * var(--day-size));
 }
 
-.header {
+:where(.header) {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
 }
 
-.heading {
+:where(.heading) {
   margin: 0;
   font-size: var(--text-sm);
   font-weight: 600;
   color: var(--cms-black);
 }
 
-.levelButton {
+:where(.levelButton) {
   padding: 0.375rem 0.75rem;
   font-weight: 600;
   color: var(--cms-black);
@@ -28,7 +28,9 @@
   border: none;
   border-radius: 0.75rem;
   cursor: pointer;
+}
 
+.levelButton {
   &:hover {
     color: var(--cms-black);
     background: var(--cms-gray-100);
@@ -41,7 +43,7 @@
   }
 }
 
-.navButton {
+:where(.navButton) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -56,7 +58,9 @@
     width: var(--icon-sm);
     height: var(--icon-sm);
   }
+}
 
+.navButton {
   &:hover {
     color: var(--cms-black);
     background: var(--cms-gray-100);
@@ -69,12 +73,12 @@
   }
 }
 
-.grid {
+:where(.grid) {
   border-collapse: separate;
   border-spacing: 0 0.125rem;
 }
 
-.weekday {
+:where(.weekday) {
   width: var(--day-size);
   padding: 0.25rem 0;
   font-size: var(--text-xs);
@@ -83,7 +87,7 @@
   text-align: center;
 }
 
-.day {
+:where(.day) {
   width: var(--day-size);
   height: var(--day-size);
   font-size: var(--text-sm);
@@ -92,7 +96,9 @@
   text-align: center;
   cursor: pointer;
   user-select: none;
+}
 
+.day {
   &[aria-current='date'] {
     font-weight: 700;
     color: var(--cms-black);
@@ -114,9 +120,11 @@
   }
 }
 
-.dayGrid .day {
+:where(.dayGrid .day) {
   border-radius: 0.5rem;
+}
 
+:where(.dayGrid) .day {
   &:hover:not([aria-disabled='true'], [aria-selected='true']) {
     background: var(--cms-gray-100);
   }
@@ -127,7 +135,7 @@
   }
 }
 
-.rangeGrid .day {
+:where(.rangeGrid) .day {
   &:hover:not([aria-disabled='true'], [aria-selected='true'], [data-preview]) {
     background: var(--cms-gray-100);
     border-radius: 0.5rem;
@@ -159,7 +167,7 @@
   }
 }
 
-.levelGrid {
+:where(.levelGrid) {
   width: calc(100% + 1rem);
   margin: -0.5rem;
   table-layout: fixed;
@@ -167,7 +175,7 @@
   border-spacing: 0.5rem;
 }
 
-.levelCell {
+:where(.levelCell) {
   height: var(--day-size);
   padding: 0 0.25rem;
   font-size: var(--text-sm);
@@ -181,7 +189,9 @@
   box-shadow: 0 1px 2px var(--cms-gray-300);
   cursor: pointer;
   user-select: none;
+}
 
+.levelCell {
   &:hover:not([aria-disabled='true'], [aria-selected='true']) {
     color: var(--cms-black);
     background: var(--cms-gray-50);

@@ -1,10 +1,13 @@
 'use client';
 
 import { Popover } from '@base-ui/react/popover';
-import { useRef, useState } from 'react';
+import { useRef, useState, type KeyboardEvent } from 'react';
 import { LuCalendar } from 'react-icons/lu';
 
-import { DateCalendar } from '@/components/primitive/date-calendar/date-calendar';
+import {
+  DateCalendar,
+  type DateCalendarClassNames,
+} from '@/components/primitive/date-calendar/date-calendar';
 import {
   TextInput,
   type TextInputClassNames,
@@ -15,16 +18,22 @@ import { parseTypedDate } from '@/utils/parser/parse-typed-date';
 
 import styles from './date-input.module.css';
 
+export interface DateInputClassNames extends TextInputClassNames, DateCalendarClassNames {
+  toggle?: string;
+  popup?: string;
+}
+
 export interface DateInputProps {
   label?: string;
   name?: string;
   value: string | null;
   onValueChange: (value: string | null) => void;
   today: string;
+  minDate?: string;
   error?: string;
   required?: boolean;
   disabled?: boolean;
-  classNames?: TextInputClassNames;
+  classNames?: DateInputClassNames;
 }
 
 export function DateInput({
@@ -33,6 +42,7 @@ export function DateInput({
   value,
   onValueChange,
   today,
+  minDate,
   error,
   required,
   disabled,
@@ -44,12 +54,22 @@ export function DateInput({
 
   const displayText = draftText ?? (value ? formatCalendarDate(value) : '');
 
-  function handleBlur() {
+  // The calendar opens on the value, or on the first date from today that can be picked.
+  let initialFocusedDate = today;
+  if (value) initialFocusedDate = value;
+  else if (minDate && minDate > today) initialFocusedDate = minDate;
+
+  function commitDraftText() {
     if (draftText === null) return;
 
     const typedDate = parseTypedDate(draftText);
     onValueChange(typedDate);
     if (typedDate || draftText.trim() === '') setDraftText(null);
+  }
+
+  // Enter submits the form while the field keeps the focus, so the form receives the typed date first.
+  function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key === 'Enter') commitDraftText();
   }
 
   function handleDateSelect(date: string) {
@@ -65,7 +85,8 @@ export function DateInput({
         name={name}
         value={displayText}
         onChange={(event) => setDraftText(event.target.value)}
-        onBlur={handleBlur}
+        onBlur={commitDraftText}
+        onKeyDown={handleKeyDown}
         error={error}
         required={required}
         disabled={disabled}
@@ -79,7 +100,7 @@ export function DateInput({
         }}
         adornment={
           <Popover.Trigger
-            className={styles.toggle}
+            className={generateClassNames(classNames?.toggle, styles.toggle)}
             disabled={disabled}
             aria-label={value ? `Change date, ${formatCalendarDate(value)}` : 'Choose date'}
           >
@@ -90,14 +111,19 @@ export function DateInput({
 
       <Popover.Portal>
         <Popover.Positioner align="end" sideOffset={8}>
-          <Popover.Popup className={styles.popup} initialFocus={focusedCellRef}>
+          <Popover.Popup
+            className={generateClassNames(classNames?.popup, styles.popup)}
+            initialFocus={focusedCellRef}
+          >
             <Popover.Close className={styles.close}>Close</Popover.Close>
             <DateCalendar
               selectedDateList={value ? [value] : []}
               today={today}
-              initialFocusedDate={value ?? today}
+              minDate={minDate}
+              initialFocusedDate={initialFocusedDate}
               focusedCellRef={focusedCellRef}
               onDateSelect={handleDateSelect}
+              classNames={classNames}
             />
           </Popover.Popup>
         </Popover.Positioner>

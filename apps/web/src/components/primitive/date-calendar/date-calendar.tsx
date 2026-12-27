@@ -73,6 +73,15 @@ const isPrefixInRange = (prefix: string, startDate?: string, endDate?: string) =
   return !isBeforeStart && !isAfterEnd;
 };
 
+export interface DateCalendarClassNames {
+  heading?: string;
+  levelButton?: string;
+  navButton?: string;
+  weekday?: string;
+  day?: string;
+  levelCell?: string;
+}
+
 interface BaseDateCalendarProps {
   today: string;
   initialFocusedDate: string;
@@ -81,6 +90,7 @@ interface BaseDateCalendarProps {
   anchorDate?: string;
   minDate?: string;
   maxDate?: string;
+  classNames?: DateCalendarClassNames;
 }
 
 export type DateCalendarDateListProps = BaseDateCalendarProps & {
@@ -105,6 +115,7 @@ export function DateCalendar(props: DateCalendarProps) {
     anchorDate,
     minDate,
     maxDate,
+    classNames,
   } = props;
   const headingId = useId();
   const [focusedDate, setFocusedDate] = useState(initialFocusedDate);
@@ -304,7 +315,7 @@ export function DateCalendar(props: DateCalendarProps) {
         aria-current={date === today ? 'date' : undefined}
         data-preview={isPreviewed || undefined}
         data-outside-month={isOutsideMonth || undefined}
-        className={styles.day}
+        className={generateClassNames(classNames?.day, styles.day)}
         onClick={isOutsideMonth ? undefined : () => selectDate(date)}
         onMouseEnter={() => setHoveredDate(date)}
       >
@@ -323,7 +334,7 @@ export function DateCalendar(props: DateCalendarProps) {
         aria-disabled={cell.isDisabled || undefined}
         aria-current={cell.isToday ? 'true' : undefined}
         data-date={cell.date}
-        className={styles.levelCell}
+        className={generateClassNames(classNames?.levelCell, styles.levelCell)}
         onClick={handleLevelCellClick}
       >
         {cell.label}
@@ -361,7 +372,7 @@ export function DateCalendar(props: DateCalendarProps) {
                 key={weekday.value}
                 scope="col"
                 abbr={weekday.ariaLabel}
-                className={styles.weekday}
+                className={generateClassNames(classNames?.weekday, styles.weekday)}
               >
                 {weekday.label}
               </th>
@@ -404,7 +415,7 @@ export function DateCalendar(props: DateCalendarProps) {
       <div className={styles.header}>
         <button
           type="button"
-          className={styles.navButton}
+          className={generateClassNames(classNames?.navButton, styles.navButton)}
           aria-label={navigation.previousLabel}
           onClick={() =>
             setFocusedDate(generateOffsetMonth(focusedDate, -navigation.monthStep))
@@ -413,13 +424,16 @@ export function DateCalendar(props: DateCalendarProps) {
           <LuChevronLeft aria-hidden />
         </button>
 
-        <h2 className={styles.heading} aria-live="polite">
+        <h2
+          className={generateClassNames(classNames?.heading, styles.heading)}
+          aria-live="polite"
+        >
           {level === 'year' ? (
             <span id={headingId}>{title}</span>
           ) : (
             <button
               type="button"
-              className={styles.levelButton}
+              className={generateClassNames(classNames?.levelButton, styles.levelButton)}
               aria-label={`${title}, choose another ${level === 'day' ? 'month' : 'year'}`}
               onClick={moveLevelUp}
             >
@@ -430,7 +444,7 @@ export function DateCalendar(props: DateCalendarProps) {
 
         <button
           type="button"
-          className={styles.navButton}
+          className={generateClassNames(classNames?.navButton, styles.navButton)}
           aria-label={navigation.nextLabel}
           onClick={() => setFocusedDate(generateOffsetMonth(focusedDate, navigation.monthStep))}
         >
