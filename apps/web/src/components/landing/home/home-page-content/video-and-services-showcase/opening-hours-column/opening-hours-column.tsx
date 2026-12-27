@@ -12,9 +12,8 @@ import { TimeZoneClock } from './time-zone-clock/time-zone-clock';
 
 const CLOCK_LIST: { name: string; timeZone: TimeZone }[] = [
   { name: 'Vietnam', timeZone: BUSINESS_TIME_ZONE },
-  { name: 'Singapore', timeZone: 'Asia/Singapore' },
-  { name: 'London', timeZone: 'Europe/London' },
-  { name: 'New York', timeZone: 'America/New_York' },
+  { name: 'Laos', timeZone: 'Asia/Vientiane' },
+  { name: 'Cambodia', timeZone: 'Asia/Phnom_Penh' },
 ];
 
 interface OpeningHoursColumnProps {
