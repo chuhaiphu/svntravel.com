@@ -61,3 +61,10 @@
   font-size: var(--text-sm);
   color: var(--svntravel-rust);
 }
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}

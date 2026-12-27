@@ -162,16 +162,17 @@ export function ContactForm({ captchaSiteKey }: ContactFormProps) {
         />
       </div>
 
-      {captchaSiteKey && (
-        <TurnstileWidget
-          ref={turnstileRef}
-          siteKey={captchaSiteKey}
-          action={CONTACT_FORM_ACTION}
-          onTokenChange={setCaptchaToken}
-        />
-      )}
-
-      <SendButton isVerifying={isVerifying} isPending={isPending} />
+      <div className={styles.footer}>
+        {captchaSiteKey && (
+          <TurnstileWidget
+            ref={turnstileRef}
+            siteKey={captchaSiteKey}
+            action={CONTACT_FORM_ACTION}
+            onTokenChange={setCaptchaToken}
+          />
+        )}
+        <SendButton isVerifying={isVerifying} isPending={isPending} />
+      </div>
     </form>
   );
 }

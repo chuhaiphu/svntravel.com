@@ -325,16 +325,17 @@ export function CustomTourRequestForm({
         </div>
       </section>
 
-      {captchaSiteKey && (
-        <TurnstileWidget
-          ref={turnstileRef}
-          siteKey={captchaSiteKey}
-          action={CUSTOM_TOUR_REQUEST_FORM_ACTION}
-          onTokenChange={setCaptchaToken}
-        />
-      )}
-
-      <SendButton isVerifying={isVerifying} isPending={isPending} />
+      <div className={styles.footer}>
+        {captchaSiteKey && (
+          <TurnstileWidget
+            ref={turnstileRef}
+            siteKey={captchaSiteKey}
+            action={CUSTOM_TOUR_REQUEST_FORM_ACTION}
+            onTokenChange={setCaptchaToken}
+          />
+        )}
+        <SendButton isVerifying={isVerifying} isPending={isPending} />
+      </div>
     </form>
   );
 }

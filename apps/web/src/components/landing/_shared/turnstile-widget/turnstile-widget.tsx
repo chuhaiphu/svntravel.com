@@ -3,6 +3,8 @@
 import Script from 'next/script';
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
 
+import styles from './turnstile-widget.module.css';
+
 const TURNSTILE_SCRIPT_URL =
   'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
 
@@ -78,7 +80,7 @@ export function TurnstileWidget({ ref, siteKey, action, onTokenChange }: Turnsti
   return (
     <>
       <Script src={TURNSTILE_SCRIPT_URL} onReady={() => setIsScriptLoaded(true)} />
-      <div ref={containerRef} />
+      <div ref={containerRef} className={styles.widget} />
     </>
   );
 }

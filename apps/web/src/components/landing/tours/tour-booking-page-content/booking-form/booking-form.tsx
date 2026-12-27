@@ -239,16 +239,17 @@ export function BookingForm({
         </div>
       </section>
 
-      {captchaSiteKey && (
-        <TurnstileWidget
-          ref={turnstileRef}
-          siteKey={captchaSiteKey}
-          action={BOOKING_FORM_ACTION}
-          onTokenChange={setCaptchaToken}
-        />
-      )}
-
-      <SendButton isVerifying={isVerifying} isPending={isPending} />
+      <div className={styles.footer}>
+        {captchaSiteKey && (
+          <TurnstileWidget
+            ref={turnstileRef}
+            siteKey={captchaSiteKey}
+            action={BOOKING_FORM_ACTION}
+            onTokenChange={setCaptchaToken}
+          />
+        )}
+        <SendButton isVerifying={isVerifying} isPending={isPending} />
+      </div>
     </form>
   );
 }
