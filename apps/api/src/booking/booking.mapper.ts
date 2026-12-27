@@ -1,6 +1,4 @@
-import type { BookingResponse } from '@svntravel/contract';
-
-import { calculateBookingTotalPrice } from '#src/_common/utils/calculator/calculate-booking-total-price.js';
+import { calculateBookingTotalPrice, type BookingResponse } from '@svntravel/contract';
 
 import type { BookingPayload } from './repositories/booking.payload.js';
 

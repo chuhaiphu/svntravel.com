@@ -13,10 +13,10 @@ export interface BookingPriceField {
  *
  * @example
  * calculateBookingTotalPrice({ adultCount: 2, childCount: 1, adultUnitPrice: 2990000, childUnitPrice: 2000000 });
- * // → 7980000   2 × 2,990,000 + 1 × 2,000,000
+ * // Returns 7980000, which is 2 × 2,990,000 + 1 × 2,000,000
  *
  * calculateBookingTotalPrice({ adultCount: 3, childCount: 0, adultUnitPrice: 1500000, childUnitPrice: null });
- * // → 4500000   3 × 1,500,000, and the tour has no child price
+ * // Returns 4500000, which is 3 × 1,500,000
  */
 export const calculateBookingTotalPrice = (bookingPrice: BookingPriceField): number => {
   const adultTotalPrice = bookingPrice.adultCount * bookingPrice.adultUnitPrice;

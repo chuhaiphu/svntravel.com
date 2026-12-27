@@ -66,6 +66,7 @@ export type { UserStatus } from './constants/user.constant.js';
 export { VISIBILITY } from './constants/visibility.constant.js';
 export type { Visibility } from './constants/visibility.constant.js';
 export { CMS_SUBDOMAIN, OPERATOR_SUBDOMAIN } from './constants/web-host.constant.js';
+export { calculateBookingTotalPrice } from './requests/utils/calculate-booking-total-price.js';
 export { generateSlug } from './requests/utils/generate-slug.js';
 export { trimToNull } from './requests/utils/trim-to-null.js';
 export { additionalMediaField } from './requests/zod-schemas/_shared/additional-media.schema.js';
