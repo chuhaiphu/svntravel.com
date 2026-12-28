@@ -1,8 +1,0 @@
-/* Cloudflare never draws the widget narrower than 300px, and at this width the Send button fits beside it. */
-.widget {
-  width: 18.75rem;
-
-  @media (max-width: 48rem) {
-    width: 100%;
-  }
-}
