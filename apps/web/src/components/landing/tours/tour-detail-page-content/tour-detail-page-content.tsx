@@ -3,8 +3,6 @@ import {
   type SiteSettingSocialResponse,
   type TourPublicResponse,
 } from '@svntravel/contract';
-import Image from 'next/image';
-import Link from 'next/link';
 
 import { likeTourActionPublic, unlikeTourActionPublic } from '@/actions/tour-actions';
 import { getTourLikeApiPublic } from '@/apis/tour-apis';
@@ -16,6 +14,7 @@ import { IncrementTourView } from '@/components/landing/tours/increment-tour-vie
 import { SITE_BASE_URL } from '@/constants/app-constants';
 import { generateWhatsappMessageUrl } from '@/utils/generator/generate-whatsapp-message-url';
 
+import { ServicesCard } from './services-card/services-card';
 import styles from './tour-detail-page-content.module.css';
 import { TourHeading } from './tour-heading/tour-heading';
 import { WhyBookCard } from './why-book-card/why-book-card';
@@ -67,16 +66,7 @@ export function TourDetailPageContent({ tour, socialList }: TourDetailPageConten
 
         <aside className={styles.side}>
           <WhyBookCard />
-          <Link href="#" className={styles.miceLink}>
-            <Image
-              src="/images/mice-events.png"
-              alt="MICE: Meetings, Incentives, Conferences, Exhibitions"
-              width={1240}
-              height={1748}
-              sizes="310px"
-              className={styles.miceImage}
-            />
-          </Link>
+          <ServicesCard />
         </aside>
       </div>
     </Container>

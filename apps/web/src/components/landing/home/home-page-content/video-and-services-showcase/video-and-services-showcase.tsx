@@ -5,12 +5,12 @@ import {
 } from '@svntravel/contract';
 
 import { Container } from '@/components/landing/_shared/container/container';
+import { ServicesColumn } from '@/components/landing/_shared/services-column/services-column';
 import { VinaupSpecialLogo } from '@/components/primitive/icon/vinaup-special-logo';
 import { VideoSection } from '@/components/primitive/video-section/video-section';
 import { SocialPlatformDisplay } from '@/constants/site-setting-constants';
 
 import { OpeningHoursColumn } from './opening-hours-column/opening-hours-column';
-import { ServicesColumn } from './services-column/services-column';
 import styles from './video-and-services-showcase.module.css';
 
 const REVIEW_PLATFORM_LIST = [SOCIAL_PLATFORM.VIATOR, SOCIAL_PLATFORM.TRIPADVISOR];
