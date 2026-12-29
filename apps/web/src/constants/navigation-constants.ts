@@ -8,7 +8,7 @@ import {
   LuFileText,
   LuFolderOpen,
   LuGalleryHorizontalEnd,
-  LuHouse,
+  // LuHouse,
   LuImage,
   LuInbox,
   LuLayoutTemplate,
@@ -45,7 +45,7 @@ export interface NavSection {
 export type NavEntry = NavItem | NavSection;
 
 export const CMS_NAV_ENTRIES: NavEntry[] = [
-  { label: 'Dashboard', href: '/', icon: LuHouse },
+  // { label: 'Dashboard', href: '/', icon: LuHouse },
   {
     label: 'Contacts',
     href: '/contacts',
