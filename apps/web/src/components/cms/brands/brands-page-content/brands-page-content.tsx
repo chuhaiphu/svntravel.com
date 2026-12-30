@@ -7,8 +7,7 @@ import {
   type SiteSettingResponse,
 } from '@svntravel/contract';
 import { PERMISSION_ACTION, PERMISSION_RESOURCE } from '@svntravel/permission';
-import { useId, useState, useTransition, type SubmitEvent } from 'react';
-import { flushSync } from 'react-dom';
+import { useState, useTransition, type SubmitEvent } from 'react';
 import { LuPlus, LuSave } from 'react-icons/lu';
 
 import { replaceBrandsActionPrivate } from '@/actions/site-setting-actions';
@@ -48,14 +47,10 @@ export function BrandsPageContent({ siteSetting }: BrandsPageContentProps) {
   const [pickerTriggerId, setPickerTriggerId] = useState<string | null>(null);
   const { showToast } = useToastContext();
   const [isPending, startTransition] = useTransition();
-  const idPrefix = useId();
-  const addBrandButtonId = useId();
   const [brandList, setBrandList] = useState(() => siteSetting.brands.map(generateBrandRow));
   const [brandErrorMap, setBrandErrorMap] = useState<Record<string, BrandFieldErrors>>({});
   const [listError, setListError] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
-
-  const generateRemoveButtonId = (brandId: string) => `${idPrefix}-remove-${brandId}`;
 
   function handleAddBrand() {
     setBrandList((currentList) => [
@@ -87,22 +82,7 @@ export function BrandsPageContent({ siteSetting }: BrandsPageContentProps) {
   }
 
   function handleRemoveBrand(id: string) {
-    const removedIndex = brandList.findIndex((brand) => brand.id === id);
-    const nextBrandList = brandList.filter((brand) => brand.id !== id);
-    const nextFocusBrand = nextBrandList[removedIndex] ?? nextBrandList[removedIndex - 1];
-
-    flushSync(() => setBrandList(nextBrandList));
-    document
-      .getElementById(
-        nextFocusBrand ? generateRemoveButtonId(nextFocusBrand.id) : addBrandButtonId,
-      )
-      ?.focus();
-    setBrandErrorMap((currentErrorMap) => {
-      const { [id]: removedErrors, ...restErrorMap } = currentErrorMap;
-      void removedErrors;
-
-      return restErrorMap;
-    });
+    setBrandList((currentList) => currentList.filter((brand) => brand.id !== id));
   }
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
@@ -161,7 +141,6 @@ export function BrandsPageContent({ siteSetting }: BrandsPageContentProps) {
       {canUpdateSiteSetting && (
         <div className={styles.actions}>
           <Button
-            id={addBrandButtonId}
             onClick={handleAddBrand}
             disabled={isPending || brandList.length >= BRAND_COUNT_MAX}
             tone="brand"
@@ -208,7 +187,6 @@ export function BrandsPageContent({ siteSetting }: BrandsPageContentProps) {
               canUpdate={canUpdateSiteSetting}
               onChange={(field, value) => handleChangeBrand(brand.id, field, value)}
               onMove={(toIndex) => handleMoveBrand(index, toIndex)}
-              removeButtonId={generateRemoveButtonId(brand.id)}
               onRemove={() => handleRemoveBrand(brand.id)}
               pickerTrigger={{
                 handle: pickerHandle,

@@ -79,5 +79,5 @@ export function useIncrementalFetch<Item extends { id: string }>({
     setIsFetchingMore(false);
   }
 
-  return { itemList, total, hasMore, isFetchingMore, fetchMore };
+  return { itemList, hasMore, isFetchingMore, fetchMore };
 }

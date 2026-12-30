@@ -24,7 +24,6 @@ interface BannerItemProps {
   canUpdate: boolean;
   onChange: (field: BannerFieldName, value: string) => void;
   onMove: (toIndex: number) => void;
-  removeButtonId: string;
   onRemove: () => void;
   pickerTrigger: ImageUploadPickerTrigger;
   onImagePickerOpen: () => void;
@@ -38,7 +37,6 @@ export function BannerItem({
   canUpdate,
   onChange,
   onMove,
-  removeButtonId,
   onRemove,
   pickerTrigger,
   onImagePickerOpen,
@@ -84,7 +82,6 @@ export function BannerItem({
 
               <Tooltip content="Remove banner">
                 <Button
-                  id={removeButtonId}
                   aria-label={`Remove banner ${position}`}
                   onClick={onRemove}
                   tone="danger"

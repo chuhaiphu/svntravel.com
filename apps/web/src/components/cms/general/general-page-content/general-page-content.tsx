@@ -11,7 +11,6 @@ import {
 } from '@svntravel/contract';
 import { PERMISSION_ACTION, PERMISSION_RESOURCE } from '@svntravel/permission';
 import { useId, useState, useTransition, type SubmitEvent } from 'react';
-import { flushSync } from 'react-dom';
 import { LuEye, LuPlus, LuSave, LuTrash2 } from 'react-icons/lu';
 
 import { updateSiteSettingActionPrivate } from '@/actions/site-setting-actions';
@@ -86,8 +85,6 @@ export function GeneralPageContent({ siteSetting }: GeneralPageContentProps) {
   const [pickerTriggerId, setPickerTriggerId] = useState<string | null>(null);
   const { showToast } = useToastContext();
   const maintenanceModeSwitchId = useId();
-  const idPrefix = useId();
-  const addOpeningHoursButtonId = useId();
   const [isPending, startTransition] = useTransition();
   const [formError, setFormError] = useState<string | null>(null);
   const [openingHoursRowErrorMap, setOpeningHoursRowErrorMap] = useState<
@@ -123,8 +120,6 @@ export function GeneralPageContent({ siteSetting }: GeneralPageContentProps) {
     }
   }
 
-  const generateRemoveButtonId = (rowKey: string) => `${idPrefix}-remove-${rowKey}`;
-
   function handleAddOpeningHours() {
     setFieldValue('openingHoursRowList', [
       ...openingHoursRowList,
@@ -151,22 +146,10 @@ export function GeneralPageContent({ siteSetting }: GeneralPageContentProps) {
   }
 
   function handleRemoveOpeningHours(rowKey: string) {
-    const removedIndex = openingHoursRowList.findIndex((row) => row.rowKey === rowKey);
-    const nextRowList = openingHoursRowList.filter((row) => row.rowKey !== rowKey);
-    const nextFocusRow = nextRowList[removedIndex] ?? nextRowList[removedIndex - 1];
-
-    flushSync(() => setFieldValue('openingHoursRowList', nextRowList));
-    document
-      .getElementById(
-        nextFocusRow ? generateRemoveButtonId(nextFocusRow.rowKey) : addOpeningHoursButtonId,
-      )
-      ?.focus();
-    setOpeningHoursRowErrorMap((currentErrorMap) => {
-      const { [rowKey]: removedError, ...restErrorMap } = currentErrorMap;
-      void removedError;
-
-      return restErrorMap;
-    });
+    setFieldValue(
+      'openingHoursRowList',
+      openingHoursRowList.filter((row) => row.rowKey !== rowKey),
+    );
   }
 
   function validateOpeningHours(): OpeningHoursSpecification[] | null {
@@ -350,7 +333,6 @@ export function GeneralPageContent({ siteSetting }: GeneralPageContentProps) {
 
           {canUpdateSiteSetting && (
             <Button
-              id={addOpeningHoursButtonId}
               onClick={handleAddOpeningHours}
               disabled={isDisabled || openingHoursRowList.length >= OPENING_HOURS_COUNT_MAX}
               tone="brand"
@@ -405,7 +387,6 @@ export function GeneralPageContent({ siteSetting }: GeneralPageContentProps) {
                   {canUpdateSiteSetting && (
                     <Tooltip content="Remove">
                       <Button
-                        id={generateRemoveButtonId(row.rowKey)}
                         aria-label={`Remove opening hours ${index + 1}`}
                         onClick={() => handleRemoveOpeningHours(row.rowKey)}
                         disabled={isDisabled}

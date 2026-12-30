@@ -24,7 +24,6 @@ interface BrandItemProps {
   canUpdate: boolean;
   onChange: (field: BrandFieldName, value: string) => void;
   onMove: (toIndex: number) => void;
-  removeButtonId: string;
   onRemove: () => void;
   pickerTrigger: ImageUploadPickerTrigger;
   onImagePickerOpen: () => void;
@@ -38,7 +37,6 @@ export function BrandItem({
   canUpdate,
   onChange,
   onMove,
-  removeButtonId,
   onRemove,
   pickerTrigger,
   onImagePickerOpen,
@@ -84,7 +82,6 @@ export function BrandItem({
 
               <Tooltip content="Remove brand">
                 <Button
-                  id={removeButtonId}
                   aria-label={`Remove brand ${position}`}
                   onClick={onRemove}
                   tone="danger"

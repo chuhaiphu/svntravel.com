@@ -6,7 +6,7 @@ import { ToggleGroup } from '@base-ui/react/toggle-group';
 import { Toolbar } from '@base-ui/react/toolbar';
 import { ALIGN_LIST, HEADING_LEVEL_LIST, type RichTextDocument } from '@svntravel/contract';
 import { useEditorState, type Editor } from '@tiptap/react';
-import type { KeyboardEvent, Ref } from 'react';
+import type { KeyboardEvent } from 'react';
 import type { IconType } from 'react-icons';
 import {
   LuAlignCenter,
@@ -72,14 +72,12 @@ const IMAGE_SIZE_OPTION_LIST = [
 ];
 
 interface TextEditorToolbarProps {
-  ref: Ref<HTMLDivElement>;
   editor: Editor;
   disabled: boolean;
   onImagePickerOpen: (intent: ImagePickerIntent) => void;
 }
 
 export function TextEditorToolbar({
-  ref,
   editor,
   disabled,
   onImagePickerOpen,
@@ -204,7 +202,6 @@ export function TextEditorToolbar({
   return (
     <Toolbar.Root
       key={toolbarState.image ? 'image' : 'text'}
-      ref={ref}
       aria-label="Formatting"
       disabled={disabled}
       className={styles.toolbar}

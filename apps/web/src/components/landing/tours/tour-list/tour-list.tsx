@@ -23,7 +23,7 @@ export function TourList({
   initialTourList,
   tourCount,
 }: TourListProps) {
-  const { itemList, total, hasMore, isFetchingMore, fetchMore } = useIncrementalFetch({
+  const { itemList, hasMore, isFetchingMore, fetchMore } = useIncrementalFetch({
     apiPath: '/api/tours',
     filter: { tourCategoryId, provinces: provinceList },
     initialItemList: initialTourList,
@@ -39,12 +39,7 @@ export function TourList({
           <TourItem key={tour.id} tour={tour} />
         ))}
       </Grid>
-      <LoadMoreButton
-        hasMore={hasMore}
-        isLoading={isFetchingMore}
-        statusMessage={`Showing ${itemList.length} of ${total} tours.`}
-        onClick={fetchMore}
-      />
+      <LoadMoreButton hasMore={hasMore} isLoading={isFetchingMore} onClick={fetchMore} />
     </div>
   );
 }

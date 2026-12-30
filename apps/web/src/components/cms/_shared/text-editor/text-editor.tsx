@@ -3,7 +3,7 @@
 import type { RichTextDocument } from '@svntravel/contract';
 import Placeholder from '@tiptap/extension-placeholder';
 import { EditorContent, useEditor } from '@tiptap/react';
-import { useEffect, useId, useImperativeHandle, useRef, useState, type Ref } from 'react';
+import { useEffect, useId, useImperativeHandle, useState, type Ref } from 'react';
 
 import {
   RICH_TEXT_EXTENSION_LIST,
@@ -44,7 +44,6 @@ export function TextEditor({
   onImagePickerOpen,
 }: TextEditorProps) {
   const errorId = useId();
-  const toolbarRef = useRef<HTMLDivElement>(null);
   const [imagePickerIntent, setImagePickerIntent] = useState<ImagePickerIntent | null>(null);
 
   const extensionList = canInsertImage ? RICH_TEXT_EXTENSION_LIST : TEXT_EXTENSION_LIST;
@@ -66,12 +65,6 @@ export function TextEditor({
         'aria-label': ariaLabel,
         ...(error ? { 'aria-invalid': 'true', 'aria-describedby': errorId } : {}),
         class: styles.content,
-      },
-      handleKeyDown: (_view, event) => {
-        if (!event.altKey || event.key !== 'F10') return false;
-
-        toolbarRef.current?.querySelector<HTMLElement>('[tabindex="0"]')?.focus();
-        return true;
       },
     },
     onUpdate: ({ editor: currentEditor }) => {
@@ -115,7 +108,6 @@ export function TextEditor({
       <div className={styles.frame} data-disabled={disabled || undefined}>
         {editor && (
           <TextEditorToolbar
-            ref={toolbarRef}
             editor={editor}
             disabled={disabled}
             onImagePickerOpen={handleImagePickerOpen}

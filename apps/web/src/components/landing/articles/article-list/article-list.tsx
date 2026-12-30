@@ -24,7 +24,7 @@ export function ArticleList({
   initialArticleList,
   articleCount,
 }: ArticleListProps) {
-  const { itemList, total, hasMore, isFetchingMore, fetchMore } = useIncrementalFetch({
+  const { itemList, hasMore, isFetchingMore, fetchMore } = useIncrementalFetch({
     apiPath: '/api/articles',
     filter: { kind, articleCategoryId },
     initialItemList: initialArticleList,
@@ -41,12 +41,7 @@ export function ArticleList({
           <ArticleItem key={article.id} kind={kind} article={article} />
         ))}
       </Grid>
-      <LoadMoreButton
-        hasMore={hasMore}
-        isLoading={isFetchingMore}
-        statusMessage={`Showing ${itemList.length} of ${total} ${kindLabel}.`}
-        onClick={fetchMore}
-      />
+      <LoadMoreButton hasMore={hasMore} isLoading={isFetchingMore} onClick={fetchMore} />
     </div>
   );
 }

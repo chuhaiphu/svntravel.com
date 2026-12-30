@@ -7,8 +7,7 @@ import {
   type SiteSettingResponse,
 } from '@svntravel/contract';
 import { PERMISSION_ACTION, PERMISSION_RESOURCE } from '@svntravel/permission';
-import { useId, useState, useTransition, type SubmitEvent } from 'react';
-import { flushSync } from 'react-dom';
+import { useState, useTransition, type SubmitEvent } from 'react';
 import { LuPlus, LuSave } from 'react-icons/lu';
 
 import { replaceBannersActionPrivate } from '@/actions/site-setting-actions';
@@ -49,16 +48,12 @@ export function BannersPageContent({ siteSetting }: BannersPageContentProps) {
   const [pickerTriggerId, setPickerTriggerId] = useState<string | null>(null);
   const { showToast } = useToastContext();
   const [isPending, startTransition] = useTransition();
-  const idPrefix = useId();
-  const addBannerButtonId = useId();
   const [bannerList, setBannerList] = useState(() =>
     siteSetting.banners.map(generateBannerRow),
   );
   const [bannerErrorMap, setBannerErrorMap] = useState<Record<string, BannerFieldErrors>>({});
   const [listError, setListError] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
-
-  const generateRemoveButtonId = (bannerId: string) => `${idPrefix}-remove-${bannerId}`;
 
   function handleAddBanner() {
     setBannerList((currentList) => [
@@ -90,22 +85,7 @@ export function BannersPageContent({ siteSetting }: BannersPageContentProps) {
   }
 
   function handleRemoveBanner(id: string) {
-    const removedIndex = bannerList.findIndex((banner) => banner.id === id);
-    const nextBannerList = bannerList.filter((banner) => banner.id !== id);
-    const nextFocusBanner = nextBannerList[removedIndex] ?? nextBannerList[removedIndex - 1];
-
-    flushSync(() => setBannerList(nextBannerList));
-    document
-      .getElementById(
-        nextFocusBanner ? generateRemoveButtonId(nextFocusBanner.id) : addBannerButtonId,
-      )
-      ?.focus();
-    setBannerErrorMap((currentErrorMap) => {
-      const { [id]: removedErrors, ...restErrorMap } = currentErrorMap;
-      void removedErrors;
-
-      return restErrorMap;
-    });
+    setBannerList((currentList) => currentList.filter((banner) => banner.id !== id));
   }
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
@@ -165,7 +145,6 @@ export function BannersPageContent({ siteSetting }: BannersPageContentProps) {
       {canUpdateSiteSetting && (
         <div className={styles.actions}>
           <Button
-            id={addBannerButtonId}
             onClick={handleAddBanner}
             disabled={isPending || bannerList.length >= BANNER_COUNT_MAX}
             tone="brand"
@@ -212,7 +191,6 @@ export function BannersPageContent({ siteSetting }: BannersPageContentProps) {
               canUpdate={canUpdateSiteSetting}
               onChange={(field, value) => handleChangeBanner(banner.id, field, value)}
               onMove={(toIndex) => handleMoveBanner(index, toIndex)}
-              removeButtonId={generateRemoveButtonId(banner.id)}
               onRemove={() => handleRemoveBanner(banner.id)}
               pickerTrigger={{
                 handle: pickerHandle,
