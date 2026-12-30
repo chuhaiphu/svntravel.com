@@ -43,6 +43,8 @@
   }
 
   &[data-ending-style] {
+    /* A closing dialog takes no press, so pressing its save button twice saves once. */
+    pointer-events: none;
     transition-duration: 150ms;
     transition-timing-function: ease-in;
   }
