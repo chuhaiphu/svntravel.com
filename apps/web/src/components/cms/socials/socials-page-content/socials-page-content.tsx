@@ -95,7 +95,7 @@ export function SocialsPageContent({ siteSetting }: SocialsPageContentProps) {
     return { success: false, fieldErrors: nextFieldErrors };
   };
 
-  const { fieldValues, fieldErrors, setFieldValue, validateAll } = useForm(
+  const { fieldValues, fieldErrors, setFieldValue, validateAll, reset } = useForm(
     {
       [SOCIAL_PLATFORM.FACEBOOK]: generateSavedUrl(SOCIAL_PLATFORM.FACEBOOK),
       [SOCIAL_PLATFORM.INSTAGRAM]: generateSavedUrl(SOCIAL_PLATFORM.INSTAGRAM),
@@ -125,12 +125,13 @@ export function SocialsPageContent({ siteSetting }: SocialsPageContentProps) {
         return;
       }
 
+      startTransition(() => reset());
       showToast({ variant: 'success', description: 'Socials saved.' });
     });
   }
 
   const canUpdateSiteSetting = can(PERMISSION_ACTION.UPDATE, PERMISSION_RESOURCE.SITE_SETTING);
-  const isDisabled = !canUpdateSiteSetting;
+  const isDisabled = !canUpdateSiteSetting || isPending;
   const fieldClassNames = {
     wrapper: styles.field,
     input: styles.input,

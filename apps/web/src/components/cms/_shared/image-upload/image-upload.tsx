@@ -36,6 +36,7 @@ interface ImageUploadProps {
   size: ImageUploadSize;
   name?: string;
   isLoading?: boolean;
+  disabled?: boolean;
   pickerTrigger?: ImageUploadPickerTrigger;
   onImagePickerOpen?: () => void;
   onRemoveFile?: () => void;
@@ -46,6 +47,7 @@ export function ImageUpload({
   size,
   name = '',
   isLoading = false,
+  disabled = false,
   pickerTrigger,
   onImagePickerOpen,
   onRemoveFile,
@@ -91,7 +93,7 @@ export function ImageUpload({
               <Menu.Trigger
                 className={styles.cameraButton}
                 aria-label={`Change ${subject}`}
-                disabled={isLoading}
+                disabled={disabled || isLoading}
               >
                 <LuCamera aria-hidden />
               </Menu.Trigger>
@@ -122,7 +124,7 @@ export function ImageUpload({
                   type="button"
                   className={styles.cameraButton}
                   aria-label={`Add ${subject}`}
-                  disabled={isLoading}
+                  disabled={disabled || isLoading}
                 >
                   <LuCamera aria-hidden />
                 </button>

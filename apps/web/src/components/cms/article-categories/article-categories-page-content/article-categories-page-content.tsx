@@ -70,7 +70,11 @@ export function ArticleCategoriesPageContent({
     window.history.pushState(null, '', `?id=${articleCategoryId}`);
   }
 
-  function handleSubmit(articleCategoryId: string, input: UpdateArticleCategoryRequest) {
+  function handleSubmit(
+    articleCategoryId: string,
+    input: UpdateArticleCategoryRequest,
+    onSuccess: () => void,
+  ) {
     setFormError(null);
 
     startTransition(async () => {
@@ -81,6 +85,7 @@ export function ArticleCategoriesPageContent({
         return;
       }
 
+      startTransition(onSuccess);
       showToast({ variant: 'success', description: `${kindLabel} category saved.` });
     });
   }
@@ -142,7 +147,7 @@ export function ArticleCategoriesPageContent({
         </div>
       )}
 
-      <div className={styles.sections}>
+      <div className={styles.sections} inert={isPending}>
         <nav className={styles.panel} aria-label={`${kindLabel} categories`}>
           {flatArticleCategoryList.length === 0 ? (
             <p className={styles.empty}>No {kindLower} categories yet.</p>
@@ -153,7 +158,6 @@ export function ArticleCategoriesPageContent({
                   key={articleCategory.id}
                   articleCategory={articleCategory}
                   isSelected={articleCategory.id === selectedArticleCategory?.id}
-                  isLocked={isPending}
                   onSelect={handleSelect}
                 />
               ))}
@@ -169,7 +173,9 @@ export function ArticleCategoriesPageContent({
               articleCategory={selectedArticleCategory}
               flatArticleCategoryList={flatArticleCategoryList}
               formError={selectedFormError}
-              onSubmit={(input) => handleSubmit(selectedArticleCategory.id, input)}
+              onSubmit={(input, onSuccess) =>
+                handleSubmit(selectedArticleCategory.id, input, onSuccess)
+              }
             />
           ) : (
             <p className={styles.placeholder}>Select a {kindLower} category to edit it.</p>

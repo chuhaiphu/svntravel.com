@@ -122,6 +122,7 @@ export function LoginForm({
         value={fieldValues.email}
         onChange={(event) => setFieldValue('email', event.target.value)}
         error={fieldErrors.email}
+        disabled={isPending}
         classNames={{
           wrapper: styles.field,
           label: styles.label,
@@ -137,6 +138,7 @@ export function LoginForm({
         value={fieldValues.password}
         onChange={(event) => setFieldValue('password', event.target.value)}
         error={fieldErrors.password}
+        disabled={isPending}
         classNames={{
           wrapper: styles.field,
           label: styles.label,

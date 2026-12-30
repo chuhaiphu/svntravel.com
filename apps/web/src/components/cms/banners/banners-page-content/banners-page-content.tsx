@@ -167,7 +167,7 @@ export function BannersPageContent({ siteSetting }: BannersPageContentProps) {
           <Button
             id={addBannerButtonId}
             onClick={handleAddBanner}
-            disabled={bannerList.length >= BANNER_COUNT_MAX}
+            disabled={isPending || bannerList.length >= BANNER_COUNT_MAX}
             tone="brand"
             variant="solid"
             leftSection={<LuPlus aria-hidden />}
@@ -201,7 +201,7 @@ export function BannersPageContent({ siteSetting }: BannersPageContentProps) {
       {bannerList.length === 0 ? (
         <p className={styles.empty}>No banners yet.</p>
       ) : (
-        <ul className={styles.bannerList} aria-label="Banners">
+        <ul className={styles.bannerList} inert={isPending} aria-label="Banners">
           {bannerList.map((banner, index) => (
             <BannerItem
               key={banner.id}

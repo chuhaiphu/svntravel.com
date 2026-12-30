@@ -39,7 +39,9 @@ export type FormValidator<
  * Controlled state for a form,
  * with per-field validation errors and a "reward early, punish late" typing UX.
  *
- * @param initialFieldValues - Starting value of every field; its shape defines FieldValues.
+ * @param initialFieldValues - The saved value of every field,
+ *   or the starting value of every field in a form that creates a record.
+ *   The hook reads it again on every render, and its shape defines FieldValues.
  * @param validate - Called when `validateAll` or `validateField` is invoked,
  * and after `setFieldValue` or `setFieldValues` is invoked while there is at least one fieldErrors.
  */
@@ -59,15 +61,30 @@ export function useForm<
   initialFieldValues: FieldValues,
   validate: FormValidator<FieldValues, FieldName, ValidatedData>,
 ) {
+  // draftFieldValues holds only the fields that the user changed, until reset removes them.
   const [formState, setFormState] = useState<{
-    fieldValues: FieldValues;
+    draftFieldValues: Partial<FieldValues>;
     fieldErrors: FieldErrors<FieldName>;
-  }>({ fieldValues: initialFieldValues, fieldErrors: {} });
-  const { fieldValues, fieldErrors } = formState;
+  }>({ draftFieldValues: {}, fieldErrors: {} });
+  const { draftFieldValues, fieldErrors } = formState;
+
+  // initialFieldValues is read outside useState, so every render uses its latest value.
+  // draftFieldValues is spread last, so a value that the user typed overrides the saved value.
+  // fieldValues is therefore correct at every step, as this example of a price field shows:
+  //
+  //   Step                          initialFieldValues  draftFieldValues  fieldValues
+  //   1. The form opens.            500000              empty             500000
+  //   2. A colleague saves 600000.  600000              empty             600000
+  //   3. The user types 650000.     600000              650000            650000
+  //   4. The app saves 650000.      650000              empty             650000
+  //   5. A colleague saves 700000.  700000              empty             700000
+  //
+  // Steps 2 and 5 include the refresh that loads the new price.
+  const fieldValues: FieldValues = { ...initialFieldValues, ...draftFieldValues };
 
   function revalidateFieldErrors(
     prevFieldErrors: FieldErrors<FieldName>,
-    currentFieldValues: FieldValues,
+    currentDraftFieldValues: Partial<FieldValues>,
   ): FieldErrors<FieldName> {
     // Punish late: a field that has never failed stays silent while the user types,
     // even if what they're typing right now is invalid — errors only start appearing
@@ -77,7 +94,7 @@ export function useForm<
 
     // Reward early: once a field HAS failed, every further keystroke re-validates it,
     // so its error disappears the instant the value becomes valid again.
-    const result = validate(currentFieldValues);
+    const result = validate({ ...initialFieldValues, ...currentDraftFieldValues });
 
     const currentFieldErrors = { ...prevFieldErrors };
     for (const field of fieldList) {
@@ -91,23 +108,23 @@ export function useForm<
   // Updates exactly ONE field per call.
   function setFieldValue<Field extends FieldName>(field: Field, value: FieldValues[Field]) {
     setFormState((prevFormState) => {
-      const currentFieldValues: FieldValues = { ...prevFormState.fieldValues, [field]: value };
+      const currentDraftFieldValues = { ...prevFormState.draftFieldValues, [field]: value };
       return {
-        fieldValues: currentFieldValues,
-        fieldErrors: revalidateFieldErrors(prevFormState.fieldErrors, currentFieldValues),
+        draftFieldValues: currentDraftFieldValues,
+        fieldErrors: revalidateFieldErrors(prevFormState.fieldErrors, currentDraftFieldValues),
       };
     });
   }
 
   const setFieldValues = (changedFieldValues: Partial<FieldValues>) => {
     setFormState((prevFormState) => {
-      const currentFieldValues: FieldValues = {
-        ...prevFormState.fieldValues,
+      const currentDraftFieldValues = {
+        ...prevFormState.draftFieldValues,
         ...changedFieldValues,
       };
       return {
-        fieldValues: currentFieldValues,
-        fieldErrors: revalidateFieldErrors(prevFormState.fieldErrors, currentFieldValues),
+        draftFieldValues: currentDraftFieldValues,
+        fieldErrors: revalidateFieldErrors(prevFormState.fieldErrors, currentDraftFieldValues),
       };
     });
   };
@@ -152,8 +169,23 @@ export function useForm<
     });
   }
 
-  function reset() {
-    setFormState({ fieldValues: initialFieldValues, fieldErrors: {} });
+  // Removes the draft and the error of each given field, or of every field when no list is given.
+  // These fields then show their values in initialFieldValues again.
+  function reset(fieldList?: FieldName[]) {
+    if (!fieldList) {
+      setFormState({ draftFieldValues: {}, fieldErrors: {} });
+      return;
+    }
+
+    setFormState((prevFormState) => {
+      const currentDraftFieldValues = { ...prevFormState.draftFieldValues };
+      const currentFieldErrors = { ...prevFormState.fieldErrors };
+      for (const field of fieldList) {
+        delete currentDraftFieldValues[field];
+        delete currentFieldErrors[field];
+      }
+      return { draftFieldValues: currentDraftFieldValues, fieldErrors: currentFieldErrors };
+    });
   }
 
   return {

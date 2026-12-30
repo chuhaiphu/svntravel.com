@@ -32,7 +32,6 @@ interface MediaPickerFormDialogContentProps {
   mediaPageSearch: string | undefined;
   errorMessage: string | null;
   isLoading: boolean;
-  isUploading: boolean;
   startUploadTransition: TransitionStartFunction;
   onSearchChange: (searchTerm: string) => void;
   onPageChange: (page: number) => void;
@@ -46,7 +45,6 @@ export function MediaPickerFormDialogContent({
   mediaPageSearch,
   errorMessage,
   isLoading,
-  isUploading,
   startUploadTransition,
   onSearchChange,
   onPageChange,
@@ -184,13 +182,11 @@ export function MediaPickerFormDialogContent({
         onValueChange={setTabValue}
         options={TAB_OPTION_LIST}
         ariaLabel="Image source"
-        disabled={isUploading}
       />
       {tabValue === LIBRARY_TAB ? (
         libraryPanel
       ) : (
         <MediaUpload
-          isUploading={isUploading}
           startUploadTransition={startUploadTransition}
           onUploadSuccess={handleUploadSuccess}
         />

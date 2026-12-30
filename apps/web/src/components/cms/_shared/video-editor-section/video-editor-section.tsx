@@ -18,6 +18,7 @@ interface VideoEditorSectionProps {
   videoUrlError?: string;
   thumbnailUrl: string | null;
   position: BlockPosition;
+  disabled?: boolean;
   onVideoUrlChange?: (videoUrl: string) => void;
   thumbnailPickerTrigger?: ImageUploadPickerTrigger;
   onThumbnailPickerOpen?: () => void;
@@ -30,6 +31,7 @@ export function VideoEditorSection({
   videoUrlError,
   thumbnailUrl,
   position,
+  disabled = false,
   onVideoUrlChange,
   thumbnailPickerTrigger,
   onThumbnailPickerOpen,
@@ -51,7 +53,7 @@ export function VideoEditorSection({
           value={position}
           onValueChange={handlePositionChange}
           options={BlockPositionOptions}
-          disabled={!onPositionChange}
+          disabled={disabled || !onPositionChange}
           classNames={{ wrapper: styles.positionField, label: styles.label }}
         />
       </header>
@@ -63,7 +65,7 @@ export function VideoEditorSection({
         value={videoUrl}
         onChange={(event) => onVideoUrlChange?.(event.target.value)}
         error={videoUrlError}
-        disabled={!onVideoUrlChange}
+        disabled={disabled || !onVideoUrlChange}
         classNames={{
           wrapper: styles.field,
           label: styles.label,
@@ -84,6 +86,7 @@ export function VideoEditorSection({
           <ImageUpload
             size="xl"
             imageUrl={thumbnailUrl}
+            disabled={disabled}
             pickerTrigger={thumbnailPickerTrigger}
             onImagePickerOpen={onThumbnailPickerOpen}
             onRemoveFile={onThumbnailChange ? () => onThumbnailChange(null) : undefined}

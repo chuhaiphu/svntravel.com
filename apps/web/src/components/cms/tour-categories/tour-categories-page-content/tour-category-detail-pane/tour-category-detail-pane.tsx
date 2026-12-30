@@ -60,6 +60,8 @@ type TourCategoryFieldValues = {
   videoUrl: string;
   videoThumbnailUrl: string | null;
   videoPosition: BlockPosition;
+  parentValue: string;
+  positionValue: string;
 };
 
 type TourCategoryFieldName = keyof TourCategoryFieldValues;
@@ -70,12 +72,16 @@ const validateTourCategoryFields: FormValidator<
   UpdateTourCategoryRequest
 > = (values) => {
   const {
+    title,
+    slug,
+    homePosition,
+    content,
+    mainImageUrl,
     videoUrl,
     videoThumbnailUrl,
     videoPosition,
     additionalImageUrls,
     additionalImagesPosition,
-    ...tourCategoryField
   } = values;
   const additionalMedia = generateAdditionalMedia({
     videoUrl,
@@ -85,7 +91,11 @@ const validateTourCategoryFields: FormValidator<
     additionalImagesPosition,
   });
   const result = updateTourCategorySchema.safeParse({
-    ...tourCategoryField,
+    title,
+    slug,
+    homePosition,
+    content,
+    mainImageUrl,
     additionalMedia,
   });
   if (result.success) return { success: true, data: result.data };
@@ -106,7 +116,7 @@ interface TourCategoryDetailPaneProps {
   tourCategory: FlatTreeNode<TreeNode<TourCategoryResponse>>;
   flatTourCategoryList: FlatTreeNode<TreeNode<TourCategoryResponse>>[];
   formError: string | null;
-  onSubmit: (input: UpdateTourCategoryRequest) => void;
+  onSubmit: (input: UpdateTourCategoryRequest, onSuccess: () => void) => void;
 }
 
 export function TourCategoryDetailPane({
@@ -126,20 +136,21 @@ export function TourCategoryDetailPane({
     .filter((node) => node.parentId === tourCategory.parentId)
     .findIndex((node) => node.id === tourCategory.id);
 
-  const [parentValue, setParentValue] = useState(savedParentValue);
-  const [positionValue, setPositionValue] = useState(String(savedPosition));
-
-  const { fieldValues, fieldErrors, setFieldValue, validateAll } = useForm(
-    {
-      title: tourCategory.title,
-      slug: tourCategory.slug,
-      homePosition: tourCategory.homePosition,
-      content: tourCategory.content,
-      mainImageUrl: tourCategory.mainImageUrl,
-      ...generateAdditionalMediaFieldValues(tourCategory.additionalMedia),
-    },
-    validateTourCategoryFields,
-  );
+  const { fieldValues, fieldErrors, setFieldValue, setFieldValues, validateAll, reset } =
+    useForm(
+      {
+        title: tourCategory.title,
+        slug: tourCategory.slug,
+        homePosition: tourCategory.homePosition,
+        content: tourCategory.content,
+        mainImageUrl: tourCategory.mainImageUrl,
+        ...generateAdditionalMediaFieldValues(tourCategory.additionalMedia),
+        parentValue: savedParentValue,
+        positionValue: String(savedPosition),
+      },
+      validateTourCategoryFields,
+    );
+  const { parentValue, positionValue } = fieldValues;
 
   const calculateSiblingCount = (nextParentValue: string) =>
     flatTourCategoryList.filter(
@@ -158,13 +169,11 @@ export function TourCategoryDetailPane({
   );
 
   function handleParentChange(nextParentValue: string) {
-    setParentValue(nextParentValue);
-
     const nextPosition =
       nextParentValue === savedParentValue
         ? savedPosition
         : calculateSiblingCount(nextParentValue);
-    setPositionValue(String(nextPosition));
+    setFieldValues({ parentValue: nextParentValue, positionValue: String(nextPosition) });
   }
 
   function handleImagePickerOpen(triggerId: string) {
@@ -207,6 +216,7 @@ export function TourCategoryDetailPane({
             position: Number(positionValue),
           }
         : values,
+      () => reset(),
     );
   }
 
@@ -243,7 +253,7 @@ export function TourCategoryDetailPane({
         onTitleChange={(title) => setFieldValue('title', title)}
         onSlugChange={(slug) => setFieldValue('slug', slug)}
         onParentChange={handleParentChange}
-        onPositionChange={setPositionValue}
+        onPositionChange={(value) => setFieldValue('positionValue', value)}
         onHomePositionChange={(homePosition) => setFieldValue('homePosition', homePosition)}
         mainImagePickerTrigger={
           canUpdateTour ? { handle: pickerHandle, id: 'mainImageUrl' } : undefined

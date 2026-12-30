@@ -83,6 +83,7 @@ export function ForgotPasswordForm() {
         value={fieldValues.email}
         onChange={(event) => setFieldValue('email', event.target.value)}
         error={fieldErrors.email}
+        disabled={isPending}
         classNames={{
           wrapper: styles.field,
           label: styles.label,

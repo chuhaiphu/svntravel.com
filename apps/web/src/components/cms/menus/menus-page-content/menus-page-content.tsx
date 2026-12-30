@@ -46,7 +46,7 @@ export function MenusPageContent({ menuTreeList }: MenusPageContentProps) {
     window.history.pushState(null, '', `?id=${menuId}`);
   }
 
-  function handleSubmit(menuId: string, input: UpdateMenuRequest) {
+  function handleSubmit(menuId: string, input: UpdateMenuRequest, onSuccess: () => void) {
     setFormError(null);
 
     startTransition(async () => {
@@ -57,6 +57,7 @@ export function MenusPageContent({ menuTreeList }: MenusPageContentProps) {
         return;
       }
 
+      startTransition(onSuccess);
       showToast({ variant: 'success', description: 'Menu item saved.' });
     });
   }
@@ -111,7 +112,7 @@ export function MenusPageContent({ menuTreeList }: MenusPageContentProps) {
         </div>
       )}
 
-      <div className={styles.sections}>
+      <div className={styles.sections} inert={isPending}>
         <nav className={styles.panel} aria-label="Menu items">
           {flatMenuList.length === 0 ? (
             <p className={styles.empty}>No menu items yet.</p>
@@ -122,7 +123,6 @@ export function MenusPageContent({ menuTreeList }: MenusPageContentProps) {
                   key={menu.id}
                   menu={menu}
                   isSelected={menu.id === selectedMenu?.id}
-                  isLocked={isPending}
                   onSelect={handleSelect}
                 />
               ))}
@@ -137,7 +137,7 @@ export function MenusPageContent({ menuTreeList }: MenusPageContentProps) {
               menu={selectedMenu}
               flatMenuList={flatMenuList}
               formError={selectedFormError}
-              onSubmit={(input) => handleSubmit(selectedMenu.id, input)}
+              onSubmit={(input, onSuccess) => handleSubmit(selectedMenu.id, input, onSuccess)}
             />
           ) : (
             <p className={styles.placeholder}>Select a menu item to edit it.</p>

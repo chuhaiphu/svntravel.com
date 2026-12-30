@@ -191,7 +191,7 @@ export function CustomTourRequestForm({
 
   return (
     <form className={styles.form} onSubmit={handleSubmit} noValidate>
-      <section className={styles.section}>
+      <section className={styles.section} inert={isPending}>
         <h2 className={styles.title}>Your trip</h2>
 
         <div className={styles.fieldGrid}>
@@ -235,7 +235,7 @@ export function CustomTourRequestForm({
         </p>
       </section>
 
-      <section className={styles.section}>
+      <section className={styles.section} inert={isPending}>
         <h2 className={styles.title}>Your preferences</h2>
 
         <div className={styles.fieldGrid}>
@@ -303,7 +303,7 @@ export function CustomTourRequestForm({
         </div>
       </section>
 
-      <section className={styles.section}>
+      <section className={styles.section} inert={isPending}>
         <h2 className={styles.title}>Your information</h2>
 
         <div className={styles.fieldGrid}>

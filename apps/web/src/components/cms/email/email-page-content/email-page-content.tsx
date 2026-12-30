@@ -73,7 +73,7 @@ export function EmailPageContent({ smtpSetting }: EmailPageContentProps) {
   const [isPending, startTransition] = useTransition();
   const [formError, setFormError] = useState<string | null>(null);
 
-  const { fieldValues, fieldErrors, setFieldValue, validateAll } = useForm(
+  const { fieldValues, fieldErrors, setFieldValue, validateAll, reset } = useForm(
     {
       host: smtpSetting?.host ?? '',
       port: String(smtpSetting?.port ?? ''),
@@ -102,13 +102,13 @@ export function EmailPageContent({ smtpSetting }: EmailPageContentProps) {
         return;
       }
 
+      startTransition(() => reset());
       showToast({ variant: 'success', description: 'Email settings saved.' });
-      startTransition(() => setFieldValue('password', ''));
     });
   }
 
   const canUpdateSmtpSetting = can(PERMISSION_ACTION.UPDATE, PERMISSION_RESOURCE.SMTP_SETTING);
-  const isDisabled = !canUpdateSmtpSetting;
+  const isDisabled = !canUpdateSmtpSetting || isPending;
   const fieldClassNames = {
     wrapper: styles.field,
     label: styles.label,

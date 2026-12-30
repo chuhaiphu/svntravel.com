@@ -191,6 +191,7 @@ export function ArticleInfoSection({
           <ImageUpload
             size="xl"
             imageUrl={mainImageUrl}
+            disabled={disabled}
             pickerTrigger={mainImagePickerTrigger}
             onImagePickerOpen={onMainImagePickerOpen}
             onRemoveFile={onMainImageChange ? () => onMainImageChange(null) : undefined}
@@ -330,7 +331,7 @@ export function ArticleInfoSection({
                 emptyMessage={authorSearchTerm ? 'No matching results.' : 'No options yet.'}
                 searchPlaceholder="Search by name or email"
                 placeholder="Select an author"
-                disabled={disabled || !userList || !onAuthorUserIdChange}
+                disabled={disabled || !userList}
                 classNames={selectClassNames}
               />
             </div>

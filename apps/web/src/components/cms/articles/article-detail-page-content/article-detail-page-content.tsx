@@ -161,7 +161,7 @@ export function ArticleDetailPageContent({
   const [isPending, startTransition] = useTransition();
   const [formError, setFormError] = useState<string | null>(null);
 
-  const { fieldValues, fieldErrors, setFieldValue, validateAll } = useForm(
+  const { fieldValues, fieldErrors, setFieldValue, validateAll, reset } = useForm(
     {
       title: article.title,
       slug: article.slug,
@@ -225,6 +225,7 @@ export function ArticleDetailPageContent({
         return;
       }
 
+      startTransition(() => reset());
       showToast({ variant: 'success', description: `${ArticleKindDisplay[kind]} saved.` });
     });
   }
@@ -233,7 +234,7 @@ export function ArticleDetailPageContent({
   const canCreateArticle = can(PERMISSION_ACTION.CREATE, permissionResource);
   const canUpdateArticle = can(PERMISSION_ACTION.UPDATE, permissionResource);
   const canDeleteArticle = can(PERMISSION_ACTION.DELETE, permissionResource);
-  const isDisabled = !canUpdateArticle;
+  const isDisabled = !canUpdateArticle || isPending;
 
   return (
     <form className={styles.article} onSubmit={handleSubmit} noValidate>
@@ -348,6 +349,7 @@ export function ArticleDetailPageContent({
       <AdditionalImagesSection
         imageUrls={fieldValues.additionalImageUrls}
         position={fieldValues.additionalImagesPosition}
+        disabled={isDisabled}
         generatePickerTrigger={
           canUpdateArticle
             ? (imageIndex) => ({
@@ -379,6 +381,7 @@ export function ArticleDetailPageContent({
         videoUrlError={fieldErrors.videoUrl}
         thumbnailUrl={fieldValues.videoThumbnailUrl}
         position={fieldValues.videoPosition}
+        disabled={isDisabled}
         onVideoUrlChange={
           canUpdateArticle ? (videoUrl) => setFieldValue('videoUrl', videoUrl) : undefined
         }

@@ -53,7 +53,7 @@ export function VideoPageContent({ siteSetting }: VideoPageContentProps) {
   const [isPending, startTransition] = useTransition();
   const [formError, setFormError] = useState<string | null>(null);
 
-  const { fieldValues, fieldErrors, setFieldValue, validateAll } = useForm(
+  const { fieldValues, fieldErrors, setFieldValue, validateAll, reset } = useForm(
     { landingVideoUrl: siteSetting.landingVideoUrl ?? '' },
     validateVideoFields,
   );
@@ -73,12 +73,13 @@ export function VideoPageContent({ siteSetting }: VideoPageContentProps) {
         return;
       }
 
+      startTransition(() => reset());
       showToast({ variant: 'success', description: 'Video saved.' });
     });
   }
 
   const canUpdateSiteSetting = can(PERMISSION_ACTION.UPDATE, PERMISSION_RESOURCE.SITE_SETTING);
-  const isDisabled = !canUpdateSiteSetting;
+  const isDisabled = !canUpdateSiteSetting || isPending;
 
   return (
     <form className={styles.form} onSubmit={handleSubmit} noValidate>

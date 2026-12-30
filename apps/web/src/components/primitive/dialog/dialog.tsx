@@ -84,6 +84,7 @@ type DialogProps = DialogHeading &
     size?: DialogSize;
     // True while the dialog saves.
     // The dialog stays open until the server answers, so the user always reads a refusal.
+    // Its body is inert until then, so no field changes while its value is being saved.
     isLocked?: boolean;
   };
 
@@ -143,7 +144,7 @@ export function Dialog({
             )}
           </div>
 
-          <div aria-busy={isLoading} className={styles.body}>
+          <div aria-busy={isLoading} inert={isLocked} className={styles.body}>
             {isLoading ? (
               <div className={styles.loading}>
                 <Loader size="md" mark={<VinaupLogoIcon />} />

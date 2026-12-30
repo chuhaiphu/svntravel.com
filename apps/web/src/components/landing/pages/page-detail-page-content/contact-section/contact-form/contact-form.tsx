@@ -118,7 +118,7 @@ export function ContactForm({ captchaSiteKey }: ContactFormProps) {
 
   return (
     <form className={styles.form} onSubmit={handleSubmit} noValidate>
-      <div className={styles.fieldGrid}>
+      <div className={styles.fieldGrid} inert={isPending}>
         <TextInput
           label="Phone / WhatsApp"
           name="phone"

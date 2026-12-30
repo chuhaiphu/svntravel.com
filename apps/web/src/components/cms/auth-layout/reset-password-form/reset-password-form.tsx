@@ -70,6 +70,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
           value={fieldValues.newPassword}
           onChange={(event) => setFieldValue('newPassword', event.target.value)}
           error={fieldErrors.newPassword}
+          disabled={isPending}
           classNames={{
             wrapper: styles.field,
             input: styles.input,

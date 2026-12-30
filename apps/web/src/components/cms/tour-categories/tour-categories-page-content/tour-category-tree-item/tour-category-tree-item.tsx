@@ -9,15 +9,12 @@ import styles from './tour-category-tree-item.module.css';
 interface TourCategoryTreeItemProps {
   tourCategory: FlatTreeNode<TreeNode<TourCategoryResponse>>;
   isSelected: boolean;
-  // True while the category on screen is being saved.
-  isLocked: boolean;
   onSelect: (tourCategoryId: string) => void;
 }
 
 export function TourCategoryTreeItem({
   tourCategory,
   isSelected,
-  isLocked,
   onSelect,
 }: TourCategoryTreeItemProps) {
   return (
@@ -25,7 +22,6 @@ export function TourCategoryTreeItem({
       <button
         type="button"
         aria-current={isSelected || undefined}
-        disabled={isLocked}
         onClick={() => onSelect(tourCategory.id)}
         className={generateClassNames(styles.card, isSelected ? styles.selected : undefined)}
         style={{ marginInlineStart: `${tourCategory.depth}rem` }}

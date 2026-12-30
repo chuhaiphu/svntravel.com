@@ -190,7 +190,6 @@ export function MediaPickerFormDialog({
         mediaPageSearch={mediaPageSearch}
         errorMessage={errorMessage}
         isLoading={isLoading}
-        isUploading={isUploading}
         startUploadTransition={startUploadTransition}
         onSearchChange={handleSearchChange}
         onPageChange={handlePageChange}

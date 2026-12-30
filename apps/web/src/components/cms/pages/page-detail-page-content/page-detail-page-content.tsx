@@ -117,7 +117,7 @@ export function PageDetailPageContent({ page, userList }: PageDetailPageContentP
   const [isPending, startTransition] = useTransition();
   const [formError, setFormError] = useState<string | null>(null);
 
-  const { fieldValues, fieldErrors, setFieldValue, validateAll } = useForm(
+  const { fieldValues, fieldErrors, setFieldValue, validateAll, reset } = useForm(
     {
       title: page.title,
       slug: page.slug,
@@ -169,6 +169,7 @@ export function PageDetailPageContent({ page, userList }: PageDetailPageContentP
         return;
       }
 
+      startTransition(() => reset());
       showToast({ variant: 'success', description: 'Page saved.' });
     });
   }
@@ -176,7 +177,7 @@ export function PageDetailPageContent({ page, userList }: PageDetailPageContentP
   const canCreatePage = can(PERMISSION_ACTION.CREATE, PERMISSION_RESOURCE.PAGE);
   const canUpdatePage = can(PERMISSION_ACTION.UPDATE, PERMISSION_RESOURCE.PAGE);
   const canDeletePage = can(PERMISSION_ACTION.DELETE, PERMISSION_RESOURCE.PAGE);
-  const isDisabled = !canUpdatePage;
+  const isDisabled = !canUpdatePage || isPending;
 
   return (
     <form className={styles.page} onSubmit={handleSubmit} noValidate>
@@ -273,6 +274,7 @@ export function PageDetailPageContent({ page, userList }: PageDetailPageContentP
       <AdditionalImagesSection
         imageUrls={fieldValues.additionalImageUrls}
         position={fieldValues.additionalImagesPosition}
+        disabled={isDisabled}
         generatePickerTrigger={
           canUpdatePage
             ? (imageIndex) => ({
@@ -304,6 +306,7 @@ export function PageDetailPageContent({ page, userList }: PageDetailPageContentP
         videoUrlError={fieldErrors.videoUrl}
         thumbnailUrl={fieldValues.videoThumbnailUrl}
         position={fieldValues.videoPosition}
+        disabled={isDisabled}
         onVideoUrlChange={
           canUpdatePage ? (videoUrl) => setFieldValue('videoUrl', videoUrl) : undefined
         }

@@ -100,7 +100,7 @@ export function TestEmailSection({ hasSavedSetting }: TestEmailSectionProps) {
             onChange={(event) => setFieldValue('email', event.target.value)}
             error={fieldErrors.email}
             required
-            disabled={!hasSavedSetting}
+            disabled={isPending || !hasSavedSetting}
             classNames={{
               wrapper: styles.field,
               input: styles.input,

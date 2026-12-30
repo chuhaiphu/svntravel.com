@@ -14,6 +14,7 @@ import styles from './additional-images-section.module.css';
 interface AdditionalImagesSectionProps {
   imageUrls: string[];
   position: BlockPosition;
+  disabled?: boolean;
   generatePickerTrigger?: (imageIndex: number) => ImageUploadPickerTrigger;
   onImagePickerOpen?: (imageIndex: number) => void;
   onImagesChange?: (imageUrls: string[]) => void;
@@ -23,6 +24,7 @@ interface AdditionalImagesSectionProps {
 export function AdditionalImagesSection({
   imageUrls,
   position,
+  disabled = false,
   generatePickerTrigger,
   onImagePickerOpen,
   onImagesChange,
@@ -47,7 +49,7 @@ export function AdditionalImagesSection({
           value={position}
           onValueChange={handlePositionChange}
           options={BlockPositionOptions}
-          disabled={!onPositionChange}
+          disabled={disabled || !onPositionChange}
           classNames={{ wrapper: styles.positionField, label: styles.label }}
         />
       </header>
@@ -58,6 +60,7 @@ export function AdditionalImagesSection({
             key={index}
             size="xl"
             imageUrl={imageUrl}
+            disabled={disabled}
             onImagePickerOpen={onImagePickerOpen ? () => onImagePickerOpen(index) : undefined}
             onRemoveFile={onImagesChange ? () => handleImageRemove(index) : undefined}
           />
@@ -67,6 +70,7 @@ export function AdditionalImagesSection({
           <ImageUpload
             size="xl"
             imageUrl={null}
+            disabled={disabled}
             pickerTrigger={generatePickerTrigger?.(imageUrls.length)}
             onImagePickerOpen={() => onImagePickerOpen(imageUrls.length)}
           />

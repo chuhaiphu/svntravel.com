@@ -155,7 +155,7 @@ export function BookingForm({
 
   return (
     <form className={styles.form} onSubmit={handleSubmit} noValidate>
-      <section className={styles.section}>
+      <section className={styles.section} inert={isPending}>
         <h2 className={styles.title}>Your trip</h2>
 
         <div className={styles.fieldGrid}>
@@ -214,7 +214,7 @@ export function BookingForm({
         </p>
       </section>
 
-      <section className={styles.section}>
+      <section className={styles.section} inert={isPending}>
         <h2 className={styles.title}>Your information</h2>
 
         <div className={styles.fieldGrid}>

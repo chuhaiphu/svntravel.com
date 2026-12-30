@@ -57,7 +57,11 @@ export function TourCategoriesPageContent({
     window.history.pushState(null, '', `?id=${tourCategoryId}`);
   }
 
-  function handleSubmit(tourCategoryId: string, input: UpdateTourCategoryRequest) {
+  function handleSubmit(
+    tourCategoryId: string,
+    input: UpdateTourCategoryRequest,
+    onSuccess: () => void,
+  ) {
     setFormError(null);
 
     startTransition(async () => {
@@ -68,6 +72,7 @@ export function TourCategoriesPageContent({
         return;
       }
 
+      startTransition(onSuccess);
       showToast({ variant: 'success', description: 'Tour category saved.' });
     });
   }
@@ -125,7 +130,7 @@ export function TourCategoriesPageContent({
         </div>
       )}
 
-      <div className={styles.sections}>
+      <div className={styles.sections} inert={isPending}>
         <nav className={styles.panel} aria-label="Tour categories">
           {flatTourCategoryList.length === 0 ? (
             <p className={styles.empty}>No tour categories yet.</p>
@@ -136,7 +141,6 @@ export function TourCategoriesPageContent({
                   key={tourCategory.id}
                   tourCategory={tourCategory}
                   isSelected={tourCategory.id === selectedTourCategory?.id}
-                  isLocked={isPending}
                   onSelect={handleSelect}
                 />
               ))}
@@ -151,7 +155,9 @@ export function TourCategoriesPageContent({
               tourCategory={selectedTourCategory}
               flatTourCategoryList={flatTourCategoryList}
               formError={selectedFormError}
-              onSubmit={(input) => handleSubmit(selectedTourCategory.id, input)}
+              onSubmit={(input, onSuccess) =>
+                handleSubmit(selectedTourCategory.id, input, onSuccess)
+              }
             />
           ) : (
             <p className={styles.placeholder}>Select a tour category to edit it.</p>

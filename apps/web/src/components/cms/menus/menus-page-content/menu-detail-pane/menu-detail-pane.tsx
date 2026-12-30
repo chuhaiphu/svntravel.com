@@ -27,7 +27,7 @@ import styles from './menu-detail-pane.module.css';
 
 export const MENU_DETAIL_FORM_ID = 'menu-detail-form';
 
-type MenuFieldName = 'title' | 'customUrl';
+type MenuFieldName = 'title' | 'customUrl' | 'parentValue' | 'positionValue';
 
 type MenuFieldValues = Record<MenuFieldName, string>;
 
@@ -49,7 +49,7 @@ interface MenuDetailPaneProps {
   menu: FlatTreeNode<MenuTreeResponse>;
   flatMenuList: FlatTreeNode<MenuTreeResponse>[];
   formError: string | null;
-  onSubmit: (input: UpdateMenuRequest) => void;
+  onSubmit: (input: UpdateMenuRequest, onSuccess: () => void) => void;
 }
 
 export function MenuDetailPane({
@@ -70,8 +70,6 @@ export function MenuDetailPane({
     .filter((node) => node.parentId === menu.parentId)
     .findIndex((node) => node.id === menu.id);
 
-  const [parentValue, setParentValue] = useState(savedParentValue);
-  const [positionValue, setPositionValue] = useState(String(savedPosition));
   const [parentSearchTerm, setParentSearchTerm] = useState('');
 
   const validateMenuFields: FormValidator<MenuFieldValues, MenuFieldName, UpdateMenuRequest> = (
@@ -90,10 +88,17 @@ export function MenuDetailPane({
     return { success: false, fieldErrors: nextFieldErrors };
   };
 
-  const { fieldValues, fieldErrors, setFieldValue, validateAll } = useForm(
-    { title: menu.title, customUrl: menu.customUrl ?? '' },
-    validateMenuFields,
-  );
+  const { fieldValues, fieldErrors, setFieldValue, setFieldValues, validateAll, reset } =
+    useForm(
+      {
+        title: menu.title,
+        customUrl: menu.customUrl ?? '',
+        parentValue: savedParentValue,
+        positionValue: String(savedPosition),
+      },
+      validateMenuFields,
+    );
+  const { parentValue, positionValue } = fieldValues;
 
   const calculateSiblingCount = (nextParentValue: string) =>
     flatMenuList.filter(
@@ -112,13 +117,11 @@ export function MenuDetailPane({
   );
 
   function handleParentChange(nextParentValue: string) {
-    setParentValue(nextParentValue);
-
     const nextPosition =
       nextParentValue === savedParentValue
         ? savedPosition
         : calculateSiblingCount(nextParentValue);
-    setPositionValue(String(nextPosition));
+    setFieldValues({ parentValue: nextParentValue, positionValue: String(nextPosition) });
   }
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
@@ -138,6 +141,7 @@ export function MenuDetailPane({
             position: Number(positionValue),
           }
         : values,
+      () => reset(),
     );
   }
 
@@ -244,7 +248,7 @@ export function MenuDetailPane({
           id={positionSelectId}
           ariaLabel="Position"
           value={positionValue}
-          onValueChange={setPositionValue}
+          onValueChange={(value) => setFieldValue('positionValue', value)}
           options={positionOptionList}
           disabled={isDisabled}
           classNames={selectClassNames}

@@ -64,6 +64,8 @@ type ArticleCategoryFieldValues = {
   videoUrl: string;
   videoThumbnailUrl: string | null;
   videoPosition: BlockPosition;
+  parentValue: string;
+  positionValue: string;
 };
 
 type ArticleCategoryFieldName = keyof ArticleCategoryFieldValues;
@@ -74,12 +76,15 @@ const validateArticleCategoryFields: FormValidator<
   UpdateArticleCategoryRequest
 > = (values) => {
   const {
+    title,
+    slug,
+    content,
+    mainImageUrl,
     videoUrl,
     videoThumbnailUrl,
     videoPosition,
     additionalImageUrls,
     additionalImagesPosition,
-    ...articleCategoryField
   } = values;
   const additionalMedia = generateAdditionalMedia({
     videoUrl,
@@ -89,7 +94,10 @@ const validateArticleCategoryFields: FormValidator<
     additionalImagesPosition,
   });
   const result = updateArticleCategorySchema.safeParse({
-    ...articleCategoryField,
+    title,
+    slug,
+    content,
+    mainImageUrl,
     additionalMedia,
   });
   if (result.success) return { success: true, data: result.data };
@@ -111,7 +119,7 @@ interface ArticleCategoryDetailPaneProps {
   articleCategory: FlatTreeNode<TreeNode<ArticleCategoryResponse>>;
   flatArticleCategoryList: FlatTreeNode<TreeNode<ArticleCategoryResponse>>[];
   formError: string | null;
-  onSubmit: (input: UpdateArticleCategoryRequest) => void;
+  onSubmit: (input: UpdateArticleCategoryRequest, onSuccess: () => void) => void;
 }
 
 export function ArticleCategoryDetailPane({
@@ -132,19 +140,20 @@ export function ArticleCategoryDetailPane({
     .filter((node) => node.parentId === articleCategory.parentId)
     .findIndex((node) => node.id === articleCategory.id);
 
-  const [parentValue, setParentValue] = useState(savedParentValue);
-  const [positionValue, setPositionValue] = useState(String(savedPosition));
-
-  const { fieldValues, fieldErrors, setFieldValue, validateAll } = useForm(
-    {
-      title: articleCategory.title,
-      slug: articleCategory.slug,
-      content: articleCategory.content,
-      mainImageUrl: articleCategory.mainImageUrl,
-      ...generateAdditionalMediaFieldValues(articleCategory.additionalMedia),
-    },
-    validateArticleCategoryFields,
-  );
+  const { fieldValues, fieldErrors, setFieldValue, setFieldValues, validateAll, reset } =
+    useForm(
+      {
+        title: articleCategory.title,
+        slug: articleCategory.slug,
+        content: articleCategory.content,
+        mainImageUrl: articleCategory.mainImageUrl,
+        ...generateAdditionalMediaFieldValues(articleCategory.additionalMedia),
+        parentValue: savedParentValue,
+        positionValue: String(savedPosition),
+      },
+      validateArticleCategoryFields,
+    );
+  const { parentValue, positionValue } = fieldValues;
 
   const calculateSiblingCount = (nextParentValue: string) =>
     flatArticleCategoryList.filter(
@@ -163,13 +172,11 @@ export function ArticleCategoryDetailPane({
   );
 
   function handleParentChange(nextParentValue: string) {
-    setParentValue(nextParentValue);
-
     const nextPosition =
       nextParentValue === savedParentValue
         ? savedPosition
         : calculateSiblingCount(nextParentValue);
-    setPositionValue(String(nextPosition));
+    setFieldValues({ parentValue: nextParentValue, positionValue: String(nextPosition) });
   }
 
   function handleImagePickerOpen(triggerId: string) {
@@ -212,6 +219,7 @@ export function ArticleCategoryDetailPane({
             position: Number(positionValue),
           }
         : values,
+      () => reset(),
     );
   }
 
@@ -250,7 +258,7 @@ export function ArticleCategoryDetailPane({
         onTitleChange={(title) => setFieldValue('title', title)}
         onSlugChange={(slug) => setFieldValue('slug', slug)}
         onParentChange={handleParentChange}
-        onPositionChange={setPositionValue}
+        onPositionChange={(value) => setFieldValue('positionValue', value)}
         mainImagePickerTrigger={
           canUpdateArticle ? { handle: pickerHandle, id: 'mainImageUrl' } : undefined
         }

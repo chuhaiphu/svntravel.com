@@ -163,7 +163,7 @@ export function BrandsPageContent({ siteSetting }: BrandsPageContentProps) {
           <Button
             id={addBrandButtonId}
             onClick={handleAddBrand}
-            disabled={brandList.length >= BRAND_COUNT_MAX}
+            disabled={isPending || brandList.length >= BRAND_COUNT_MAX}
             tone="brand"
             variant="solid"
             leftSection={<LuPlus aria-hidden />}
@@ -197,7 +197,7 @@ export function BrandsPageContent({ siteSetting }: BrandsPageContentProps) {
       {brandList.length === 0 ? (
         <p className={styles.empty}>No brands yet.</p>
       ) : (
-        <ul className={styles.brandList} aria-label="Brands">
+        <ul className={styles.brandList} inert={isPending} aria-label="Brands">
           {brandList.map((brand, index) => (
             <BrandItem
               key={brand.id}

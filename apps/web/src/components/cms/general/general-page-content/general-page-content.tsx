@@ -33,6 +33,8 @@ import { useToastContext } from '@/providers/toast-provider';
 
 import styles from './general-page-content.module.css';
 
+type OpeningHoursRow = { rowKey: string } & OpeningHoursSpecification;
+
 type GeneralFieldValues = {
   faviconUrl: string | null;
   logoUrl: string | null;
@@ -40,11 +42,10 @@ type GeneralFieldValues = {
   contactEmail: string;
   contactAddress: string;
   maintenanceMode: boolean;
+  openingHoursRowList: OpeningHoursRow[];
 };
 
 type GeneralFieldName = keyof GeneralFieldValues;
-
-type OpeningHoursRow = { rowKey: string } & OpeningHoursSpecification;
 
 const DAY_OF_WEEK_OPTION_LIST = Object.values(DAY_OF_WEEK).map((dayOfWeek) => ({
   value: dayOfWeek,
@@ -89,18 +90,12 @@ export function GeneralPageContent({ siteSetting }: GeneralPageContentProps) {
   const addOpeningHoursButtonId = useId();
   const [isPending, startTransition] = useTransition();
   const [formError, setFormError] = useState<string | null>(null);
-  const [openingHoursRowList, setOpeningHoursRowList] = useState<OpeningHoursRow[]>(() =>
-    siteSetting.openingHours.map((openingHours, index) => ({
-      rowKey: `opening-hours-${index}`,
-      ...openingHours,
-    })),
-  );
   const [openingHoursRowErrorMap, setOpeningHoursRowErrorMap] = useState<
     Record<string, string>
   >({});
   const [openingHoursListError, setOpeningHoursListError] = useState<string | null>(null);
 
-  const { fieldValues, fieldErrors, setFieldValue, validateAll } = useForm(
+  const { fieldValues, fieldErrors, setFieldValue, validateAll, reset } = useForm(
     {
       faviconUrl: siteSetting.faviconUrl,
       logoUrl: siteSetting.logoUrl,
@@ -108,9 +103,14 @@ export function GeneralPageContent({ siteSetting }: GeneralPageContentProps) {
       contactEmail: siteSetting.contactEmail ?? '',
       contactAddress: siteSetting.contactAddress ?? '',
       maintenanceMode: siteSetting.maintenanceMode,
+      openingHoursRowList: siteSetting.openingHours.map((openingHours, index) => ({
+        rowKey: `opening-hours-${index}`,
+        ...openingHours,
+      })),
     },
     validateGeneralFields,
   );
+  const { openingHoursRowList } = fieldValues;
 
   function handleImagePickerOpen(triggerId: string) {
     setPickerTriggerId(triggerId);
@@ -126,8 +126,8 @@ export function GeneralPageContent({ siteSetting }: GeneralPageContentProps) {
   const generateRemoveButtonId = (rowKey: string) => `${idPrefix}-remove-${rowKey}`;
 
   function handleAddOpeningHours() {
-    setOpeningHoursRowList((currentRowList) => [
-      ...currentRowList,
+    setFieldValue('openingHoursRowList', [
+      ...openingHoursRowList,
       { rowKey: crypto.randomUUID(), dayOfWeek: [], opens: '', closes: '' },
     ]);
   }
@@ -136,8 +136,9 @@ export function GeneralPageContent({ siteSetting }: GeneralPageContentProps) {
     rowKey: string,
     change: Partial<OpeningHoursSpecification>,
   ) {
-    setOpeningHoursRowList((currentRowList) =>
-      currentRowList.map((row) => (row.rowKey === rowKey ? { ...row, ...change } : row)),
+    setFieldValue(
+      'openingHoursRowList',
+      openingHoursRowList.map((row) => (row.rowKey === rowKey ? { ...row, ...change } : row)),
     );
   }
 
@@ -154,7 +155,7 @@ export function GeneralPageContent({ siteSetting }: GeneralPageContentProps) {
     const nextRowList = openingHoursRowList.filter((row) => row.rowKey !== rowKey);
     const nextFocusRow = nextRowList[removedIndex] ?? nextRowList[removedIndex - 1];
 
-    flushSync(() => setOpeningHoursRowList(nextRowList));
+    flushSync(() => setFieldValue('openingHoursRowList', nextRowList));
     document
       .getElementById(
         nextFocusRow ? generateRemoveButtonId(nextFocusRow.rowKey) : addOpeningHoursButtonId,
@@ -218,12 +219,13 @@ export function GeneralPageContent({ siteSetting }: GeneralPageContentProps) {
         return;
       }
 
+      startTransition(() => reset());
       showToast({ variant: 'success', description: 'General settings saved.' });
     });
   }
 
   const canUpdateSiteSetting = can(PERMISSION_ACTION.UPDATE, PERMISSION_RESOURCE.SITE_SETTING);
-  const isDisabled = !canUpdateSiteSetting;
+  const isDisabled = !canUpdateSiteSetting || isPending;
   const fieldClassNames = {
     wrapper: styles.field,
     label: styles.label,
@@ -272,6 +274,7 @@ export function GeneralPageContent({ siteSetting }: GeneralPageContentProps) {
           <ImageUpload
             size="lg"
             imageUrl={fieldValues.faviconUrl}
+            disabled={isDisabled}
             pickerTrigger={
               canUpdateSiteSetting ? { handle: pickerHandle, id: 'faviconUrl' } : undefined
             }
@@ -291,6 +294,7 @@ export function GeneralPageContent({ siteSetting }: GeneralPageContentProps) {
         <ImageUpload
           size="lg"
           imageUrl={fieldValues.logoUrl}
+          disabled={isDisabled}
           pickerTrigger={
             canUpdateSiteSetting ? { handle: pickerHandle, id: 'logoUrl' } : undefined
           }
@@ -348,7 +352,7 @@ export function GeneralPageContent({ siteSetting }: GeneralPageContentProps) {
             <Button
               id={addOpeningHoursButtonId}
               onClick={handleAddOpeningHours}
-              disabled={openingHoursRowList.length >= OPENING_HOURS_COUNT_MAX}
+              disabled={isDisabled || openingHoursRowList.length >= OPENING_HOURS_COUNT_MAX}
               tone="brand"
               variant="text"
               leftSection={<LuPlus aria-hidden />}
@@ -404,6 +408,7 @@ export function GeneralPageContent({ siteSetting }: GeneralPageContentProps) {
                         id={generateRemoveButtonId(row.rowKey)}
                         aria-label={`Remove opening hours ${index + 1}`}
                         onClick={() => handleRemoveOpeningHours(row.rowKey)}
+                        disabled={isDisabled}
                         tone="danger"
                         variant="ghost"
                         size="icon"

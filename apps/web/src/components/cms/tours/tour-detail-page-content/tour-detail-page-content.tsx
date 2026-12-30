@@ -154,7 +154,7 @@ export function TourDetailPageContent({
   const [isPending, startTransition] = useTransition();
   const [formError, setFormError] = useState<string | null>(null);
 
-  const { fieldValues, fieldErrors, setFieldValue, validateAll } = useForm(
+  const { fieldValues, fieldErrors, setFieldValue, validateAll, reset } = useForm(
     {
       title: tour.title,
       slug: tour.slug,
@@ -220,6 +220,7 @@ export function TourDetailPageContent({
         return;
       }
 
+      startTransition(() => reset());
       showToast({ variant: 'success', description: 'Tour saved.' });
     });
   }
@@ -227,7 +228,7 @@ export function TourDetailPageContent({
   const canCreateTour = can(PERMISSION_ACTION.CREATE, PERMISSION_RESOURCE.TOUR);
   const canUpdateTour = can(PERMISSION_ACTION.UPDATE, PERMISSION_RESOURCE.TOUR);
   const canDeleteTour = can(PERMISSION_ACTION.DELETE, PERMISSION_RESOURCE.TOUR);
-  const isDisabled = !canUpdateTour;
+  const isDisabled = !canUpdateTour || isPending;
 
   return (
     <form className={styles.tour} onSubmit={handleSubmit} noValidate>
@@ -351,6 +352,7 @@ export function TourDetailPageContent({
       <AdditionalImagesSection
         imageUrls={fieldValues.additionalImageUrls}
         position={fieldValues.additionalImagesPosition}
+        disabled={isDisabled}
         generatePickerTrigger={
           canUpdateTour
             ? (imageIndex) => ({
@@ -382,6 +384,7 @@ export function TourDetailPageContent({
         videoUrlError={fieldErrors.videoUrl}
         thumbnailUrl={fieldValues.videoThumbnailUrl}
         position={fieldValues.videoPosition}
+        disabled={isDisabled}
         onVideoUrlChange={
           canUpdateTour ? (videoUrl) => setFieldValue('videoUrl', videoUrl) : undefined
         }

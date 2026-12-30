@@ -28,16 +28,11 @@ interface UploadFileItem {
 }
 
 interface MediaUploadProps {
-  isUploading: boolean;
   startUploadTransition: TransitionStartFunction;
   onUploadSuccess?: (uploadedMediaList: MediaResponse[]) => void;
 }
 
-export function MediaUpload({
-  isUploading,
-  startUploadTransition,
-  onUploadSuccess,
-}: MediaUploadProps) {
+export function MediaUpload({ startUploadTransition, onUploadSuccess }: MediaUploadProps) {
   const { showToast } = useToastContext();
   const [uploadFileList, setUploadFileList] = useState<UploadFileItem[]>([]);
   const previewUrlListRef = useRef<string[]>([]);
@@ -123,7 +118,6 @@ export function MediaUpload({
         accept={UPLOAD_ACCEPT}
         maxSizeBytes={UPLOAD_MAX_FILE_SIZE_BYTES}
         multiple
-        disabled={isUploading}
         hint="JPG, PNG, GIF or WebP, up to 5 MB"
       />
 

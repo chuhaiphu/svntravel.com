@@ -9,15 +9,12 @@ import styles from './article-category-tree-item.module.css';
 interface ArticleCategoryTreeItemProps {
   articleCategory: FlatTreeNode<TreeNode<ArticleCategoryResponse>>;
   isSelected: boolean;
-  // True while the category on screen is being saved.
-  isLocked: boolean;
   onSelect: (articleCategoryId: string) => void;
 }
 
 export function ArticleCategoryTreeItem({
   articleCategory,
   isSelected,
-  isLocked,
   onSelect,
 }: ArticleCategoryTreeItemProps) {
   return (
@@ -25,7 +22,6 @@ export function ArticleCategoryTreeItem({
       <button
         type="button"
         aria-current={isSelected || undefined}
-        disabled={isLocked}
         onClick={() => onSelect(articleCategory.id)}
         className={generateClassNames(styles.card, isSelected ? styles.selected : undefined)}
         style={{ marginInlineStart: `${articleCategory.depth}rem` }}

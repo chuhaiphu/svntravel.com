@@ -73,7 +73,7 @@ export function SeoPageContent({ siteSetting }: SeoPageContentProps) {
   const [isPending, startTransition] = useTransition();
   const [formError, setFormError] = useState<string | null>(null);
 
-  const { fieldValues, fieldErrors, setFieldValue, validateAll } = useForm(
+  const { fieldValues, fieldErrors, setFieldValue, validateAll, reset } = useForm(
     {
       siteName: siteSetting.siteName ?? '',
       seoTitle: siteSetting.seoTitle ?? '',
@@ -97,12 +97,13 @@ export function SeoPageContent({ siteSetting }: SeoPageContentProps) {
         return;
       }
 
+      startTransition(() => reset());
       showToast({ variant: 'success', description: 'SEO settings saved.' });
     });
   }
 
   const canUpdateSiteSetting = can(PERMISSION_ACTION.UPDATE, PERMISSION_RESOURCE.SITE_SETTING);
-  const isDisabled = !canUpdateSiteSetting;
+  const isDisabled = !canUpdateSiteSetting || isPending;
   const fieldClassNames = {
     wrapper: styles.field,
     input: styles.input,

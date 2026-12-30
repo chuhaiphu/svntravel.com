@@ -29,7 +29,7 @@ export function UploadMediaDialog({ renderTrigger }: UploadMediaDialogProps) {
         </Button>
       )}
     >
-      <MediaUpload isUploading={isUploading} startUploadTransition={startUploadTransition} />
+      <MediaUpload startUploadTransition={startUploadTransition} />
     </Dialog>
   );
 }

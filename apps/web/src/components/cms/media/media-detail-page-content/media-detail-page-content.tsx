@@ -64,7 +64,7 @@ export function MediaDetailPageContent({ media }: MediaDetailPageContentProps) {
   const [isPending, startTransition] = useTransition();
   const [formError, setFormError] = useState<string | null>(null);
 
-  const { fieldValues, fieldErrors, setFieldValue, validateAll } = useForm(
+  const { fieldValues, fieldErrors, setFieldValue, validateAll, reset } = useForm(
     { title: media.title ?? '', description: media.description ?? '' },
     validateMediaFields,
   );
@@ -84,6 +84,7 @@ export function MediaDetailPageContent({ media }: MediaDetailPageContentProps) {
         return;
       }
 
+      startTransition(() => reset());
       showToast({ variant: 'success', description: 'Image saved.' });
     });
   }
@@ -98,7 +99,7 @@ export function MediaDetailPageContent({ media }: MediaDetailPageContentProps) {
 
   const canUpdateMedia = can(PERMISSION_ACTION.UPDATE, PERMISSION_RESOURCE.MEDIA);
   const canDeleteMedia = can(PERMISSION_ACTION.DELETE, PERMISSION_RESOURCE.MEDIA);
-  const isDisabled = !canUpdateMedia;
+  const isDisabled = !canUpdateMedia || isPending;
   const fieldClassNames = {
     wrapper: styles.field,
     label: styles.label,
