@@ -15,6 +15,7 @@ import {
   SHARED_OPEN_GRAPH,
 } from '@/constants/site-setting-constants';
 import { formatRichTextExcerpt } from '@/utils/formatter/format-rich-text-excerpt';
+import { generateApiError } from '@/utils/generator/generate-api-error';
 
 const TOUR_CATEGORY_SLUG_PLACEHOLDER = '__placeholder__';
 
@@ -74,12 +75,12 @@ async function TourCategorySection({ params }: TourCategoryPageProps) {
     page: 1,
     limit: LOAD_MORE_PAGE_SIZE,
   });
+  if (!toursResponse.data) throw generateApiError(toursResponse);
 
   return (
     <TourCategoryPageContent
       tourCategory={tourCategoryResponse.data}
-      tourList={toursResponse.data?.items ?? []}
-      tourCount={toursResponse.data?.meta.total ?? 0}
+      tourPage={toursResponse.data}
     />
   );
 }

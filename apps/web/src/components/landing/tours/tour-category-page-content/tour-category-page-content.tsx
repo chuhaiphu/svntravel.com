@@ -1,5 +1,6 @@
 import {
   BLOCK_POSITION,
+  type PaginatedResponse,
   type TourCategoryResponse,
   type TourPublicResponse,
 } from '@svntravel/contract';
@@ -16,14 +17,12 @@ import styles from './tour-category-page-content.module.css';
 
 interface TourCategoryPageContentProps {
   tourCategory: TourCategoryResponse;
-  tourList: TourPublicResponse[];
-  tourCount: number;
+  tourPage: PaginatedResponse<TourPublicResponse>;
 }
 
 export function TourCategoryPageContent({
   tourCategory,
-  tourList,
-  tourCount,
+  tourPage,
 }: TourCategoryPageContentProps) {
   const { video, gallery } = tourCategory.additionalMedia;
   const isImageAtTop = gallery?.position === BLOCK_POSITION.TOP;
@@ -62,8 +61,10 @@ export function TourCategoryPageContent({
 
       <TourList
         tourCategoryId={tourCategory.id}
-        initialTourList={tourList.map(generateTourListItem)}
-        tourCount={tourCount}
+        initialTourPage={{
+          items: tourPage.items.map(generateTourListItem),
+          meta: tourPage.meta,
+        }}
       />
 
       {!isVideoAtTop && videoSection}

@@ -16,6 +16,7 @@ import {
   SHARED_OPEN_GRAPH,
 } from '@/constants/site-setting-constants';
 import { formatRichTextExcerpt } from '@/utils/formatter/format-rich-text-excerpt';
+import { generateApiError } from '@/utils/generator/generate-api-error';
 
 const BLOG_CATEGORY_SLUG_PLACEHOLDER = '__placeholder__';
 
@@ -76,13 +77,13 @@ async function BlogCategorySection({ params }: BlogCategoryPageProps) {
     page: 1,
     limit: LOAD_MORE_PAGE_SIZE,
   });
+  if (!blogsResponse.data) throw generateApiError(blogsResponse);
 
   return (
     <ArticleCategoryPageContent
       kind={ARTICLE_KIND.BLOG}
       articleCategory={blogCategoryResponse.data}
-      articleList={blogsResponse.data?.items ?? []}
-      articleCount={blogsResponse.data?.meta.total ?? 0}
+      articlePage={blogsResponse.data}
     />
   );
 }

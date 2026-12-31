@@ -1,6 +1,6 @@
 'use client';
 
-import type { Province } from '@svntravel/contract';
+import type { PaginatedResponse, Province } from '@svntravel/contract';
 
 import { Grid } from '@/components/landing/_shared/grid/grid';
 import { LoadMoreButton } from '@/components/landing/_shared/load-more-button/load-more-button';
@@ -13,21 +13,14 @@ import styles from './tour-list.module.css';
 interface TourListProps {
   tourCategoryId?: string;
   provinceList?: Province[];
-  initialTourList: TourListItem[];
-  tourCount: number;
+  initialTourPage: PaginatedResponse<TourListItem>;
 }
 
-export function TourList({
-  tourCategoryId,
-  provinceList,
-  initialTourList,
-  tourCount,
-}: TourListProps) {
+export function TourList({ tourCategoryId, provinceList, initialTourPage }: TourListProps) {
   const { itemList, hasMore, isFetchingMore, fetchMore } = useIncrementalFetch({
     apiPath: '/api/tours',
     filter: { tourCategoryId, provinces: provinceList },
-    initialItemList: initialTourList,
-    initialTotal: tourCount,
+    initialPage: initialTourPage,
   });
 
   if (itemList.length === 0) return <p className={styles.empty}>No tours yet.</p>;

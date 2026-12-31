@@ -1,4 +1,9 @@
-import type { Province, TourCategoryResponse, TourPublicResponse } from '@svntravel/contract';
+import type {
+  PaginatedResponse,
+  Province,
+  TourCategoryResponse,
+  TourPublicResponse,
+} from '@svntravel/contract';
 
 import { CategoryNav } from '@/components/landing/_shared/category-nav/category-nav';
 import { Container } from '@/components/landing/_shared/container/container';
@@ -14,15 +19,13 @@ import { ToursRegion } from './tours-region/tours-region';
 interface ToursPageContentProps {
   tourCategoryList: TourCategoryResponse[];
   provinceList: Province[];
-  tourList: TourPublicResponse[];
-  tourCount: number;
+  tourPage: PaginatedResponse<TourPublicResponse>;
 }
 
 export function ToursPageContent({
   tourCategoryList,
   provinceList,
-  tourList,
-  tourCount,
+  tourPage,
 }: ToursPageContentProps) {
   const topLevelTourCategoryList = tourCategoryList.filter(
     (tourCategory) => tourCategory.parentId === null,
@@ -51,8 +54,10 @@ export function ToursPageContent({
         <TourList
           key={provinceList.join(',')}
           provinceList={provinceList}
-          initialTourList={tourList.map(generateTourListItem)}
-          tourCount={tourCount}
+          initialTourPage={{
+            items: tourPage.items.map(generateTourListItem),
+            meta: tourPage.meta,
+          }}
         />
       </ToursRegion>
     </Container>

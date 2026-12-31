@@ -1,6 +1,6 @@
 'use client';
 
-import type { ArticleKind } from '@svntravel/contract';
+import type { ArticleKind, PaginatedResponse } from '@svntravel/contract';
 
 import { Grid } from '@/components/landing/_shared/grid/grid';
 import { LoadMoreButton } from '@/components/landing/_shared/load-more-button/load-more-button';
@@ -14,21 +14,14 @@ import styles from './article-list.module.css';
 interface ArticleListProps {
   kind: ArticleKind;
   articleCategoryId?: string;
-  initialArticleList: ArticleListItem[];
-  articleCount: number;
+  initialArticlePage: PaginatedResponse<ArticleListItem>;
 }
 
-export function ArticleList({
-  kind,
-  articleCategoryId,
-  initialArticleList,
-  articleCount,
-}: ArticleListProps) {
+export function ArticleList({ kind, articleCategoryId, initialArticlePage }: ArticleListProps) {
   const { itemList, hasMore, isFetchingMore, fetchMore } = useIncrementalFetch({
     apiPath: '/api/articles',
     filter: { kind, articleCategoryId },
-    initialItemList: initialArticleList,
-    initialTotal: articleCount,
+    initialPage: initialArticlePage,
   });
   const kindLabel = ArticleKindPluralDisplay[kind].toLowerCase();
 

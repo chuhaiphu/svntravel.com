@@ -3,6 +3,7 @@ import {
   type ArticleCategoryResponse,
   type ArticleKind,
   type ArticlePublicResponse,
+  type PaginatedResponse,
 } from '@svntravel/contract';
 
 import { AdditionalImageCarousel } from '@/components/landing/_shared/additional-image-carousel/additional-image-carousel';
@@ -18,15 +19,13 @@ import styles from './article-category-page-content.module.css';
 interface ArticleCategoryPageContentProps {
   kind: ArticleKind;
   articleCategory: ArticleCategoryResponse;
-  articleList: ArticlePublicResponse[];
-  articleCount: number;
+  articlePage: PaginatedResponse<ArticlePublicResponse>;
 }
 
 export function ArticleCategoryPageContent({
   kind,
   articleCategory,
-  articleList,
-  articleCount,
+  articlePage,
 }: ArticleCategoryPageContentProps) {
   const { video, gallery } = articleCategory.additionalMedia;
   const isImageAtTop = gallery?.position === BLOCK_POSITION.TOP;
@@ -66,8 +65,10 @@ export function ArticleCategoryPageContent({
       <ArticleList
         kind={kind}
         articleCategoryId={articleCategory.id}
-        initialArticleList={articleList.map(generateArticleListItem)}
-        articleCount={articleCount}
+        initialArticlePage={{
+          items: articlePage.items.map(generateArticleListItem),
+          meta: articlePage.meta,
+        }}
       />
 
       {!isVideoAtTop && videoSection}

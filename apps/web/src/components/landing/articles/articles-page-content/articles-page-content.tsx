@@ -2,6 +2,7 @@ import type {
   ArticleCategoryResponse,
   ArticleKind,
   ArticlePublicResponse,
+  PaginatedResponse,
 } from '@svntravel/contract';
 
 import { CategoryNav } from '@/components/landing/_shared/category-nav/category-nav';
@@ -20,15 +21,13 @@ import styles from './articles-page-content.module.css';
 interface ArticlesPageContentProps {
   kind: ArticleKind;
   articleCategoryList: ArticleCategoryResponse[];
-  articleList: ArticlePublicResponse[];
-  articleCount: number;
+  articlePage: PaginatedResponse<ArticlePublicResponse>;
 }
 
 export function ArticlesPageContent({
   kind,
   articleCategoryList,
-  articleList,
-  articleCount,
+  articlePage,
 }: ArticlesPageContentProps) {
   const topLevelArticleCategoryList = articleCategoryList.filter(
     (articleCategory) => articleCategory.parentId === null,
@@ -47,8 +46,10 @@ export function ArticlesPageContent({
 
       <ArticleList
         kind={kind}
-        initialArticleList={articleList.map(generateArticleListItem)}
-        articleCount={articleCount}
+        initialArticlePage={{
+          items: articlePage.items.map(generateArticleListItem),
+          meta: articlePage.meta,
+        }}
       />
     </Container>
   );

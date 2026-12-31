@@ -7,6 +7,7 @@ import { CategoryPageSkeleton } from '@/components/landing/_shared/category-page
 import { ToursPageContent } from '@/components/landing/tours/tours-page-content/tours-page-content';
 import { LOAD_MORE_PAGE_SIZE } from '@/constants/filter-constants';
 import { SHARED_OPEN_GRAPH } from '@/constants/site-setting-constants';
+import { generateApiError } from '@/utils/generator/generate-api-error';
 import { parseProvinceList } from '@/utils/parser/parse-province-list';
 
 export const metadata: Metadata = {
@@ -35,13 +36,13 @@ async function ToursSection({ searchParams }: ToursPageProps) {
     getTourCategoriesApiPublic(),
     getToursApiPublic({ provinces: provinceList, page: 1, limit: LOAD_MORE_PAGE_SIZE }),
   ]);
+  if (!toursResponse.data) throw generateApiError(toursResponse);
 
   return (
     <ToursPageContent
       tourCategoryList={tourCategoriesResponse.data ?? []}
       provinceList={provinceList}
-      tourList={toursResponse.data?.items ?? []}
-      tourCount={toursResponse.data?.meta.total ?? 0}
+      tourPage={toursResponse.data}
     />
   );
 }
