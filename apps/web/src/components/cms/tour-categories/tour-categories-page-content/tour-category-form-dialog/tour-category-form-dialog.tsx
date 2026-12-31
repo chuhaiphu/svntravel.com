@@ -3,7 +3,7 @@
 import type { CreateTourCategoryRequest, TourCategoryResponse } from '@svntravel/contract';
 import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
-import { useState, useTransition, type ReactElement } from 'react';
+import { useState, useTransition } from 'react';
 import { LuPlus } from 'react-icons/lu';
 
 import { createTourCategoryActionPrivate } from '@/actions/tour-category-actions';
@@ -20,21 +20,22 @@ import {
 
 interface TourCategoryFormDialogProps {
   flatTourCategoryList: FlatTreeNode<TreeNode<TourCategoryResponse>>[];
-  renderTrigger: () => ReactElement;
+  open: boolean;
+  onOpenChange: (isOpen: boolean) => void;
 }
 
 export function TourCategoryFormDialog({
   flatTourCategoryList,
-  renderTrigger,
+  open,
+  onOpenChange,
 }: TourCategoryFormDialogProps) {
   const router = useRouter();
   const { showToast } = useToastContext();
-  const [isOpen, setIsOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [formError, setFormError] = useState<string | null>(null);
 
   function handleOpenChange(isNextOpen: boolean) {
-    setIsOpen(isNextOpen);
+    onOpenChange(isNextOpen);
     if (!isNextOpen) setFormError(null);
   }
 
@@ -59,11 +60,10 @@ export function TourCategoryFormDialog({
 
   return (
     <Dialog
-      open={isOpen}
+      open={open}
       onOpenChange={handleOpenChange}
       isLocked={isPending}
       renderHeader={() => <DialogHeader icon={LuPlus} title="New tour category" />}
-      renderTrigger={renderTrigger}
       renderFooter={() => (
         <>
           <Button onClick={() => handleOpenChange(false)} disabled={isPending}>

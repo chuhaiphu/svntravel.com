@@ -16,7 +16,7 @@ import {
 import { PERMISSION_ACTION, PERMISSION_RESOURCE } from '@svntravel/permission';
 import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
-import { useRef, useState, useTransition, type SubmitEvent } from 'react';
+import { useState, useTransition, type SubmitEvent } from 'react';
 import { LuPlus, LuSave, LuTrash2 } from 'react-icons/lu';
 
 import {
@@ -24,18 +24,14 @@ import {
   updateTourActionPrivate,
 } from '@/actions/tour-actions';
 import { AdditionalImagesSection } from '@/components/cms/_shared/additional-images-section/additional-images-section';
-import { MediaPickerFormDialog } from '@/components/cms/_shared/media-picker-form-dialog/media-picker-form-dialog';
 import { ProvinceSection } from '@/components/cms/_shared/province-section/province-section';
 import { SeoPreviewSection } from '@/components/cms/_shared/seo-preview-section/seo-preview-section';
-import type { TextEditorHandle } from '@/components/cms/_shared/text-editor/text-editor';
 import { VideoEditorSection } from '@/components/cms/_shared/video-editor-section/video-editor-section';
 import { DeleteTourDialog } from '@/components/cms/tours/delete-tour-dialog/delete-tour-dialog';
 import { TourFormDialog } from '@/components/cms/tours/tour-form-dialog/tour-form-dialog';
 import { Button } from '@/components/primitive/button/button';
-import { createDialogHandle } from '@/components/primitive/dialog/dialog';
 import { SITE_BASE_URL } from '@/constants/app-constants';
 import { useForm, type FieldErrors, type FormValidator } from '@/hooks/use-form';
-import type { MediaPickerItem } from '@/interfaces/media-interfaces';
 import { useCurrentActorContext } from '@/providers/cms/current-actor-provider';
 import { useToastContext } from '@/providers/toast-provider';
 import { generateAdditionalMedia } from '@/utils/generator/generate-additional-media';
@@ -45,17 +41,6 @@ import { generateAdditionalMediaFieldValues } from '@/utils/generator/generate-a
 import { TourContentSection } from './tour-content-section/tour-content-section';
 import styles from './tour-detail-page-content.module.css';
 import { TourInfoSection } from './tour-info-section/tour-info-section';
-
-const ADDITIONAL_IMAGE_TRIGGER_ID_PREFIX = 'additionalImageUrls-';
-const CONTENT_TRIGGER_ID = 'content';
-
-const generateAdditionalImageIndex = (triggerId: string | null) =>
-  triggerId?.startsWith(ADDITIONAL_IMAGE_TRIGGER_ID_PREFIX)
-    ? Number(triggerId.slice(ADDITIONAL_IMAGE_TRIGGER_ID_PREFIX.length))
-    : null;
-
-const generateAdditionalImageTriggerId = (imageIndex: number) =>
-  `${ADDITIONAL_IMAGE_TRIGGER_ID_PREFIX}${imageIndex}`;
 
 type TourFieldValues = {
   title: string;
@@ -147,10 +132,6 @@ export function TourDetailPageContent({
   const router = useRouter();
   const { can } = useCurrentActorContext();
   const { showToast } = useToastContext();
-  const [pickerHandle] = useState(createDialogHandle);
-  const [isPickerOpen, setIsPickerOpen] = useState(false);
-  const [pickerTriggerId, setPickerTriggerId] = useState<string | null>(null);
-  const contentEditorRef = useRef<TextEditorHandle>(null);
   const [isPending, startTransition] = useTransition();
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -173,29 +154,8 @@ export function TourDetailPageContent({
     },
     validateTourFields,
   );
-
-  function handleImagePickerOpen(triggerId: string) {
-    setPickerTriggerId(triggerId);
-    setIsPickerOpen(true);
-  }
-
-  function handleMediaSelect(media: MediaPickerItem) {
-    const imageIndex = generateAdditionalImageIndex(pickerTriggerId);
-
-    if (pickerTriggerId === 'mainImageUrl' || pickerTriggerId === 'videoThumbnailUrl') {
-      setFieldValue(pickerTriggerId, media.url);
-    } else if (pickerTriggerId === CONTENT_TRIGGER_ID) {
-      contentEditorRef.current?.selectImage(media);
-    } else if (imageIndex !== null) {
-      const imageUrls = fieldValues.additionalImageUrls;
-      setFieldValue(
-        'additionalImageUrls',
-        imageIndex < imageUrls.length
-          ? imageUrls.map((imageUrl, index) => (index === imageIndex ? media.url : imageUrl))
-          : [...imageUrls, media.url],
-      );
-    }
-  }
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -235,26 +195,37 @@ export function TourDetailPageContent({
       {(canDeleteTour || canUpdateTour || canCreateTour) && (
         <div className={styles.actions}>
           {canCreateTour && (
-            <TourFormDialog
-              renderTrigger={() => (
-                <Button tone="brand" variant="solid" leftSection={<LuPlus aria-hidden />}>
-                  Add new
-                </Button>
-              )}
-            />
+            <>
+              <Button
+                tone="brand"
+                variant="solid"
+                leftSection={<LuPlus aria-hidden />}
+                onClick={() => setIsCreateOpen(true)}
+              >
+                Add new
+              </Button>
+              <TourFormDialog open={isCreateOpen} onOpenChange={setIsCreateOpen} />
+            </>
           )}
 
           <div className={styles.group}>
             {canDeleteTour && (
-              <DeleteTourDialog
-                tour={tour}
-                onDeleted={() => router.replace('/tours' as Route)}
-                renderTrigger={() => (
-                  <Button tone="danger" variant="solid" leftSection={<LuTrash2 aria-hidden />}>
-                    Delete
-                  </Button>
-                )}
-              />
+              <>
+                <Button
+                  tone="danger"
+                  variant="solid"
+                  leftSection={<LuTrash2 aria-hidden />}
+                  onClick={() => setIsDeleteOpen(true)}
+                >
+                  Delete
+                </Button>
+                <DeleteTourDialog
+                  tour={tour}
+                  onDeleted={() => router.replace('/tours' as Route)}
+                  open={isDeleteOpen}
+                  onOpenChange={setIsDeleteOpen}
+                />
+              </>
             )}
 
             {canUpdateTour && (
@@ -320,12 +291,6 @@ export function TourDetailPageContent({
         onAdultPriceChange={(adultPrice) => setFieldValue('adultPrice', adultPrice)}
         onDiscountPriceChange={(discountPrice) => setFieldValue('discountPrice', discountPrice)}
         onChildPriceChange={(childPrice) => setFieldValue('childPrice', childPrice)}
-        mainImagePickerTrigger={
-          canUpdateTour ? { handle: pickerHandle, id: 'mainImageUrl' } : undefined
-        }
-        onMainImagePickerOpen={
-          canUpdateTour ? () => handleImagePickerOpen('mainImageUrl') : undefined
-        }
         onMainImageChange={
           canUpdateTour ? (imageUrl) => setFieldValue('mainImageUrl', imageUrl) : undefined
         }
@@ -335,11 +300,7 @@ export function TourDetailPageContent({
         defaultContent={tour.content}
         contentError={fieldErrors.content}
         disabled={isDisabled}
-        editorRef={contentEditorRef}
         onContentChange={(content) => setFieldValue('content', content)}
-        onImagePickerOpen={
-          canUpdateTour ? () => handleImagePickerOpen(CONTENT_TRIGGER_ID) : undefined
-        }
       />
 
       <ProvinceSection
@@ -353,20 +314,6 @@ export function TourDetailPageContent({
         imageUrls={fieldValues.additionalImageUrls}
         position={fieldValues.additionalImagesPosition}
         disabled={isDisabled}
-        generatePickerTrigger={
-          canUpdateTour
-            ? (imageIndex) => ({
-                handle: pickerHandle,
-                id: generateAdditionalImageTriggerId(imageIndex),
-              })
-            : undefined
-        }
-        onImagePickerOpen={
-          canUpdateTour
-            ? (imageIndex) =>
-                handleImagePickerOpen(generateAdditionalImageTriggerId(imageIndex))
-            : undefined
-        }
         onImagesChange={
           canUpdateTour
             ? (imageUrls) => setFieldValue('additionalImageUrls', imageUrls)
@@ -388,12 +335,6 @@ export function TourDetailPageContent({
         onVideoUrlChange={
           canUpdateTour ? (videoUrl) => setFieldValue('videoUrl', videoUrl) : undefined
         }
-        thumbnailPickerTrigger={
-          canUpdateTour ? { handle: pickerHandle, id: 'videoThumbnailUrl' } : undefined
-        }
-        onThumbnailPickerOpen={
-          canUpdateTour ? () => handleImagePickerOpen('videoThumbnailUrl') : undefined
-        }
         onThumbnailChange={
           canUpdateTour
             ? (thumbnailUrl) => setFieldValue('videoThumbnailUrl', thumbnailUrl)
@@ -408,17 +349,6 @@ export function TourDetailPageContent({
         title={fieldValues.title}
         content={fieldValues.content}
         url={`${SITE_BASE_URL}/tours/${fieldValues.slug}`}
-      />
-
-      <MediaPickerFormDialog
-        handle={pickerHandle}
-        triggerId={pickerTriggerId}
-        open={isPickerOpen}
-        onOpenChange={(isOpen, triggerId) => {
-          setPickerTriggerId(triggerId);
-          setIsPickerOpen(isOpen);
-        }}
-        onSelect={handleMediaSelect}
       />
     </form>
   );

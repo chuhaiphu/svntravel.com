@@ -1,7 +1,7 @@
 'use client';
 
 import { Drawer } from '@base-ui/react/drawer';
-import type { ReactElement, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { LuX } from 'react-icons/lu';
 
 import { generateClassNames } from '@/utils/generator/generate-class-names';
@@ -27,7 +27,6 @@ type SideDrawerProps = SideDrawerHeading & {
   side: SideDrawerSide;
   open: boolean;
   onOpenChange: (open: boolean, eventDetails: Drawer.Root.ChangeEventDetails) => void;
-  renderTrigger: () => ReactElement;
   closeLabel: string;
   classNames?: SideDrawerClassNames;
   children: ReactNode;
@@ -39,15 +38,12 @@ export function SideDrawer({
   onOpenChange,
   title,
   renderHeader,
-  renderTrigger,
   closeLabel,
   classNames,
   children,
 }: SideDrawerProps) {
   return (
     <Drawer.Root open={open} onOpenChange={onOpenChange} swipeDirection={side}>
-      <Drawer.Trigger render={renderTrigger()} />
-
       <Drawer.Portal>
         <Drawer.Backdrop
           className={generateClassNames(classNames?.backdrop, styles.backdrop)}

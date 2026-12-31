@@ -5,6 +5,7 @@ import { PERMISSION_ACTION, PERMISSION_RESOURCE } from '@svntravel/permission';
 import type { Route } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useState } from 'react';
 import { LuPlus } from 'react-icons/lu';
 
 import { Button } from '@/components/primitive/button/button';
@@ -40,6 +41,7 @@ interface MediaPageContentProps {
 export function MediaPageContent({ mediaPage, sortBy }: MediaPageContentProps) {
   const { can } = useCurrentActorContext();
   const { param, isPending, setSearch, setPage, setLimit, setFilter } = useCollectionParam();
+  const [isUploadOpen, setIsUploadOpen] = useState(false);
 
   const { items: mediaList, meta } = mediaPage;
   const hasNarrowingFilter = Boolean(param.search);
@@ -49,13 +51,17 @@ export function MediaPageContent({ mediaPage, sortBy }: MediaPageContentProps) {
       <div className={styles.toolbar}>
         <div className={styles.actions}>
           {can(PERMISSION_ACTION.CREATE, PERMISSION_RESOURCE.MEDIA) && (
-            <UploadMediaDialog
-              renderTrigger={() => (
-                <Button tone="brand" variant="solid" leftSection={<LuPlus aria-hidden />}>
-                  Add new
-                </Button>
-              )}
-            />
+            <>
+              <Button
+                tone="brand"
+                variant="solid"
+                leftSection={<LuPlus aria-hidden />}
+                onClick={() => setIsUploadOpen(true)}
+              >
+                Add new
+              </Button>
+              <UploadMediaDialog open={isUploadOpen} onOpenChange={setIsUploadOpen} />
+            </>
           )}
         </div>
 

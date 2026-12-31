@@ -47,6 +47,8 @@ export function ArticleCategoriesPageContent({
     articleCategoryId: string;
     message: string;
   } | null>(null);
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
   const kindLabel = ArticleKindDisplay[kind];
   const kindLower = kindLabel.toLowerCase();
@@ -107,28 +109,42 @@ export function ArticleCategoriesPageContent({
       {hasActions && (
         <div className={styles.actions}>
           {canCreateArticle && (
-            <ArticleCategoryFormDialog
-              kind={kind}
-              flatArticleCategoryList={flatArticleCategoryList}
-              renderTrigger={() => (
-                <Button tone="brand" variant="solid" leftSection={<LuPlus aria-hidden />}>
-                  Add new
-                </Button>
-              )}
-            />
+            <>
+              <Button
+                tone="brand"
+                variant="solid"
+                leftSection={<LuPlus aria-hidden />}
+                onClick={() => setIsCreateOpen(true)}
+              >
+                Add new
+              </Button>
+              <ArticleCategoryFormDialog
+                kind={kind}
+                flatArticleCategoryList={flatArticleCategoryList}
+                open={isCreateOpen}
+                onOpenChange={setIsCreateOpen}
+              />
+            </>
           )}
 
           <div className={styles.group}>
             {selectedArticleCategory && canDeleteArticle && (
-              <DeleteArticleCategoryDialog
-                kind={kind}
-                articleCategory={selectedArticleCategory}
-                renderTrigger={() => (
-                  <Button tone="danger" variant="solid" leftSection={<LuTrash2 aria-hidden />}>
-                    Delete
-                  </Button>
-                )}
-              />
+              <>
+                <Button
+                  tone="danger"
+                  variant="solid"
+                  leftSection={<LuTrash2 aria-hidden />}
+                  onClick={() => setIsDeleteOpen(true)}
+                >
+                  Delete
+                </Button>
+                <DeleteArticleCategoryDialog
+                  kind={kind}
+                  articleCategory={selectedArticleCategory}
+                  open={isDeleteOpen}
+                  onOpenChange={setIsDeleteOpen}
+                />
+              </>
             )}
 
             {selectedArticleCategory && canUpdateArticle && (

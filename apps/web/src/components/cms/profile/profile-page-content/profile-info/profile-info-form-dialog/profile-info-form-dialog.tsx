@@ -16,16 +16,21 @@ import {
 
 interface ProfileInfoFormDialogProps {
   actor: CurrentActorResponse;
+  open: boolean;
+  onOpenChange: (isOpen: boolean) => void;
 }
 
-export function ProfileInfoFormDialog({ actor }: ProfileInfoFormDialogProps) {
+export function ProfileInfoFormDialog({
+  actor,
+  open,
+  onOpenChange,
+}: ProfileInfoFormDialogProps) {
   const { showToast } = useToastContext();
-  const [isOpen, setIsOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [formError, setFormError] = useState<string | null>(null);
 
   function handleOpenChange(isNextOpen: boolean) {
-    setIsOpen(isNextOpen);
+    onOpenChange(isNextOpen);
     if (!isNextOpen) setFormError(null);
   }
 
@@ -44,15 +49,10 @@ export function ProfileInfoFormDialog({ actor }: ProfileInfoFormDialogProps) {
 
   return (
     <Dialog
-      open={isOpen}
+      open={open}
       isLocked={isPending}
       onOpenChange={handleOpenChange}
       renderHeader={() => <DialogHeader icon={FiEdit} title="Edit personal info" />}
-      renderTrigger={() => (
-        <Button size="sm" leftSection={<FiEdit aria-hidden />}>
-          Edit
-        </Button>
-      )}
       renderFooter={() => (
         <>
           <Button type="button" disabled={isPending} onClick={() => handleOpenChange(false)}>

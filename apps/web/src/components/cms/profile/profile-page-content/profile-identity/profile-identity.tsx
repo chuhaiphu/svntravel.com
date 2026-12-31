@@ -1,13 +1,11 @@
 'use client';
 
 import { ACTOR_KIND, type CurrentActorResponse } from '@svntravel/contract';
-import { useState, useTransition } from 'react';
+import { useTransition } from 'react';
 
 import { updateProfileActionPrivate } from '@/actions/auth-actions';
 import { ImageUpload } from '@/components/cms/_shared/image-upload/image-upload';
-import { MediaPickerFormDialog } from '@/components/cms/_shared/media-picker-form-dialog/media-picker-form-dialog';
 import { Badge } from '@/components/primitive/badge/badge';
-import { createDialogHandle } from '@/components/primitive/dialog/dialog';
 import { UserStatusBadgeTone, UserStatusDisplay } from '@/constants/user-constants';
 import { useToastContext } from '@/providers/toast-provider';
 import { formatDate } from '@/utils/formatter/format-date';
@@ -19,19 +17,11 @@ interface ProfileIdentityProps {
 }
 
 export function ProfileIdentity({ actor }: ProfileIdentityProps) {
-  const [pickerHandle] = useState(createDialogHandle);
-  const [isPickerOpen, setIsPickerOpen] = useState(false);
-  const [pickerTriggerId, setPickerTriggerId] = useState<string | null>(null);
   const { showToast } = useToastContext();
   const [isPending, startTransition] = useTransition();
 
   const isUser = actor.kind === ACTOR_KIND.USER;
   const displayName = actor.fullName ?? actor.email;
-
-  function handleImagePickerOpen(triggerId: string) {
-    setPickerTriggerId(triggerId);
-    setIsPickerOpen(true);
-  }
 
   function updateAvatar(avatarUrl: string | null, successMessage: string) {
     startTransition(async () => {
@@ -51,8 +41,7 @@ export function ProfileIdentity({ actor }: ProfileIdentityProps) {
         imageUrl={isUser ? actor.avatarUrl : null}
         name={displayName}
         isLoading={isPending}
-        pickerTrigger={isUser ? { handle: pickerHandle, id: 'avatarUrl' } : undefined}
-        onImagePickerOpen={isUser ? () => handleImagePickerOpen('avatarUrl') : undefined}
+        onSelect={isUser ? (media) => updateAvatar(media.url, 'Avatar updated.') : undefined}
         onRemoveFile={isUser ? () => updateAvatar(null, 'Avatar removed.') : undefined}
       />
 
@@ -80,17 +69,6 @@ export function ProfileIdentity({ actor }: ProfileIdentityProps) {
 
         <p className={styles.joined}>Created {formatDate(actor.createdAt)}</p>
       </div>
-
-      <MediaPickerFormDialog
-        handle={pickerHandle}
-        triggerId={pickerTriggerId}
-        open={isPickerOpen}
-        onOpenChange={(isOpen, triggerId) => {
-          setPickerTriggerId(triggerId);
-          setIsPickerOpen(isOpen);
-        }}
-        onSelect={(media) => updateAvatar(media.url, 'Avatar updated.')}
-      />
     </div>
   );
 }

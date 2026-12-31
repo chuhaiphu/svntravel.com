@@ -106,86 +106,94 @@ export function SiteSearch() {
   );
 
   return (
-    <Dialog.Root open={isOpen} onOpenChange={handleOpenChange}>
-      <Dialog.Trigger aria-label="Search" className={styles.trigger}>
+    <>
+      <button
+        type="button"
+        aria-label="Search"
+        className={styles.trigger}
+        onClick={() => handleOpenChange(true)}
+      >
         <LuSearch className={styles.triggerIcon} aria-hidden />
-      </Dialog.Trigger>
-      <Dialog.Portal>
-        <Dialog.Backdrop className={styles.backdrop} />
-        <Dialog.Viewport className={styles.viewport}>
-          <Dialog.Popup aria-label="Search" className={styles.popup}>
-            <Autocomplete.Root
-              open
-              inline
-              items={groupList}
-              filter={null}
-              value={searchTerm}
-              onValueChange={handleSearchTermChange}
-              itemToStringValue={(item: SiteSearchItem) => item.title}
-              autoHighlight="always"
-              keepHighlight
-            >
-              <div className={styles.head}>
-                <div className={styles.field}>
-                  <Autocomplete.Input
-                    aria-label="Search pages, tours and blogs"
-                    placeholder="Search pages, tours and blogs"
-                    className={styles.input}
-                  />
-                  <LuSearch className={styles.fieldIcon} aria-hidden />
+      </button>
+
+      <Dialog.Root open={isOpen} onOpenChange={handleOpenChange}>
+        <Dialog.Portal>
+          <Dialog.Backdrop className={styles.backdrop} />
+          <Dialog.Viewport className={styles.viewport}>
+            <Dialog.Popup aria-label="Search" className={styles.popup}>
+              <Autocomplete.Root
+                open
+                inline
+                items={groupList}
+                filter={null}
+                value={searchTerm}
+                onValueChange={handleSearchTermChange}
+                itemToStringValue={(item: SiteSearchItem) => item.title}
+                autoHighlight="always"
+                keepHighlight
+              >
+                <div className={styles.head}>
+                  <div className={styles.field}>
+                    <Autocomplete.Input
+                      aria-label="Search pages, tours and blogs"
+                      placeholder="Search pages, tours and blogs"
+                      className={styles.input}
+                    />
+                    <LuSearch className={styles.fieldIcon} aria-hidden />
+                  </div>
+                  <Dialog.Close aria-label="Close search" className={styles.close}>
+                    <LuX className={styles.closeIcon} aria-hidden />
+                  </Dialog.Close>
                 </div>
-                <Dialog.Close aria-label="Close search" className={styles.close}>
-                  <LuX className={styles.closeIcon} aria-hidden />
-                </Dialog.Close>
-              </div>
 
-              <div aria-busy={isLoading} className={styles.body}>
-                <Autocomplete.Status>
-                  {statusMessage && <p className={styles.status}>{statusMessage}</p>}
-                </Autocomplete.Status>
+                <div aria-busy={isLoading} className={styles.body}>
+                  <Autocomplete.Status>
+                    {statusMessage && <p className={styles.status}>{statusMessage}</p>}
+                  </Autocomplete.Status>
 
-                {/* Without results there is nothing to cover, so the loader stands alone. */}
-                {isLoading && !hasResult && <div className={styles.loading}>{loader}</div>}
+                  {/* Without results there is nothing to cover, so the loader stands alone. */}
+                  {isLoading && !hasResult && <div className={styles.loading}>{loader}</div>}
 
-                <LoadingRegion
-                  isLoading={isLoading && hasResult}
-                  loader={loader}
-                  classNames={{ overlay: styles.overlay }}
-                >
-                  <Autocomplete.List className={styles.list}>
-                    {(group: SiteSearchGroup) => (
-                      <Autocomplete.Group key={group.value} items={group.items}>
-                        <Autocomplete.GroupLabel className={styles.groupLabel}>
-                          {group.value}
-                        </Autocomplete.GroupLabel>
-                        <Autocomplete.Collection>
-                          {(item: SiteSearchItem) => (
-                            <Autocomplete.Item
-                              key={item.id}
-                              value={item}
-                              disabled={isLoading}
-                              render={
-                                <Link
-                                  href={item.href as Route}
-                                  tabIndex={-1}
-                                  onNavigate={() => handleOpenChange(false)}
-                                />
-                              }
-                              className={styles.item}
-                            >
-                              {item.title}
-                            </Autocomplete.Item>
-                          )}
-                        </Autocomplete.Collection>
-                      </Autocomplete.Group>
-                    )}
-                  </Autocomplete.List>
-                </LoadingRegion>
-              </div>
-            </Autocomplete.Root>
-          </Dialog.Popup>
-        </Dialog.Viewport>
-      </Dialog.Portal>
-    </Dialog.Root>
+                  <LoadingRegion
+                    isLoading={isLoading && hasResult}
+                    loader={loader}
+                    classNames={{ overlay: styles.overlay }}
+                  >
+                    <Autocomplete.List className={styles.list}>
+                      {(group: SiteSearchGroup) => (
+                        <Autocomplete.Group key={group.value} items={group.items}>
+                          <Autocomplete.GroupLabel className={styles.groupLabel}>
+                            {group.value}
+                          </Autocomplete.GroupLabel>
+                          <Autocomplete.Collection>
+                            {(item: SiteSearchItem) => (
+                              <Autocomplete.Item
+                                key={item.id}
+                                value={item}
+                                disabled={isLoading}
+                                render={
+                                  <Link
+                                    href={item.href as Route}
+                                    tabIndex={-1}
+                                    onNavigate={() => handleOpenChange(false)}
+                                  />
+                                }
+                                className={styles.item}
+                              >
+                                {item.title}
+                              </Autocomplete.Item>
+                            )}
+                          </Autocomplete.Collection>
+                        </Autocomplete.Group>
+                      )}
+                    </Autocomplete.List>
+                  </LoadingRegion>
+                </div>
+              </Autocomplete.Root>
+            </Dialog.Popup>
+          </Dialog.Viewport>
+        </Dialog.Portal>
+      </Dialog.Root>
+    </>
   );
 }

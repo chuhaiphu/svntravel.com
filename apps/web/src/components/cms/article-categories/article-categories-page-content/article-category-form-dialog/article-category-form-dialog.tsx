@@ -7,7 +7,7 @@ import type {
 } from '@svntravel/contract';
 import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
-import { useState, useTransition, type ReactElement } from 'react';
+import { useState, useTransition } from 'react';
 import { LuPlus } from 'react-icons/lu';
 
 import { createArticleCategoryActionPrivate } from '@/actions/article-category-actions';
@@ -29,17 +29,18 @@ import {
 interface ArticleCategoryFormDialogProps {
   kind: ArticleKind;
   flatArticleCategoryList: FlatTreeNode<TreeNode<ArticleCategoryResponse>>[];
-  renderTrigger: () => ReactElement;
+  open: boolean;
+  onOpenChange: (isOpen: boolean) => void;
 }
 
 export function ArticleCategoryFormDialog({
   kind,
   flatArticleCategoryList,
-  renderTrigger,
+  open,
+  onOpenChange,
 }: ArticleCategoryFormDialogProps) {
   const router = useRouter();
   const { showToast } = useToastContext();
-  const [isOpen, setIsOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -47,7 +48,7 @@ export function ArticleCategoryFormDialog({
   const kindLower = kindLabel.toLowerCase();
 
   function handleOpenChange(isNextOpen: boolean) {
-    setIsOpen(isNextOpen);
+    onOpenChange(isNextOpen);
     if (!isNextOpen) setFormError(null);
   }
 
@@ -74,11 +75,10 @@ export function ArticleCategoryFormDialog({
 
   return (
     <Dialog
-      open={isOpen}
+      open={open}
       isLocked={isPending}
       onOpenChange={handleOpenChange}
       renderHeader={() => <DialogHeader icon={LuPlus} title={`New ${kindLower} category`} />}
-      renderTrigger={renderTrigger}
       renderFooter={() => (
         <>
           <Button onClick={() => handleOpenChange(false)} disabled={isPending}>

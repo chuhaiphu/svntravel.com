@@ -17,7 +17,7 @@ import {
 import { PERMISSION_ACTION } from '@svntravel/permission';
 import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
-import { useRef, useState, useTransition, type SubmitEvent } from 'react';
+import { useState, useTransition, type SubmitEvent } from 'react';
 import { LuPlus, LuSave, LuTrash2 } from 'react-icons/lu';
 
 import {
@@ -25,15 +25,12 @@ import {
   updateArticleActionPrivate,
 } from '@/actions/article-actions';
 import { AdditionalImagesSection } from '@/components/cms/_shared/additional-images-section/additional-images-section';
-import { MediaPickerFormDialog } from '@/components/cms/_shared/media-picker-form-dialog/media-picker-form-dialog';
 import { ProvinceSection } from '@/components/cms/_shared/province-section/province-section';
 import { SeoPreviewSection } from '@/components/cms/_shared/seo-preview-section/seo-preview-section';
-import type { TextEditorHandle } from '@/components/cms/_shared/text-editor/text-editor';
 import { VideoEditorSection } from '@/components/cms/_shared/video-editor-section/video-editor-section';
 import { ArticleFormDialog } from '@/components/cms/articles/article-form-dialog/article-form-dialog';
 import { DeleteArticleDialog } from '@/components/cms/articles/delete-article-dialog/delete-article-dialog';
 import { Button } from '@/components/primitive/button/button';
-import { createDialogHandle } from '@/components/primitive/dialog/dialog';
 import { SITE_BASE_URL } from '@/constants/app-constants';
 import {
   CMS_ARTICLES_PATH_BY_ARTICLE_KIND,
@@ -42,7 +39,6 @@ import {
   PERMISSION_RESOURCE_BY_ARTICLE_KIND,
 } from '@/constants/article-constants';
 import { useForm, type FieldErrors, type FormValidator } from '@/hooks/use-form';
-import type { MediaPickerItem } from '@/interfaces/media-interfaces';
 import { useCurrentActorContext } from '@/providers/cms/current-actor-provider';
 import { useToastContext } from '@/providers/toast-provider';
 import { generateAdditionalMedia } from '@/utils/generator/generate-additional-media';
@@ -52,17 +48,6 @@ import { generateAdditionalMediaFieldValues } from '@/utils/generator/generate-a
 import { ArticleContentSection } from './article-content-section/article-content-section';
 import styles from './article-detail-page-content.module.css';
 import { ArticleInfoSection } from './article-info-section/article-info-section';
-
-const ADDITIONAL_IMAGE_TRIGGER_ID_PREFIX = 'additionalImageUrls-';
-const CONTENT_TRIGGER_ID = 'content';
-
-const generateAdditionalImageIndex = (triggerId: string | null) =>
-  triggerId?.startsWith(ADDITIONAL_IMAGE_TRIGGER_ID_PREFIX)
-    ? Number(triggerId.slice(ADDITIONAL_IMAGE_TRIGGER_ID_PREFIX.length))
-    : null;
-
-const generateAdditionalImageTriggerId = (imageIndex: number) =>
-  `${ADDITIONAL_IMAGE_TRIGGER_ID_PREFIX}${imageIndex}`;
 
 type ArticleFieldValues = {
   title: string;
@@ -154,10 +139,6 @@ export function ArticleDetailPageContent({
   const router = useRouter();
   const { can } = useCurrentActorContext();
   const { showToast } = useToastContext();
-  const [pickerHandle] = useState(createDialogHandle);
-  const [isPickerOpen, setIsPickerOpen] = useState(false);
-  const [pickerTriggerId, setPickerTriggerId] = useState<string | null>(null);
-  const contentEditorRef = useRef<TextEditorHandle>(null);
   const [isPending, startTransition] = useTransition();
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -175,29 +156,8 @@ export function ArticleDetailPageContent({
     },
     validateArticleFields,
   );
-
-  function handleImagePickerOpen(triggerId: string) {
-    setPickerTriggerId(triggerId);
-    setIsPickerOpen(true);
-  }
-
-  function handleMediaSelect(media: MediaPickerItem) {
-    const imageIndex = generateAdditionalImageIndex(pickerTriggerId);
-
-    if (pickerTriggerId === 'mainImageUrl' || pickerTriggerId === 'videoThumbnailUrl') {
-      setFieldValue(pickerTriggerId, media.url);
-    } else if (pickerTriggerId === CONTENT_TRIGGER_ID) {
-      contentEditorRef.current?.selectImage(media);
-    } else if (imageIndex !== null) {
-      const imageUrls = fieldValues.additionalImageUrls;
-      setFieldValue(
-        'additionalImageUrls',
-        imageIndex < imageUrls.length
-          ? imageUrls.map((imageUrl, index) => (index === imageIndex ? media.url : imageUrl))
-          : [...imageUrls, media.url],
-      );
-    }
-  }
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -241,30 +201,44 @@ export function ArticleDetailPageContent({
       {(canDeleteArticle || canUpdateArticle || canCreateArticle) && (
         <div className={styles.actions}>
           {canCreateArticle && (
-            <ArticleFormDialog
-              kind={kind}
-              renderTrigger={() => (
-                <Button tone="brand" variant="solid" leftSection={<LuPlus aria-hidden />}>
-                  Add new
-                </Button>
-              )}
-            />
+            <>
+              <Button
+                tone="brand"
+                variant="solid"
+                leftSection={<LuPlus aria-hidden />}
+                onClick={() => setIsCreateOpen(true)}
+              >
+                Add new
+              </Button>
+              <ArticleFormDialog
+                kind={kind}
+                open={isCreateOpen}
+                onOpenChange={setIsCreateOpen}
+              />
+            </>
           )}
 
           <div className={styles.group}>
             {canDeleteArticle && (
-              <DeleteArticleDialog
-                kind={kind}
-                article={article}
-                onDeleted={() =>
-                  router.replace(CMS_ARTICLES_PATH_BY_ARTICLE_KIND[kind] as Route)
-                }
-                renderTrigger={() => (
-                  <Button tone="danger" variant="solid" leftSection={<LuTrash2 aria-hidden />}>
-                    Delete
-                  </Button>
-                )}
-              />
+              <>
+                <Button
+                  tone="danger"
+                  variant="solid"
+                  leftSection={<LuTrash2 aria-hidden />}
+                  onClick={() => setIsDeleteOpen(true)}
+                >
+                  Delete
+                </Button>
+                <DeleteArticleDialog
+                  kind={kind}
+                  article={article}
+                  onDeleted={() =>
+                    router.replace(CMS_ARTICLES_PATH_BY_ARTICLE_KIND[kind] as Route)
+                  }
+                  open={isDeleteOpen}
+                  onOpenChange={setIsDeleteOpen}
+                />
+              </>
             )}
 
             {canUpdateArticle && (
@@ -316,12 +290,6 @@ export function ArticleDetailPageContent({
         onArticleCategoryIdListChange={(articleCategoryIdList) =>
           setFieldValue('articleCategoryIdList', articleCategoryIdList)
         }
-        mainImagePickerTrigger={
-          canUpdateArticle ? { handle: pickerHandle, id: 'mainImageUrl' } : undefined
-        }
-        onMainImagePickerOpen={
-          canUpdateArticle ? () => handleImagePickerOpen('mainImageUrl') : undefined
-        }
         onMainImageChange={
           canUpdateArticle ? (imageUrl) => setFieldValue('mainImageUrl', imageUrl) : undefined
         }
@@ -332,11 +300,7 @@ export function ArticleDetailPageContent({
         defaultContent={article.content}
         contentError={fieldErrors.content}
         disabled={isDisabled}
-        editorRef={contentEditorRef}
         onContentChange={(content) => setFieldValue('content', content)}
-        onImagePickerOpen={
-          canUpdateArticle ? () => handleImagePickerOpen(CONTENT_TRIGGER_ID) : undefined
-        }
       />
 
       <ProvinceSection
@@ -350,20 +314,6 @@ export function ArticleDetailPageContent({
         imageUrls={fieldValues.additionalImageUrls}
         position={fieldValues.additionalImagesPosition}
         disabled={isDisabled}
-        generatePickerTrigger={
-          canUpdateArticle
-            ? (imageIndex) => ({
-                handle: pickerHandle,
-                id: generateAdditionalImageTriggerId(imageIndex),
-              })
-            : undefined
-        }
-        onImagePickerOpen={
-          canUpdateArticle
-            ? (imageIndex) =>
-                handleImagePickerOpen(generateAdditionalImageTriggerId(imageIndex))
-            : undefined
-        }
         onImagesChange={
           canUpdateArticle
             ? (imageUrls) => setFieldValue('additionalImageUrls', imageUrls)
@@ -385,12 +335,6 @@ export function ArticleDetailPageContent({
         onVideoUrlChange={
           canUpdateArticle ? (videoUrl) => setFieldValue('videoUrl', videoUrl) : undefined
         }
-        thumbnailPickerTrigger={
-          canUpdateArticle ? { handle: pickerHandle, id: 'videoThumbnailUrl' } : undefined
-        }
-        onThumbnailPickerOpen={
-          canUpdateArticle ? () => handleImagePickerOpen('videoThumbnailUrl') : undefined
-        }
         onThumbnailChange={
           canUpdateArticle
             ? (thumbnailUrl) => setFieldValue('videoThumbnailUrl', thumbnailUrl)
@@ -405,17 +349,6 @@ export function ArticleDetailPageContent({
         title={fieldValues.title}
         content={fieldValues.content}
         url={`${SITE_BASE_URL}${LANDING_ARTICLES_PATH_BY_ARTICLE_KIND[kind]}/${fieldValues.slug}`}
-      />
-
-      <MediaPickerFormDialog
-        handle={pickerHandle}
-        triggerId={pickerTriggerId}
-        open={isPickerOpen}
-        onOpenChange={(isOpen, triggerId) => {
-          setPickerTriggerId(triggerId);
-          setIsPickerOpen(isOpen);
-        }}
-        onSelect={handleMediaSelect}
       />
     </form>
   );

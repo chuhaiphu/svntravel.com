@@ -2,7 +2,10 @@
 
 import type { UserResponse } from '@svntravel/contract';
 import { PERMISSION_ACTION, PERMISSION_RESOURCE } from '@svntravel/permission';
+import { useState } from 'react';
+import { FiEdit } from 'react-icons/fi';
 
+import { Button } from '@/components/primitive/button/button';
 import {
   DescriptionList,
   type DescriptionListItem,
@@ -18,6 +21,7 @@ interface UserInfoProps {
 
 export function UserInfo({ user }: UserInfoProps) {
   const { can } = useCurrentActorContext();
+  const [isEditOpen, setIsEditOpen] = useState(false);
 
   const isEditable = can(PERMISSION_ACTION.UPDATE, PERMISSION_RESOURCE.USER);
 
@@ -29,7 +33,18 @@ export function UserInfo({ user }: UserInfoProps) {
         <div>
           <h2 className={styles.title}>Personal info</h2>
         </div>
-        {isEditable && <UserInfoFormDialog user={user} />}
+        {isEditable && (
+          <>
+            <Button
+              size="sm"
+              leftSection={<FiEdit aria-hidden />}
+              onClick={() => setIsEditOpen(true)}
+            >
+              Edit
+            </Button>
+            <UserInfoFormDialog user={user} open={isEditOpen} onOpenChange={setIsEditOpen} />
+          </>
+        )}
       </header>
 
       <DescriptionList

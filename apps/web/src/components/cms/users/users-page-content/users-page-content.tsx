@@ -12,6 +12,7 @@ import { PERMISSION_ACTION, PERMISSION_RESOURCE } from '@svntravel/permission';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 import { LuPlus, LuUsers } from 'react-icons/lu';
 
 import { Avatar } from '@/components/primitive/avatar/avatar';
@@ -57,6 +58,7 @@ export function UsersPageContent({ userPage, userRoleList, filter }: UsersPageCo
   const { getActor, can } = useCurrentActorContext();
   const { param, isPending, setSearch, setSort, setPage, setLimit, setFilter } =
     useCollectionParam();
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
 
   const actor = getActor();
   const currentUserId = actor?.kind === ACTOR_KIND.USER ? actor.id : undefined;
@@ -127,14 +129,21 @@ export function UsersPageContent({ userPage, userRoleList, filter }: UsersPageCo
         <div className={styles.actions}>
           {can(PERMISSION_ACTION.CREATE, PERMISSION_RESOURCE.USER) &&
             (userRoleList ? (
-              <UserFormDialog
-                userRoleList={userRoleList}
-                renderTrigger={() => (
-                  <Button tone="brand" variant="solid" leftSection={<LuPlus aria-hidden />}>
-                    Add new
-                  </Button>
-                )}
-              />
+              <>
+                <Button
+                  tone="brand"
+                  variant="solid"
+                  leftSection={<LuPlus aria-hidden />}
+                  onClick={() => setIsCreateOpen(true)}
+                >
+                  Add new
+                </Button>
+                <UserFormDialog
+                  userRoleList={userRoleList}
+                  open={isCreateOpen}
+                  onOpenChange={setIsCreateOpen}
+                />
+              </>
             ) : (
               <>
                 <Button disabled variant="muted">

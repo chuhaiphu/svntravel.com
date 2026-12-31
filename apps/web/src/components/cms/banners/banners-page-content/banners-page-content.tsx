@@ -11,10 +11,7 @@ import { useState, useTransition, type SubmitEvent } from 'react';
 import { LuPlus, LuSave } from 'react-icons/lu';
 
 import { replaceBannersActionPrivate } from '@/actions/site-setting-actions';
-import { MediaPickerFormDialog } from '@/components/cms/_shared/media-picker-form-dialog/media-picker-form-dialog';
 import { Button } from '@/components/primitive/button/button';
-import { createDialogHandle } from '@/components/primitive/dialog/dialog';
-import type { MediaPickerItem } from '@/interfaces/media-interfaces';
 import { useCurrentActorContext } from '@/providers/cms/current-actor-provider';
 import { useToastContext } from '@/providers/toast-provider';
 import { generateMovedList } from '@/utils/generator/generate-moved-list';
@@ -26,8 +23,6 @@ import {
   type BannerRow,
 } from './banner-item/banner-item';
 import styles from './banners-page-content.module.css';
-
-const generateImagePickerTriggerId = (bannerId: string) => `banner-${bannerId}`;
 
 const generateBannerRow = (banner: SiteSettingBannerResponse): BannerRow => ({
   id: banner.id,
@@ -43,9 +38,6 @@ interface BannersPageContentProps {
 
 export function BannersPageContent({ siteSetting }: BannersPageContentProps) {
   const { can } = useCurrentActorContext();
-  const [pickerHandle] = useState(createDialogHandle);
-  const [isPickerOpen, setIsPickerOpen] = useState(false);
-  const [pickerTriggerId, setPickerTriggerId] = useState<string | null>(null);
   const { showToast } = useToastContext();
   const [isPending, startTransition] = useTransition();
   const [bannerList, setBannerList] = useState(() =>
@@ -66,18 +58,6 @@ export function BannersPageContent({ siteSetting }: BannersPageContentProps) {
     setBannerList((currentList) =>
       currentList.map((banner) => (banner.id === id ? { ...banner, [field]: value } : banner)),
     );
-  }
-
-  function handleImagePickerOpen(triggerId: string) {
-    setPickerTriggerId(triggerId);
-    setIsPickerOpen(true);
-  }
-
-  function handleMediaSelect(media: MediaPickerItem) {
-    const targetBanner = bannerList.find(
-      (banner) => generateImagePickerTriggerId(banner.id) === pickerTriggerId,
-    );
-    if (targetBanner) handleChangeBanner(targetBanner.id, 'imageUrl', media.url);
   }
 
   function handleMoveBanner(fromIndex: number, toIndex: number) {
@@ -192,13 +172,6 @@ export function BannersPageContent({ siteSetting }: BannersPageContentProps) {
               onChange={(field, value) => handleChangeBanner(banner.id, field, value)}
               onMove={(toIndex) => handleMoveBanner(index, toIndex)}
               onRemove={() => handleRemoveBanner(banner.id)}
-              pickerTrigger={{
-                handle: pickerHandle,
-                id: generateImagePickerTriggerId(banner.id),
-              }}
-              onImagePickerOpen={() =>
-                handleImagePickerOpen(generateImagePickerTriggerId(banner.id))
-              }
             />
           ))}
         </ul>
@@ -209,17 +182,6 @@ export function BannersPageContent({ siteSetting }: BannersPageContentProps) {
           {listError}
         </p>
       )}
-
-      <MediaPickerFormDialog
-        handle={pickerHandle}
-        triggerId={pickerTriggerId}
-        open={isPickerOpen}
-        onOpenChange={(isOpen, triggerId) => {
-          setPickerTriggerId(triggerId);
-          setIsPickerOpen(isOpen);
-        }}
-        onSelect={handleMediaSelect}
-      />
     </form>
   );
 }

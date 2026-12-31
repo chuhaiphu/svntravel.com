@@ -15,14 +15,21 @@ import {
   ChangePasswordFormDialogContent,
 } from './change-password-form-dialog-content';
 
-export function ChangePasswordFormDialog() {
+interface ChangePasswordFormDialogProps {
+  open: boolean;
+  onOpenChange: (isOpen: boolean) => void;
+}
+
+export function ChangePasswordFormDialog({
+  open,
+  onOpenChange,
+}: ChangePasswordFormDialogProps) {
   const router = useRouter();
-  const [isOpen, setIsOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [formError, setFormError] = useState<string | null>(null);
 
   function handleOpenChange(isNextOpen: boolean) {
-    setIsOpen(isNextOpen);
+    onOpenChange(isNextOpen);
     if (!isNextOpen) setFormError(null);
   }
 
@@ -44,11 +51,10 @@ export function ChangePasswordFormDialog() {
 
   return (
     <Dialog
-      open={isOpen}
+      open={open}
       isLocked={isPending}
       onOpenChange={handleOpenChange}
       renderHeader={() => <DialogHeader icon={FiEdit} title="Change password" />}
-      renderTrigger={() => <Button size="sm">Change password</Button>}
       renderFooter={() => (
         <>
           <Button type="button" disabled={isPending} onClick={() => handleOpenChange(false)}>

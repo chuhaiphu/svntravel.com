@@ -1,7 +1,6 @@
 'use client';
 
 import type { CustomTourRequestResponse } from '@svntravel/contract';
-import type { ReactElement } from 'react';
 import { FiEdit } from 'react-icons/fi';
 import { LuEye, LuTrash2 } from 'react-icons/lu';
 
@@ -27,7 +26,6 @@ import styles from './custom-tour-request-detail-dialog.module.css';
 
 interface CustomTourRequestDetailDialogProps {
   customTourRequest: CustomTourRequestResponse;
-  renderTrigger: () => ReactElement;
   open: boolean;
   onOpenChange: (isOpen: boolean) => void;
   onEdit?: () => void;
@@ -36,7 +34,6 @@ interface CustomTourRequestDetailDialogProps {
 
 export function CustomTourRequestDetailDialog({
   customTourRequest,
-  renderTrigger,
   open,
   onOpenChange,
   onEdit,
@@ -83,7 +80,6 @@ export function CustomTourRequestDetailDialog({
       open={open}
       onOpenChange={onOpenChange}
       renderHeader={() => <DialogHeader icon={LuEye} title="Custom tour request details" />}
-      renderTrigger={renderTrigger}
       size="md"
       renderFooter={() => (
         <>

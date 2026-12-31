@@ -2,7 +2,6 @@
 
 import type { PermissionGroupResponse, UserRoleResponse } from '@svntravel/contract';
 import { expandPermissionCells } from '@svntravel/permission';
-import type { ReactElement } from 'react';
 import { FiEdit } from 'react-icons/fi';
 import { LuEye, LuShieldCheck, LuTrash2 } from 'react-icons/lu';
 
@@ -17,7 +16,6 @@ import styles from './role-detail-dialog.module.css';
 interface RoleDetailDialogProps {
   userRole: UserRoleResponse;
   permissionGroupList: PermissionGroupResponse[];
-  renderTrigger: () => ReactElement;
   open: boolean;
   onOpenChange: (isOpen: boolean) => void;
   onEdit?: () => void;
@@ -27,7 +25,6 @@ interface RoleDetailDialogProps {
 export function RoleDetailDialog({
   userRole,
   permissionGroupList,
-  renderTrigger,
   open,
   onOpenChange,
   onEdit,
@@ -41,7 +38,6 @@ export function RoleDetailDialog({
       open={open}
       onOpenChange={onOpenChange}
       renderHeader={() => <DialogHeader icon={LuEye} title="Role details" />}
-      renderTrigger={renderTrigger}
       size="lg"
       renderFooter={() => (
         <>

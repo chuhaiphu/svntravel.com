@@ -4,10 +4,7 @@ import { generateSlug, type ArticleKind } from '@svntravel/contract';
 import { useId, useState } from 'react';
 import { LuCopy, LuExternalLink } from 'react-icons/lu';
 
-import {
-  ImageUpload,
-  type ImageUploadPickerTrigger,
-} from '@/components/cms/_shared/image-upload/image-upload';
+import { ImageUpload } from '@/components/cms/_shared/image-upload/image-upload';
 import { CopyButton } from '@/components/primitive/copy-button/copy-button';
 import { Hint } from '@/components/primitive/hint/hint';
 import { RequiredMark } from '@/components/primitive/required-mark/required-mark';
@@ -52,8 +49,6 @@ interface ArticleCategoryInfoSectionProps {
   onSlugChange: (slug: string) => void;
   onParentChange: (parentValue: string) => void;
   onPositionChange: (positionValue: string) => void;
-  mainImagePickerTrigger?: ImageUploadPickerTrigger;
-  onMainImagePickerOpen?: () => void;
   onMainImageChange?: (imageUrl: string | null) => void;
 }
 
@@ -74,8 +69,6 @@ export function ArticleCategoryInfoSection({
   onSlugChange,
   onParentChange,
   onPositionChange,
-  mainImagePickerTrigger,
-  onMainImagePickerOpen,
   onMainImageChange,
 }: ArticleCategoryInfoSectionProps) {
   const { showToast } = useToastContext();
@@ -116,8 +109,7 @@ export function ArticleCategoryInfoSection({
           <ImageUpload
             size="xl"
             imageUrl={mainImageUrl}
-            pickerTrigger={mainImagePickerTrigger}
-            onImagePickerOpen={onMainImagePickerOpen}
+            onSelect={onMainImageChange ? (media) => onMainImageChange(media.url) : undefined}
             onRemoveFile={onMainImageChange ? () => onMainImageChange(null) : undefined}
           />
         </div>

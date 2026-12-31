@@ -16,16 +16,17 @@ import {
 
 interface UserEmailFormDialogProps {
   user: UserResponse;
+  open: boolean;
+  onOpenChange: (isOpen: boolean) => void;
 }
 
-export function UserEmailFormDialog({ user }: UserEmailFormDialogProps) {
+export function UserEmailFormDialog({ user, open, onOpenChange }: UserEmailFormDialogProps) {
   const { showToast } = useToastContext();
-  const [isOpen, setIsOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [formError, setFormError] = useState<string | null>(null);
 
   function handleOpenChange(isNextOpen: boolean) {
-    setIsOpen(isNextOpen);
+    onOpenChange(isNextOpen);
     if (!isNextOpen) setFormError(null);
   }
 
@@ -44,12 +45,11 @@ export function UserEmailFormDialog({ user }: UserEmailFormDialogProps) {
 
   return (
     <Dialog
-      open={isOpen}
+      open={open}
       isLocked={isPending}
       onOpenChange={handleOpenChange}
       renderHeader={() => <DialogHeader icon={FiEdit} title="Change sign-in email" />}
       description="Changing the email sends a notice to the old address."
-      renderTrigger={() => <Button size="sm">Change email</Button>}
       renderFooter={() => (
         <>
           <Button type="button" disabled={isPending} onClick={() => handleOpenChange(false)}>

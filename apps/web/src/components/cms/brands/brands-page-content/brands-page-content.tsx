@@ -11,10 +11,7 @@ import { useState, useTransition, type SubmitEvent } from 'react';
 import { LuPlus, LuSave } from 'react-icons/lu';
 
 import { replaceBrandsActionPrivate } from '@/actions/site-setting-actions';
-import { MediaPickerFormDialog } from '@/components/cms/_shared/media-picker-form-dialog/media-picker-form-dialog';
 import { Button } from '@/components/primitive/button/button';
-import { createDialogHandle } from '@/components/primitive/dialog/dialog';
-import type { MediaPickerItem } from '@/interfaces/media-interfaces';
 import { useCurrentActorContext } from '@/providers/cms/current-actor-provider';
 import { useToastContext } from '@/providers/toast-provider';
 import { generateMovedList } from '@/utils/generator/generate-moved-list';
@@ -26,8 +23,6 @@ import {
   type BrandRow,
 } from './brand-item/brand-item';
 import styles from './brands-page-content.module.css';
-
-const generateImagePickerTriggerId = (brandId: string) => `brand-${brandId}`;
 
 const generateBrandRow = (brand: SiteSettingBrandResponse): BrandRow => ({
   id: brand.id,
@@ -42,9 +37,6 @@ interface BrandsPageContentProps {
 
 export function BrandsPageContent({ siteSetting }: BrandsPageContentProps) {
   const { can } = useCurrentActorContext();
-  const [pickerHandle] = useState(createDialogHandle);
-  const [isPickerOpen, setIsPickerOpen] = useState(false);
-  const [pickerTriggerId, setPickerTriggerId] = useState<string | null>(null);
   const { showToast } = useToastContext();
   const [isPending, startTransition] = useTransition();
   const [brandList, setBrandList] = useState(() => siteSetting.brands.map(generateBrandRow));
@@ -63,18 +55,6 @@ export function BrandsPageContent({ siteSetting }: BrandsPageContentProps) {
     setBrandList((currentList) =>
       currentList.map((brand) => (brand.id === id ? { ...brand, [field]: value } : brand)),
     );
-  }
-
-  function handleImagePickerOpen(triggerId: string) {
-    setPickerTriggerId(triggerId);
-    setIsPickerOpen(true);
-  }
-
-  function handleMediaSelect(media: MediaPickerItem) {
-    const targetBrand = brandList.find(
-      (brand) => generateImagePickerTriggerId(brand.id) === pickerTriggerId,
-    );
-    if (targetBrand) handleChangeBrand(targetBrand.id, 'logoUrl', media.url);
   }
 
   function handleMoveBrand(fromIndex: number, toIndex: number) {
@@ -188,13 +168,6 @@ export function BrandsPageContent({ siteSetting }: BrandsPageContentProps) {
               onChange={(field, value) => handleChangeBrand(brand.id, field, value)}
               onMove={(toIndex) => handleMoveBrand(index, toIndex)}
               onRemove={() => handleRemoveBrand(brand.id)}
-              pickerTrigger={{
-                handle: pickerHandle,
-                id: generateImagePickerTriggerId(brand.id),
-              }}
-              onImagePickerOpen={() =>
-                handleImagePickerOpen(generateImagePickerTriggerId(brand.id))
-              }
             />
           ))}
         </ul>
@@ -205,17 +178,6 @@ export function BrandsPageContent({ siteSetting }: BrandsPageContentProps) {
           {listError}
         </p>
       )}
-
-      <MediaPickerFormDialog
-        handle={pickerHandle}
-        triggerId={pickerTriggerId}
-        open={isPickerOpen}
-        onOpenChange={(isOpen, triggerId) => {
-          setPickerTriggerId(triggerId);
-          setIsPickerOpen(isOpen);
-        }}
-        onSelect={handleMediaSelect}
-      />
     </form>
   );
 }

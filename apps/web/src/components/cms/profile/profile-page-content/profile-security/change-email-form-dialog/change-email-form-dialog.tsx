@@ -19,16 +19,20 @@ import {
   ChangeEmailFormDialogContent,
 } from './change-email-form-dialog-content';
 
-export function ChangeEmailFormDialog() {
+interface ChangeEmailFormDialogProps {
+  open: boolean;
+  onOpenChange: (isOpen: boolean) => void;
+}
+
+export function ChangeEmailFormDialog({ open, onOpenChange }: ChangeEmailFormDialogProps) {
   const router = useRouter();
-  const [isOpen, setIsOpen] = useState(false);
   const [step, setStep] = useState<'request' | 'confirm'>('request');
   const [pendingEmail, setPendingEmail] = useState('');
   const [isPending, startTransition] = useTransition();
   const [formError, setFormError] = useState<string | null>(null);
 
   function handleOpenChange(isNextOpen: boolean) {
-    setIsOpen(isNextOpen);
+    onOpenChange(isNextOpen);
     if (!isNextOpen) {
       setFormError(null);
       setStep('request');
@@ -69,11 +73,10 @@ export function ChangeEmailFormDialog() {
 
   return (
     <Dialog
-      open={isOpen}
+      open={open}
       isLocked={isPending}
       onOpenChange={handleOpenChange}
       renderHeader={() => <DialogHeader icon={FiEdit} title="Change sign-in email" />}
-      renderTrigger={() => <Button size="sm">Change email</Button>}
       renderFooter={() => (
         <>
           <Button type="button" disabled={isPending} onClick={() => handleOpenChange(false)}>

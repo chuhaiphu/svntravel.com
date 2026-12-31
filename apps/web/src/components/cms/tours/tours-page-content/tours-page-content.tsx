@@ -11,6 +11,7 @@ import { PERMISSION_ACTION, PERMISSION_RESOURCE } from '@svntravel/permission';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 import { LuListChecks, LuPlus, LuTrash2 } from 'react-icons/lu';
 
 import { DeleteTourDialog } from '@/components/cms/tours/delete-tour-dialog/delete-tour-dialog';
@@ -62,6 +63,8 @@ export function ToursPageContent({
   const { can } = useCurrentActorContext();
   const { param, isPending, setSearch, setSort, setPage, setLimit, setFilter } =
     useCollectionParam();
+  const [deletingTourId, setDeletingTourId] = useState<string | null>(null);
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
 
   const canDeleteTour = can(PERMISSION_ACTION.DELETE, PERMISSION_RESOURCE.TOUR);
 
@@ -130,18 +133,19 @@ export function ToursPageContent({
       renderCell: (tour) =>
         !canDeleteTour ? null : (
           <div className={styles.rowActions}>
+            <Tooltip content="Delete">
+              <Button
+                tone="danger"
+                variant="ghost"
+                aria-label={`Delete ${tour.title}`}
+                leftSection={<LuTrash2 aria-hidden />}
+                onClick={() => setDeletingTourId(tour.id)}
+              />
+            </Tooltip>
             <DeleteTourDialog
               tour={tour}
-              renderTrigger={() => (
-                <Tooltip content="Delete">
-                  <Button
-                    tone="danger"
-                    variant="ghost"
-                    aria-label={`Delete ${tour.title}`}
-                    leftSection={<LuTrash2 aria-hidden />}
-                  />
-                </Tooltip>
-              )}
+              open={deletingTourId === tour.id}
+              onOpenChange={() => setDeletingTourId(null)}
             />
           </div>
         ),
@@ -158,13 +162,17 @@ export function ToursPageContent({
       <div className={styles.toolbar}>
         <div className={styles.actions}>
           {can(PERMISSION_ACTION.CREATE, PERMISSION_RESOURCE.TOUR) && (
-            <TourFormDialog
-              renderTrigger={() => (
-                <Button tone="brand" variant="solid" leftSection={<LuPlus aria-hidden />}>
-                  Add new
-                </Button>
-              )}
-            />
+            <>
+              <Button
+                tone="brand"
+                variant="solid"
+                leftSection={<LuPlus aria-hidden />}
+                onClick={() => setIsCreateOpen(true)}
+              >
+                Add new
+              </Button>
+              <TourFormDialog open={isCreateOpen} onOpenChange={setIsCreateOpen} />
+            </>
           )}
         </div>
 

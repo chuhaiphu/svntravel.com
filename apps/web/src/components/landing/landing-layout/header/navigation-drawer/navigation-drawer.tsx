@@ -32,49 +32,55 @@ export function NavigationDrawer({ menuList, socialList }: NavigationDrawerProps
   }
 
   return (
-    <SideDrawer
-      side="right"
-      open={isOpen}
-      onOpenChange={handleOpenChange}
-      title={DRAWER_TITLE}
-      renderTrigger={() => (
-        <button type="button" className={styles.trigger} aria-label="Open menu">
-          <MenuSquareIcon className={styles.triggerIcon} />
-        </button>
-      )}
-      closeLabel="Close menu"
-      classNames={{
-        backdrop: styles.backdrop,
-        popup: styles.popup,
-        header: styles.header,
-        title: styles.title,
-        close: styles.close,
-        closeIcon: styles.closeIcon,
-        body: styles.body,
-      }}
-    >
-      <TextInput
-        type="search"
-        aria-label="Search menu"
-        placeholder="Search menu"
-        value={searchTerm}
-        onChange={(event) => setSearchTerm(event.target.value)}
-        adornment={<LuSearch className={styles.searchIcon} aria-hidden />}
-        classNames={{ field: styles.searchField, input: styles.searchInput }}
-      />
+    <>
+      <button
+        type="button"
+        className={styles.trigger}
+        aria-label="Open menu"
+        onClick={() => handleOpenChange(true)}
+      >
+        <MenuSquareIcon className={styles.triggerIcon} />
+      </button>
 
-      <nav aria-label="Main menu">
-        <NavMenuList
-          menuList={menuList}
-          searchTerm={searchTerm}
-          onNavigate={() => handleOpenChange(false)}
+      <SideDrawer
+        side="right"
+        open={isOpen}
+        onOpenChange={handleOpenChange}
+        title={DRAWER_TITLE}
+        closeLabel="Close menu"
+        classNames={{
+          backdrop: styles.backdrop,
+          popup: styles.popup,
+          header: styles.header,
+          title: styles.title,
+          close: styles.close,
+          closeIcon: styles.closeIcon,
+          body: styles.body,
+        }}
+      >
+        <TextInput
+          type="search"
+          aria-label="Search menu"
+          placeholder="Search menu"
+          value={searchTerm}
+          onChange={(event) => setSearchTerm(event.target.value)}
+          adornment={<LuSearch className={styles.searchIcon} aria-hidden />}
+          classNames={{ field: styles.searchField, input: styles.searchInput }}
         />
-      </nav>
 
-      <SocialLinkList
-        socialList={socialList}
-        classNames={{ root: styles.socialLinkList, link: styles.socialLink }}
-      />
-    </SideDrawer>
+        <nav aria-label="Main menu">
+          <NavMenuList
+            menuList={menuList}
+            searchTerm={searchTerm}
+            onNavigate={() => handleOpenChange(false)}
+          />
+        </nav>
+
+        <SocialLinkList
+          socialList={socialList}
+          classNames={{ root: styles.socialLinkList, link: styles.socialLink }}
+        />
+      </SideDrawer>
+    </>
   );
 }

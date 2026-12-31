@@ -13,22 +13,18 @@ import {
 import { PERMISSION_ACTION, PERMISSION_RESOURCE } from '@svntravel/permission';
 import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
-import { useRef, useState, useTransition, type SubmitEvent } from 'react';
+import { useState, useTransition, type SubmitEvent } from 'react';
 import { LuPlus, LuSave, LuTrash2 } from 'react-icons/lu';
 
 import { updatePageActionPrivate } from '@/actions/page-actions';
 import { AdditionalImagesSection } from '@/components/cms/_shared/additional-images-section/additional-images-section';
-import { MediaPickerFormDialog } from '@/components/cms/_shared/media-picker-form-dialog/media-picker-form-dialog';
 import { SeoPreviewSection } from '@/components/cms/_shared/seo-preview-section/seo-preview-section';
-import type { TextEditorHandle } from '@/components/cms/_shared/text-editor/text-editor';
 import { VideoEditorSection } from '@/components/cms/_shared/video-editor-section/video-editor-section';
 import { DeletePageDialog } from '@/components/cms/pages/delete-page-dialog/delete-page-dialog';
 import { PageFormDialog } from '@/components/cms/pages/page-form-dialog/page-form-dialog';
 import { Button } from '@/components/primitive/button/button';
-import { createDialogHandle } from '@/components/primitive/dialog/dialog';
 import { SITE_BASE_URL } from '@/constants/app-constants';
 import { useForm, type FieldErrors, type FormValidator } from '@/hooks/use-form';
-import type { MediaPickerItem } from '@/interfaces/media-interfaces';
 import { useCurrentActorContext } from '@/providers/cms/current-actor-provider';
 import { useToastContext } from '@/providers/toast-provider';
 import { generateAdditionalMedia } from '@/utils/generator/generate-additional-media';
@@ -38,17 +34,6 @@ import { generateAdditionalMediaFieldValues } from '@/utils/generator/generate-a
 import { PageContentSection } from './page-content-section/page-content-section';
 import styles from './page-detail-page-content.module.css';
 import { PageInfoSection } from './page-info-section/page-info-section';
-
-const ADDITIONAL_IMAGE_TRIGGER_ID_PREFIX = 'additionalImageUrls-';
-const CONTENT_TRIGGER_ID = 'content';
-
-const generateAdditionalImageIndex = (triggerId: string | null) =>
-  triggerId?.startsWith(ADDITIONAL_IMAGE_TRIGGER_ID_PREFIX)
-    ? Number(triggerId.slice(ADDITIONAL_IMAGE_TRIGGER_ID_PREFIX.length))
-    : null;
-
-const generateAdditionalImageTriggerId = (imageIndex: number) =>
-  `${ADDITIONAL_IMAGE_TRIGGER_ID_PREFIX}${imageIndex}`;
 
 type PageFieldValues = {
   title: string;
@@ -110,10 +95,6 @@ export function PageDetailPageContent({ page, userList }: PageDetailPageContentP
   const router = useRouter();
   const { can } = useCurrentActorContext();
   const { showToast } = useToastContext();
-  const [pickerHandle] = useState(createDialogHandle);
-  const [isPickerOpen, setIsPickerOpen] = useState(false);
-  const [pickerTriggerId, setPickerTriggerId] = useState<string | null>(null);
-  const contentEditorRef = useRef<TextEditorHandle>(null);
   const [isPending, startTransition] = useTransition();
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -130,29 +111,8 @@ export function PageDetailPageContent({ page, userList }: PageDetailPageContentP
     },
     validatePageFields,
   );
-
-  function handleImagePickerOpen(triggerId: string) {
-    setPickerTriggerId(triggerId);
-    setIsPickerOpen(true);
-  }
-
-  function handleMediaSelect(media: MediaPickerItem) {
-    const imageIndex = generateAdditionalImageIndex(pickerTriggerId);
-
-    if (pickerTriggerId === 'mainImageUrl' || pickerTriggerId === 'videoThumbnailUrl') {
-      setFieldValue(pickerTriggerId, media.url);
-    } else if (pickerTriggerId === CONTENT_TRIGGER_ID) {
-      contentEditorRef.current?.selectImage(media);
-    } else if (imageIndex !== null) {
-      const imageUrls = fieldValues.additionalImageUrls;
-      setFieldValue(
-        'additionalImageUrls',
-        imageIndex < imageUrls.length
-          ? imageUrls.map((imageUrl, index) => (index === imageIndex ? media.url : imageUrl))
-          : [...imageUrls, media.url],
-      );
-    }
-  }
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -184,26 +144,37 @@ export function PageDetailPageContent({ page, userList }: PageDetailPageContentP
       {(canDeletePage || canUpdatePage || canCreatePage) && (
         <div className={styles.actions}>
           {canCreatePage && (
-            <PageFormDialog
-              renderTrigger={() => (
-                <Button tone="brand" variant="solid" leftSection={<LuPlus aria-hidden />}>
-                  Add new
-                </Button>
-              )}
-            />
+            <>
+              <Button
+                tone="brand"
+                variant="solid"
+                leftSection={<LuPlus aria-hidden />}
+                onClick={() => setIsCreateOpen(true)}
+              >
+                Add new
+              </Button>
+              <PageFormDialog open={isCreateOpen} onOpenChange={setIsCreateOpen} />
+            </>
           )}
 
           <div className={styles.group}>
             {canDeletePage && (
-              <DeletePageDialog
-                page={page}
-                onDeleted={() => router.replace('/pages' as Route)}
-                renderTrigger={() => (
-                  <Button tone="danger" variant="solid" leftSection={<LuTrash2 aria-hidden />}>
-                    Delete
-                  </Button>
-                )}
-              />
+              <>
+                <Button
+                  tone="danger"
+                  variant="solid"
+                  leftSection={<LuTrash2 aria-hidden />}
+                  onClick={() => setIsDeleteOpen(true)}
+                >
+                  Delete
+                </Button>
+                <DeletePageDialog
+                  page={page}
+                  onDeleted={() => router.replace('/pages' as Route)}
+                  open={isDeleteOpen}
+                  onOpenChange={setIsDeleteOpen}
+                />
+              </>
             )}
 
             {canUpdatePage && (
@@ -249,12 +220,6 @@ export function PageDetailPageContent({ page, userList }: PageDetailPageContentP
             ? (authorUserId) => setFieldValue('authorUserId', authorUserId)
             : undefined
         }
-        mainImagePickerTrigger={
-          canUpdatePage ? { handle: pickerHandle, id: 'mainImageUrl' } : undefined
-        }
-        onMainImagePickerOpen={
-          canUpdatePage ? () => handleImagePickerOpen('mainImageUrl') : undefined
-        }
         onMainImageChange={
           canUpdatePage ? (imageUrl) => setFieldValue('mainImageUrl', imageUrl) : undefined
         }
@@ -264,31 +229,13 @@ export function PageDetailPageContent({ page, userList }: PageDetailPageContentP
         defaultContent={page.content}
         contentError={fieldErrors.content}
         disabled={isDisabled}
-        editorRef={contentEditorRef}
         onContentChange={(content) => setFieldValue('content', content)}
-        onImagePickerOpen={
-          canUpdatePage ? () => handleImagePickerOpen(CONTENT_TRIGGER_ID) : undefined
-        }
       />
 
       <AdditionalImagesSection
         imageUrls={fieldValues.additionalImageUrls}
         position={fieldValues.additionalImagesPosition}
         disabled={isDisabled}
-        generatePickerTrigger={
-          canUpdatePage
-            ? (imageIndex) => ({
-                handle: pickerHandle,
-                id: generateAdditionalImageTriggerId(imageIndex),
-              })
-            : undefined
-        }
-        onImagePickerOpen={
-          canUpdatePage
-            ? (imageIndex) =>
-                handleImagePickerOpen(generateAdditionalImageTriggerId(imageIndex))
-            : undefined
-        }
         onImagesChange={
           canUpdatePage
             ? (imageUrls) => setFieldValue('additionalImageUrls', imageUrls)
@@ -310,12 +257,6 @@ export function PageDetailPageContent({ page, userList }: PageDetailPageContentP
         onVideoUrlChange={
           canUpdatePage ? (videoUrl) => setFieldValue('videoUrl', videoUrl) : undefined
         }
-        thumbnailPickerTrigger={
-          canUpdatePage ? { handle: pickerHandle, id: 'videoThumbnailUrl' } : undefined
-        }
-        onThumbnailPickerOpen={
-          canUpdatePage ? () => handleImagePickerOpen('videoThumbnailUrl') : undefined
-        }
         onThumbnailChange={
           canUpdatePage
             ? (thumbnailUrl) => setFieldValue('videoThumbnailUrl', thumbnailUrl)
@@ -330,17 +271,6 @@ export function PageDetailPageContent({ page, userList }: PageDetailPageContentP
         title={fieldValues.title}
         content={fieldValues.content}
         url={`${SITE_BASE_URL}/${fieldValues.slug}`}
-      />
-
-      <MediaPickerFormDialog
-        handle={pickerHandle}
-        triggerId={pickerTriggerId}
-        open={isPickerOpen}
-        onOpenChange={(isOpen, triggerId) => {
-          setPickerTriggerId(triggerId);
-          setIsPickerOpen(isOpen);
-        }}
-        onSelect={handleMediaSelect}
       />
     </form>
   );

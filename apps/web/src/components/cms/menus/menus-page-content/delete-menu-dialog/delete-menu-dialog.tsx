@@ -3,7 +3,7 @@
 import type { MenuTreeResponse } from '@svntravel/contract';
 import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
-import { useState, useTransition, type ReactElement } from 'react';
+import { useState, useTransition } from 'react';
 import { LuTrash2, LuTriangleAlert } from 'react-icons/lu';
 
 import { deleteMenuActionPrivate } from '@/actions/menu-actions';
@@ -17,13 +17,13 @@ import styles from './delete-menu-dialog.module.css';
 
 interface DeleteMenuDialogProps {
   menu: MenuTreeResponse;
-  renderTrigger: () => ReactElement;
+  open: boolean;
+  onOpenChange: (isOpen: boolean) => void;
 }
 
-export function DeleteMenuDialog({ menu, renderTrigger }: DeleteMenuDialogProps) {
+export function DeleteMenuDialog({ menu, open, onOpenChange }: DeleteMenuDialogProps) {
   const router = useRouter();
   const { showToast } = useToastContext();
-  const [isOpen, setIsOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -31,7 +31,7 @@ export function DeleteMenuDialog({ menu, renderTrigger }: DeleteMenuDialogProps)
   const isBlocked = formError !== null;
 
   function handleOpenChange(isNextOpen: boolean) {
-    setIsOpen(isNextOpen);
+    onOpenChange(isNextOpen);
     if (!isNextOpen) setFormError(null);
   }
 
@@ -56,7 +56,7 @@ export function DeleteMenuDialog({ menu, renderTrigger }: DeleteMenuDialogProps)
 
   return (
     <Dialog
-      open={isOpen}
+      open={open}
       isLocked={isPending}
       onOpenChange={handleOpenChange}
       renderHeader={() =>
@@ -66,7 +66,6 @@ export function DeleteMenuDialog({ menu, renderTrigger }: DeleteMenuDialogProps)
           <DialogHeader icon={LuTrash2} title="Delete menu item" tone="danger" />
         )
       }
-      renderTrigger={renderTrigger}
       renderFooter={() =>
         isBlocked ? (
           <Button onClick={() => handleOpenChange(false)}>Close</Button>

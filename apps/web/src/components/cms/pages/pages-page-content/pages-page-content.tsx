@@ -11,6 +11,7 @@ import { PERMISSION_ACTION, PERMISSION_RESOURCE } from '@svntravel/permission';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 import { LuFileText, LuPlus, LuTrash2 } from 'react-icons/lu';
 
 import { DeletePageDialog } from '@/components/cms/pages/delete-page-dialog/delete-page-dialog';
@@ -59,6 +60,8 @@ export function PagesPageContent({ pagePage, userList, filter }: PagesPageConten
   const { can } = useCurrentActorContext();
   const { param, isPending, setSearch, setSort, setPage, setLimit, setFilter } =
     useCollectionParam();
+  const [deletingPageId, setDeletingPageId] = useState<string | null>(null);
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
 
   const canDeletePage = can(PERMISSION_ACTION.DELETE, PERMISSION_RESOURCE.PAGE);
 
@@ -115,18 +118,19 @@ export function PagesPageContent({ pagePage, userList, filter }: PagesPageConten
       renderCell: (page) =>
         !canDeletePage ? null : (
           <div className={styles.rowActions}>
+            <Tooltip content="Delete">
+              <Button
+                tone="danger"
+                variant="ghost"
+                aria-label={`Delete ${page.title}`}
+                leftSection={<LuTrash2 aria-hidden />}
+                onClick={() => setDeletingPageId(page.id)}
+              />
+            </Tooltip>
             <DeletePageDialog
               page={page}
-              renderTrigger={() => (
-                <Tooltip content="Delete">
-                  <Button
-                    tone="danger"
-                    variant="ghost"
-                    aria-label={`Delete ${page.title}`}
-                    leftSection={<LuTrash2 aria-hidden />}
-                  />
-                </Tooltip>
-              )}
+              open={deletingPageId === page.id}
+              onOpenChange={() => setDeletingPageId(null)}
             />
           </div>
         ),
@@ -143,13 +147,17 @@ export function PagesPageContent({ pagePage, userList, filter }: PagesPageConten
       <div className={styles.toolbar}>
         <div className={styles.actions}>
           {can(PERMISSION_ACTION.CREATE, PERMISSION_RESOURCE.PAGE) && (
-            <PageFormDialog
-              renderTrigger={() => (
-                <Button tone="brand" variant="solid" leftSection={<LuPlus aria-hidden />}>
-                  Add new
-                </Button>
-              )}
-            />
+            <>
+              <Button
+                tone="brand"
+                variant="solid"
+                leftSection={<LuPlus aria-hidden />}
+                onClick={() => setIsCreateOpen(true)}
+              >
+                Add new
+              </Button>
+              <PageFormDialog open={isCreateOpen} onOpenChange={setIsCreateOpen} />
+            </>
           )}
         </div>
 

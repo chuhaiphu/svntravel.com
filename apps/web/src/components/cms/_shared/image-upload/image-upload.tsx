@@ -2,26 +2,23 @@
 
 import { Avatar as BaseUiAvatar } from '@base-ui/react/avatar';
 import { Menu } from '@base-ui/react/menu';
+import { useState } from 'react';
 import { LuCamera } from 'react-icons/lu';
 
+import { MediaPickerFormDialog } from '@/components/cms/_shared/media-picker-form-dialog/media-picker-form-dialog';
 import { Avatar } from '@/components/primitive/avatar/avatar';
-import { DialogTrigger, type DialogHandle } from '@/components/primitive/dialog/dialog';
 import ImageUploadIcon from '@/components/primitive/icon/image-upload-icon.svg';
 import { VinaupLogoIcon } from '@/components/primitive/icon/vinaup-logo-icon';
 import { Loader } from '@/components/primitive/loader/loader';
 import { LoadingRegion } from '@/components/primitive/loading-region/loading-region';
 import { Skeleton } from '@/components/primitive/skeleton/skeleton';
 import { IMAGE_FALLBACK_DELAY_MS } from '@/constants/image-constants';
+import type { MediaPickerItem } from '@/interfaces/media-interfaces';
 import { generateClassNames } from '@/utils/generator/generate-class-names';
 
 import styles from './image-upload.module.css';
 
 export type ImageUploadSize = 'avatar' | 'md' | 'lg' | 'xl' | '2xl';
-
-export interface ImageUploadPickerTrigger {
-  handle: DialogHandle;
-  id: string;
-}
 
 const SIZE_CLASS: Record<ImageUploadSize, string> = {
   avatar: styles.avatar,
@@ -37,8 +34,7 @@ interface ImageUploadProps {
   name?: string;
   isLoading?: boolean;
   disabled?: boolean;
-  pickerTrigger?: ImageUploadPickerTrigger;
-  onImagePickerOpen?: () => void;
+  onSelect?: (media: MediaPickerItem) => void;
   onRemoveFile?: () => void;
 }
 
@@ -48,10 +44,11 @@ export function ImageUpload({
   name = '',
   isLoading = false,
   disabled = false,
-  pickerTrigger,
-  onImagePickerOpen,
+  onSelect,
   onRemoveFile,
 }: ImageUploadProps) {
+  const [isPickerOpen, setIsPickerOpen] = useState(false);
+
   const isAvatar = size === 'avatar';
   const subject = isAvatar ? 'avatar' : 'image';
 
@@ -88,7 +85,7 @@ export function ImageUpload({
       </LoadingRegion>
 
       {imageUrl
-        ? (onImagePickerOpen || onRemoveFile) && (
+        ? (onSelect || onRemoveFile) && (
             <Menu.Root>
               <Menu.Trigger
                 className={styles.cameraButton}
@@ -100,8 +97,11 @@ export function ImageUpload({
               <Menu.Portal>
                 <Menu.Positioner align="start" sideOffset={6}>
                   <Menu.Popup className={styles.menu}>
-                    {onImagePickerOpen && (
-                      <Menu.Item className={styles.menuItem} onClick={onImagePickerOpen}>
+                    {onSelect && (
+                      <Menu.Item
+                        className={styles.menuItem}
+                        onClick={() => setIsPickerOpen(true)}
+                      >
                         <span className={styles.label}>Change {subject}</span>
                       </Menu.Item>
                     )}
@@ -115,22 +115,25 @@ export function ImageUpload({
               </Menu.Portal>
             </Menu.Root>
           )
-        : pickerTrigger && (
-            <DialogTrigger
-              handle={pickerTrigger.handle}
-              id={pickerTrigger.id}
-              render={
-                <button
-                  type="button"
-                  className={styles.cameraButton}
-                  aria-label={`Add ${subject}`}
-                  disabled={disabled || isLoading}
-                >
-                  <LuCamera aria-hidden />
-                </button>
-              }
-            />
+        : onSelect && (
+            <button
+              type="button"
+              className={styles.cameraButton}
+              aria-label={`Add ${subject}`}
+              disabled={disabled || isLoading}
+              onClick={() => setIsPickerOpen(true)}
+            >
+              <LuCamera aria-hidden />
+            </button>
           )}
+
+      {onSelect && (
+        <MediaPickerFormDialog
+          open={isPickerOpen}
+          onOpenChange={setIsPickerOpen}
+          onSelect={onSelect}
+        />
+      )}
     </div>
   );
 }

@@ -9,14 +9,11 @@ import {
   type UpdateArticleCategoryRequest,
 } from '@svntravel/contract';
 import { PERMISSION_ACTION } from '@svntravel/permission';
-import { useRef, useState, type SubmitEvent } from 'react';
+import type { SubmitEvent } from 'react';
 
 import { AdditionalImagesSection } from '@/components/cms/_shared/additional-images-section/additional-images-section';
-import { MediaPickerFormDialog } from '@/components/cms/_shared/media-picker-form-dialog/media-picker-form-dialog';
 import { SeoPreviewSection } from '@/components/cms/_shared/seo-preview-section/seo-preview-section';
-import type { TextEditorHandle } from '@/components/cms/_shared/text-editor/text-editor';
 import { VideoEditorSection } from '@/components/cms/_shared/video-editor-section/video-editor-section';
-import { createDialogHandle } from '@/components/primitive/dialog/dialog';
 import { SITE_BASE_URL } from '@/constants/app-constants';
 import {
   LANDING_ARTICLES_PATH_BY_ARTICLE_KIND,
@@ -24,7 +21,6 @@ import {
 } from '@/constants/article-constants';
 import { ROOT_PARENT_OPTION } from '@/constants/tree-constants';
 import { useForm, type FieldErrors, type FormValidator } from '@/hooks/use-form';
-import type { MediaPickerItem } from '@/interfaces/media-interfaces';
 import { useCurrentActorContext } from '@/providers/cms/current-actor-provider';
 import { generateAdditionalMedia } from '@/utils/generator/generate-additional-media';
 import { generateAdditionalMediaFieldName } from '@/utils/generator/generate-additional-media-field-name';
@@ -42,17 +38,6 @@ import styles from './article-category-detail-pane.module.css';
 import { ArticleCategoryInfoSection } from './article-category-info-section/article-category-info-section';
 
 export const ARTICLE_CATEGORY_DETAIL_FORM_ID = 'article-category-detail-form';
-
-const ADDITIONAL_IMAGE_TRIGGER_ID_PREFIX = 'additionalImageUrls-';
-const CONTENT_TRIGGER_ID = 'content';
-
-const generateAdditionalImageIndex = (triggerId: string | null) =>
-  triggerId?.startsWith(ADDITIONAL_IMAGE_TRIGGER_ID_PREFIX)
-    ? Number(triggerId.slice(ADDITIONAL_IMAGE_TRIGGER_ID_PREFIX.length))
-    : null;
-
-const generateAdditionalImageTriggerId = (imageIndex: number) =>
-  `${ADDITIONAL_IMAGE_TRIGGER_ID_PREFIX}${imageIndex}`;
 
 type ArticleCategoryFieldValues = {
   title: string;
@@ -130,10 +115,6 @@ export function ArticleCategoryDetailPane({
   onSubmit,
 }: ArticleCategoryDetailPaneProps) {
   const { can } = useCurrentActorContext();
-  const [pickerHandle] = useState(createDialogHandle);
-  const [isPickerOpen, setIsPickerOpen] = useState(false);
-  const [pickerTriggerId, setPickerTriggerId] = useState<string | null>(null);
-  const contentEditorRef = useRef<TextEditorHandle>(null);
 
   const savedParentValue = articleCategory.parentId ?? ROOT_PARENT_OPTION.value;
   const savedPosition = flatArticleCategoryList
@@ -177,29 +158,6 @@ export function ArticleCategoryDetailPane({
         ? savedPosition
         : calculateSiblingCount(nextParentValue);
     setFieldValues({ parentValue: nextParentValue, positionValue: String(nextPosition) });
-  }
-
-  function handleImagePickerOpen(triggerId: string) {
-    setPickerTriggerId(triggerId);
-    setIsPickerOpen(true);
-  }
-
-  function handleMediaSelect(media: MediaPickerItem) {
-    const imageIndex = generateAdditionalImageIndex(pickerTriggerId);
-
-    if (pickerTriggerId === 'mainImageUrl' || pickerTriggerId === 'videoThumbnailUrl') {
-      setFieldValue(pickerTriggerId, media.url);
-    } else if (pickerTriggerId === CONTENT_TRIGGER_ID) {
-      contentEditorRef.current?.selectImage(media);
-    } else if (imageIndex !== null) {
-      const imageUrls = fieldValues.additionalImageUrls;
-      setFieldValue(
-        'additionalImageUrls',
-        imageIndex < imageUrls.length
-          ? imageUrls.map((imageUrl, index) => (index === imageIndex ? media.url : imageUrl))
-          : [...imageUrls, media.url],
-      );
-    }
   }
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
@@ -259,12 +217,6 @@ export function ArticleCategoryDetailPane({
         onSlugChange={(slug) => setFieldValue('slug', slug)}
         onParentChange={handleParentChange}
         onPositionChange={(value) => setFieldValue('positionValue', value)}
-        mainImagePickerTrigger={
-          canUpdateArticle ? { handle: pickerHandle, id: 'mainImageUrl' } : undefined
-        }
-        onMainImagePickerOpen={
-          canUpdateArticle ? () => handleImagePickerOpen('mainImageUrl') : undefined
-        }
         onMainImageChange={
           canUpdateArticle ? (imageUrl) => setFieldValue('mainImageUrl', imageUrl) : undefined
         }
@@ -275,30 +227,12 @@ export function ArticleCategoryDetailPane({
         defaultContent={articleCategory.content}
         contentError={fieldErrors.content}
         disabled={isDisabled}
-        editorRef={contentEditorRef}
         onContentChange={(content) => setFieldValue('content', content)}
-        onImagePickerOpen={
-          canUpdateArticle ? () => handleImagePickerOpen(CONTENT_TRIGGER_ID) : undefined
-        }
       />
 
       <AdditionalImagesSection
         imageUrls={fieldValues.additionalImageUrls}
         position={fieldValues.additionalImagesPosition}
-        generatePickerTrigger={
-          canUpdateArticle
-            ? (imageIndex) => ({
-                handle: pickerHandle,
-                id: generateAdditionalImageTriggerId(imageIndex),
-              })
-            : undefined
-        }
-        onImagePickerOpen={
-          canUpdateArticle
-            ? (imageIndex) =>
-                handleImagePickerOpen(generateAdditionalImageTriggerId(imageIndex))
-            : undefined
-        }
         onImagesChange={
           canUpdateArticle
             ? (imageUrls) => setFieldValue('additionalImageUrls', imageUrls)
@@ -319,12 +253,6 @@ export function ArticleCategoryDetailPane({
         onVideoUrlChange={
           canUpdateArticle ? (videoUrl) => setFieldValue('videoUrl', videoUrl) : undefined
         }
-        thumbnailPickerTrigger={
-          canUpdateArticle ? { handle: pickerHandle, id: 'videoThumbnailUrl' } : undefined
-        }
-        onThumbnailPickerOpen={
-          canUpdateArticle ? () => handleImagePickerOpen('videoThumbnailUrl') : undefined
-        }
         onThumbnailChange={
           canUpdateArticle
             ? (thumbnailUrl) => setFieldValue('videoThumbnailUrl', thumbnailUrl)
@@ -339,17 +267,6 @@ export function ArticleCategoryDetailPane({
         title={fieldValues.title}
         content={fieldValues.content}
         url={`${SITE_BASE_URL}${LANDING_ARTICLES_PATH_BY_ARTICLE_KIND[kind]}/categories/${fieldValues.slug}`}
-      />
-
-      <MediaPickerFormDialog
-        handle={pickerHandle}
-        triggerId={pickerTriggerId}
-        open={isPickerOpen}
-        onOpenChange={(isOpen, triggerId) => {
-          setPickerTriggerId(triggerId);
-          setIsPickerOpen(isOpen);
-        }}
-        onSelect={handleMediaSelect}
       />
     </form>
   );

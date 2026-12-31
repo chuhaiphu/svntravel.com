@@ -1,6 +1,10 @@
+'use client';
+
 import { ACTOR_KIND, type CurrentActorResponse } from '@svntravel/contract';
+import { useState } from 'react';
 import { LuKeyRound, LuMail } from 'react-icons/lu';
 
+import { Button } from '@/components/primitive/button/button';
 import { Hint } from '@/components/primitive/hint/hint';
 
 import { ChangeEmailFormDialog } from './change-email-form-dialog/change-email-form-dialog';
@@ -12,6 +16,9 @@ interface ProfileSecurityProps {
 }
 
 export function ProfileSecurity({ actor }: ProfileSecurityProps) {
+  const [isEmailFormOpen, setIsEmailFormOpen] = useState(false);
+  const [isPasswordFormOpen, setIsPasswordFormOpen] = useState(false);
+
   return (
     <section className={styles.section}>
       <header className={styles.header}>
@@ -28,7 +35,14 @@ export function ProfileSecurity({ actor }: ProfileSecurityProps) {
             Sign-in email
           </span>
           <span className={styles.rowValue}>{actor.email}</span>
-          {actor.kind === ACTOR_KIND.USER && <ChangeEmailFormDialog />}
+          {actor.kind === ACTOR_KIND.USER && (
+            <>
+              <Button size="sm" onClick={() => setIsEmailFormOpen(true)}>
+                Change email
+              </Button>
+              <ChangeEmailFormDialog open={isEmailFormOpen} onOpenChange={setIsEmailFormOpen} />
+            </>
+          )}
         </li>
 
         <li className={styles.row}>
@@ -36,7 +50,13 @@ export function ProfileSecurity({ actor }: ProfileSecurityProps) {
             <LuKeyRound className={styles.localIcon} aria-hidden />
             Password
           </span>
-          <ChangePasswordFormDialog />
+          <Button size="sm" onClick={() => setIsPasswordFormOpen(true)}>
+            Change password
+          </Button>
+          <ChangePasswordFormDialog
+            open={isPasswordFormOpen}
+            onOpenChange={setIsPasswordFormOpen}
+          />
         </li>
       </ul>
     </section>

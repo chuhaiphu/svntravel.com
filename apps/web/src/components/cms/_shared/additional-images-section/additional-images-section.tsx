@@ -2,10 +2,7 @@
 
 import { ADDITIONAL_IMAGE_COUNT_MAX, type BlockPosition } from '@svntravel/contract';
 
-import {
-  ImageUpload,
-  type ImageUploadPickerTrigger,
-} from '@/components/cms/_shared/image-upload/image-upload';
+import { ImageUpload } from '@/components/cms/_shared/image-upload/image-upload';
 import { SingleSelect } from '@/components/primitive/single-select/single-select';
 import { BlockPositionOptions } from '@/constants/block-position-constants';
 
@@ -15,8 +12,6 @@ interface AdditionalImagesSectionProps {
   imageUrls: string[];
   position: BlockPosition;
   disabled?: boolean;
-  generatePickerTrigger?: (imageIndex: number) => ImageUploadPickerTrigger;
-  onImagePickerOpen?: (imageIndex: number) => void;
   onImagesChange?: (imageUrls: string[]) => void;
   onPositionChange?: (position: BlockPosition) => void;
 }
@@ -25,11 +20,15 @@ export function AdditionalImagesSection({
   imageUrls,
   position,
   disabled = false,
-  generatePickerTrigger,
-  onImagePickerOpen,
   onImagesChange,
   onPositionChange,
 }: AdditionalImagesSectionProps) {
+  function handleImageChange(imageIndex: number, nextImageUrl: string) {
+    onImagesChange?.(
+      imageUrls.map((imageUrl, index) => (index === imageIndex ? nextImageUrl : imageUrl)),
+    );
+  }
+
   function handleImageRemove(imageIndex: number) {
     onImagesChange?.(imageUrls.filter((_, index) => index !== imageIndex));
   }
@@ -61,18 +60,19 @@ export function AdditionalImagesSection({
             size="xl"
             imageUrl={imageUrl}
             disabled={disabled}
-            onImagePickerOpen={onImagePickerOpen ? () => onImagePickerOpen(index) : undefined}
+            onSelect={
+              onImagesChange ? (media) => handleImageChange(index, media.url) : undefined
+            }
             onRemoveFile={onImagesChange ? () => handleImageRemove(index) : undefined}
           />
         ))}
 
-        {onImagePickerOpen && imageUrls.length < ADDITIONAL_IMAGE_COUNT_MAX && (
+        {onImagesChange && imageUrls.length < ADDITIONAL_IMAGE_COUNT_MAX && (
           <ImageUpload
             size="xl"
             imageUrl={null}
             disabled={disabled}
-            pickerTrigger={generatePickerTrigger?.(imageUrls.length)}
-            onImagePickerOpen={() => onImagePickerOpen(imageUrls.length)}
+            onSelect={(media) => onImagesChange([...imageUrls, media.url])}
           />
         )}
       </div>

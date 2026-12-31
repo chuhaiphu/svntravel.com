@@ -2,10 +2,7 @@
 
 import type { BlockPosition } from '@svntravel/contract';
 
-import {
-  ImageUpload,
-  type ImageUploadPickerTrigger,
-} from '@/components/cms/_shared/image-upload/image-upload';
+import { ImageUpload } from '@/components/cms/_shared/image-upload/image-upload';
 import { Hint } from '@/components/primitive/hint/hint';
 import { SingleSelect } from '@/components/primitive/single-select/single-select';
 import { TextInput } from '@/components/primitive/text-input/text-input';
@@ -20,8 +17,6 @@ interface VideoEditorSectionProps {
   position: BlockPosition;
   disabled?: boolean;
   onVideoUrlChange?: (videoUrl: string) => void;
-  thumbnailPickerTrigger?: ImageUploadPickerTrigger;
-  onThumbnailPickerOpen?: () => void;
   onThumbnailChange?: (thumbnailUrl: string | null) => void;
   onPositionChange?: (position: BlockPosition) => void;
 }
@@ -33,8 +28,6 @@ export function VideoEditorSection({
   position,
   disabled = false,
   onVideoUrlChange,
-  thumbnailPickerTrigger,
-  onThumbnailPickerOpen,
   onThumbnailChange,
   onPositionChange,
 }: VideoEditorSectionProps) {
@@ -87,8 +80,7 @@ export function VideoEditorSection({
             size="xl"
             imageUrl={thumbnailUrl}
             disabled={disabled}
-            pickerTrigger={thumbnailPickerTrigger}
-            onImagePickerOpen={onThumbnailPickerOpen}
+            onSelect={onThumbnailChange ? (media) => onThumbnailChange(media.url) : undefined}
             onRemoveFile={onThumbnailChange ? () => onThumbnailChange(null) : undefined}
           />
         </div>

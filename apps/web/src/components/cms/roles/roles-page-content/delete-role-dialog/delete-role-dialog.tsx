@@ -1,7 +1,7 @@
 'use client';
 
 import type { ErrorDetail, UserRoleResponse } from '@svntravel/contract';
-import { useState, useTransition, type ReactElement } from 'react';
+import { useState, useTransition } from 'react';
 import { LuTrash2, LuTriangleAlert } from 'react-icons/lu';
 
 import { deleteUserRoleActionPrivate } from '@/actions/user-role-actions';
@@ -14,17 +14,11 @@ import styles from './delete-role-dialog.module.css';
 
 interface DeleteRoleDialogProps {
   userRole: UserRoleResponse;
-  renderTrigger: () => ReactElement;
   open: boolean;
   onOpenChange: (isOpen: boolean) => void;
 }
 
-export function DeleteRoleDialog({
-  userRole,
-  renderTrigger,
-  open,
-  onOpenChange,
-}: DeleteRoleDialogProps) {
+export function DeleteRoleDialog({ userRole, open, onOpenChange }: DeleteRoleDialogProps) {
   const { showToast } = useToastContext();
   const [isPending, startTransition] = useTransition();
   const [formError, setFormError] = useState<string | null>(null);
@@ -72,7 +66,6 @@ export function DeleteRoleDialog({
           <DialogHeader icon={LuTrash2} title="Delete role" tone="danger" />
         )
       }
-      renderTrigger={renderTrigger}
       renderFooter={() =>
         isBlocked ? (
           <Button onClick={() => handleOpenChange(false)}>Close</Button>

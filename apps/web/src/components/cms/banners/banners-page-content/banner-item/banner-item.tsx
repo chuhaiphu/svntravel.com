@@ -1,9 +1,6 @@
 import { LuArrowDown, LuArrowUp, LuTrash2 } from 'react-icons/lu';
 
-import {
-  ImageUpload,
-  type ImageUploadPickerTrigger,
-} from '@/components/cms/_shared/image-upload/image-upload';
+import { ImageUpload } from '@/components/cms/_shared/image-upload/image-upload';
 import { Button } from '@/components/primitive/button/button';
 import { TextInput } from '@/components/primitive/text-input/text-input';
 import { Tooltip } from '@/components/primitive/tooltip/tooltip';
@@ -25,8 +22,6 @@ interface BannerItemProps {
   onChange: (field: BannerFieldName, value: string) => void;
   onMove: (toIndex: number) => void;
   onRemove: () => void;
-  pickerTrigger: ImageUploadPickerTrigger;
-  onImagePickerOpen: () => void;
 }
 
 export function BannerItem({
@@ -38,8 +33,6 @@ export function BannerItem({
   onChange,
   onMove,
   onRemove,
-  pickerTrigger,
-  onImagePickerOpen,
 }: BannerItemProps) {
   const position = index + 1;
   const isDisabled = !canUpdate;
@@ -98,8 +91,7 @@ export function BannerItem({
             <ImageUpload
               size="lg"
               imageUrl={banner.imageUrl || null}
-              pickerTrigger={canUpdate ? pickerTrigger : undefined}
-              onImagePickerOpen={canUpdate ? onImagePickerOpen : undefined}
+              onSelect={canUpdate ? (media) => onChange('imageUrl', media.url) : undefined}
               onRemoveFile={canUpdate ? () => onChange('imageUrl', '') : undefined}
             />
             {fieldErrors?.imageUrl && (

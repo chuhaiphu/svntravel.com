@@ -17,19 +17,22 @@ import {
 interface UserRoleAssignmentFormDialogProps {
   user: UserResponse;
   userRoleList: UserRoleResponse[];
+  open: boolean;
+  onOpenChange: (isOpen: boolean) => void;
 }
 
 export function UserRoleAssignmentFormDialog({
   user,
   userRoleList,
+  open,
+  onOpenChange,
 }: UserRoleAssignmentFormDialogProps) {
   const { showToast } = useToastContext();
-  const [isOpen, setIsOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [formError, setFormError] = useState<string | null>(null);
 
   function handleOpenChange(isNextOpen: boolean) {
-    setIsOpen(isNextOpen);
+    onOpenChange(isNextOpen);
     if (!isNextOpen) setFormError(null);
   }
 
@@ -48,15 +51,10 @@ export function UserRoleAssignmentFormDialog({
 
   return (
     <Dialog
-      open={isOpen}
+      open={open}
       isLocked={isPending}
       onOpenChange={handleOpenChange}
       renderHeader={() => <DialogHeader icon={FiEdit} title="Change role" />}
-      renderTrigger={() => (
-        <Button size="sm" leftSection={<FiEdit aria-hidden />}>
-          Edit
-        </Button>
-      )}
       renderFooter={() => (
         <>
           <Button type="button" disabled={isPending} onClick={() => handleOpenChange(false)}>

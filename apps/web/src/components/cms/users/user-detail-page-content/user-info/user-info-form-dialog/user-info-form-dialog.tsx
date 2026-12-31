@@ -13,16 +13,17 @@ import { USER_INFO_FORM_ID, UserInfoFormDialogContent } from './user-info-form-d
 
 interface UserInfoFormDialogProps {
   user: UserResponse;
+  open: boolean;
+  onOpenChange: (isOpen: boolean) => void;
 }
 
-export function UserInfoFormDialog({ user }: UserInfoFormDialogProps) {
+export function UserInfoFormDialog({ user, open, onOpenChange }: UserInfoFormDialogProps) {
   const { showToast } = useToastContext();
-  const [isOpen, setIsOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [formError, setFormError] = useState<string | null>(null);
 
   function handleOpenChange(isNextOpen: boolean) {
-    setIsOpen(isNextOpen);
+    onOpenChange(isNextOpen);
     if (!isNextOpen) setFormError(null);
   }
 
@@ -41,15 +42,10 @@ export function UserInfoFormDialog({ user }: UserInfoFormDialogProps) {
 
   return (
     <Dialog
-      open={isOpen}
+      open={open}
       isLocked={isPending}
       onOpenChange={handleOpenChange}
       renderHeader={() => <DialogHeader icon={FiEdit} title="Edit personal info" />}
-      renderTrigger={() => (
-        <Button size="sm" leftSection={<FiEdit aria-hidden />}>
-          Edit
-        </Button>
-      )}
       renderFooter={() => (
         <>
           <Button type="button" disabled={isPending} onClick={() => handleOpenChange(false)}>

@@ -15,9 +15,7 @@ import { LuEye, LuPlus, LuSave, LuTrash2 } from 'react-icons/lu';
 
 import { updateSiteSettingActionPrivate } from '@/actions/site-setting-actions';
 import { ImageUpload } from '@/components/cms/_shared/image-upload/image-upload';
-import { MediaPickerFormDialog } from '@/components/cms/_shared/media-picker-form-dialog/media-picker-form-dialog';
 import { Button } from '@/components/primitive/button/button';
-import { createDialogHandle } from '@/components/primitive/dialog/dialog';
 import { Hint } from '@/components/primitive/hint/hint';
 import { MultiSelect } from '@/components/primitive/multi-select/multi-select';
 import { Switch } from '@/components/primitive/switch/switch';
@@ -26,7 +24,6 @@ import { TimeInput } from '@/components/primitive/time-input/time-input';
 import { Tooltip } from '@/components/primitive/tooltip/tooltip';
 import { DayOfWeekDisplay } from '@/constants/day-of-week-constants';
 import { useForm, type FieldErrors, type FormValidator } from '@/hooks/use-form';
-import type { MediaPickerItem } from '@/interfaces/media-interfaces';
 import { useCurrentActorContext } from '@/providers/cms/current-actor-provider';
 import { useToastContext } from '@/providers/toast-provider';
 
@@ -80,9 +77,6 @@ interface GeneralPageContentProps {
 
 export function GeneralPageContent({ siteSetting }: GeneralPageContentProps) {
   const { can } = useCurrentActorContext();
-  const [pickerHandle] = useState(createDialogHandle);
-  const [isPickerOpen, setIsPickerOpen] = useState(false);
-  const [pickerTriggerId, setPickerTriggerId] = useState<string | null>(null);
   const { showToast } = useToastContext();
   const maintenanceModeSwitchId = useId();
   const [isPending, startTransition] = useTransition();
@@ -108,17 +102,6 @@ export function GeneralPageContent({ siteSetting }: GeneralPageContentProps) {
     validateGeneralFields,
   );
   const { openingHoursRowList } = fieldValues;
-
-  function handleImagePickerOpen(triggerId: string) {
-    setPickerTriggerId(triggerId);
-    setIsPickerOpen(true);
-  }
-
-  function handleMediaSelect(media: MediaPickerItem) {
-    if (pickerTriggerId === 'faviconUrl' || pickerTriggerId === 'logoUrl') {
-      setFieldValue(pickerTriggerId, media.url);
-    }
-  }
 
   function handleAddOpeningHours() {
     setFieldValue('openingHoursRowList', [
@@ -258,11 +241,10 @@ export function GeneralPageContent({ siteSetting }: GeneralPageContentProps) {
             size="lg"
             imageUrl={fieldValues.faviconUrl}
             disabled={isDisabled}
-            pickerTrigger={
-              canUpdateSiteSetting ? { handle: pickerHandle, id: 'faviconUrl' } : undefined
-            }
-            onImagePickerOpen={
-              canUpdateSiteSetting ? () => handleImagePickerOpen('faviconUrl') : undefined
+            onSelect={
+              canUpdateSiteSetting
+                ? (media) => setFieldValue('faviconUrl', media.url)
+                : undefined
             }
             onRemoveFile={
               canUpdateSiteSetting ? () => setFieldValue('faviconUrl', null) : undefined
@@ -278,11 +260,8 @@ export function GeneralPageContent({ siteSetting }: GeneralPageContentProps) {
           size="lg"
           imageUrl={fieldValues.logoUrl}
           disabled={isDisabled}
-          pickerTrigger={
-            canUpdateSiteSetting ? { handle: pickerHandle, id: 'logoUrl' } : undefined
-          }
-          onImagePickerOpen={
-            canUpdateSiteSetting ? () => handleImagePickerOpen('logoUrl') : undefined
+          onSelect={
+            canUpdateSiteSetting ? (media) => setFieldValue('logoUrl', media.url) : undefined
           }
           onRemoveFile={canUpdateSiteSetting ? () => setFieldValue('logoUrl', null) : undefined}
         />
@@ -451,17 +430,6 @@ export function GeneralPageContent({ siteSetting }: GeneralPageContentProps) {
           )}
         </div>
       </section>
-
-      <MediaPickerFormDialog
-        handle={pickerHandle}
-        triggerId={pickerTriggerId}
-        open={isPickerOpen}
-        onOpenChange={(isOpen, triggerId) => {
-          setPickerTriggerId(triggerId);
-          setIsPickerOpen(isOpen);
-        }}
-        onSelect={handleMediaSelect}
-      />
     </form>
   );
 }

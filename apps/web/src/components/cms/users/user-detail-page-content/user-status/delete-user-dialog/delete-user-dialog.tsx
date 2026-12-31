@@ -16,19 +16,20 @@ import styles from './delete-user-dialog.module.css';
 
 interface DeleteUserDialogProps {
   user: UserResponse;
+  open: boolean;
+  onOpenChange: (isOpen: boolean) => void;
 }
 
-export function DeleteUserDialog({ user }: DeleteUserDialogProps) {
+export function DeleteUserDialog({ user, open, onOpenChange }: DeleteUserDialogProps) {
   const { showToast } = useToastContext();
   const router = useRouter();
-  const [isOpen, setIsOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [formError, setFormError] = useState<string | null>(null);
 
   const isBlocked = formError !== null;
 
   function handleOpenChange(isNextOpen: boolean) {
-    setIsOpen(isNextOpen);
+    onOpenChange(isNextOpen);
     if (!isNextOpen) setFormError(null);
   }
 
@@ -49,7 +50,7 @@ export function DeleteUserDialog({ user }: DeleteUserDialogProps) {
 
   return (
     <Dialog
-      open={isOpen}
+      open={open}
       isLocked={isPending}
       onOpenChange={handleOpenChange}
       renderHeader={() =>
@@ -59,11 +60,6 @@ export function DeleteUserDialog({ user }: DeleteUserDialogProps) {
           <DialogHeader icon={LuTrash2} title="Delete user" tone="danger" />
         )
       }
-      renderTrigger={() => (
-        <Button tone="danger" variant="solid" leftSection={<LuTrash2 aria-hidden />}>
-          Delete user
-        </Button>
-      )}
       renderFooter={() =>
         isBlocked ? (
           <Button onClick={() => handleOpenChange(false)}>Close</Button>

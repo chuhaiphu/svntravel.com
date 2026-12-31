@@ -2,8 +2,10 @@
 
 import type { UserResponse } from '@svntravel/contract';
 import { PERMISSION_ACTION, PERMISSION_RESOURCE } from '@svntravel/permission';
+import { useState } from 'react';
 import { LuKeyRound, LuMail } from 'react-icons/lu';
 
+import { Button } from '@/components/primitive/button/button';
 import { Hint } from '@/components/primitive/hint/hint';
 import { useCurrentActorContext } from '@/providers/cms/current-actor-provider';
 import { hasFullAccess } from '@/utils/predicate/has-full-access';
@@ -18,6 +20,8 @@ interface UserSecurityProps {
 
 export function UserSecurity({ user }: UserSecurityProps) {
   const { getActor, can } = useCurrentActorContext();
+  const [isEmailFormOpen, setIsEmailFormOpen] = useState(false);
+  const [isPasswordFormOpen, setIsPasswordFormOpen] = useState(false);
 
   const actor = getActor();
   const hasActorFullAccess = hasFullAccess(actor);
@@ -42,7 +46,18 @@ export function UserSecurity({ user }: UserSecurityProps) {
             Sign-in email
           </span>
           <span className={styles.rowValue}>{user.email}</span>
-          {isEditable && <UserEmailFormDialog user={user} />}
+          {isEditable && (
+            <>
+              <Button size="sm" onClick={() => setIsEmailFormOpen(true)}>
+                Change email
+              </Button>
+              <UserEmailFormDialog
+                user={user}
+                open={isEmailFormOpen}
+                onOpenChange={setIsEmailFormOpen}
+              />
+            </>
+          )}
         </li>
 
         <li className={styles.row}>
@@ -50,7 +65,18 @@ export function UserSecurity({ user }: UserSecurityProps) {
             <LuKeyRound className={styles.localIcon} aria-hidden />
             Password
           </span>
-          {isEditable && <UserPasswordFormDialog user={user} />}
+          {isEditable && (
+            <>
+              <Button size="sm" onClick={() => setIsPasswordFormOpen(true)}>
+                Reset password
+              </Button>
+              <UserPasswordFormDialog
+                user={user}
+                open={isPasswordFormOpen}
+                onOpenChange={setIsPasswordFormOpen}
+              />
+            </>
+          )}
         </li>
       </ul>
     </section>

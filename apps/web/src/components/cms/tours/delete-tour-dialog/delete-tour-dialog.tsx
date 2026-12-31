@@ -1,7 +1,7 @@
 'use client';
 
 import type { TourResponse } from '@svntravel/contract';
-import { useState, useTransition, type ReactElement } from 'react';
+import { useState, useTransition } from 'react';
 import { LuTrash2, LuTriangleAlert } from 'react-icons/lu';
 
 import { deleteTourActionPrivate } from '@/actions/tour-actions';
@@ -15,19 +15,24 @@ import styles from './delete-tour-dialog.module.css';
 interface DeleteTourDialogProps {
   tour: TourResponse;
   onDeleted?: () => void;
-  renderTrigger: () => ReactElement;
+  open: boolean;
+  onOpenChange: (isOpen: boolean) => void;
 }
 
-export function DeleteTourDialog({ tour, onDeleted, renderTrigger }: DeleteTourDialogProps) {
+export function DeleteTourDialog({
+  tour,
+  onDeleted,
+  open,
+  onOpenChange,
+}: DeleteTourDialogProps) {
   const { showToast } = useToastContext();
-  const [isOpen, setIsOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [formError, setFormError] = useState<string | null>(null);
 
   const isBlocked = formError !== null;
 
   function handleOpenChange(isNextOpen: boolean) {
-    setIsOpen(isNextOpen);
+    onOpenChange(isNextOpen);
     if (!isNextOpen) setFormError(null);
   }
 
@@ -52,7 +57,7 @@ export function DeleteTourDialog({ tour, onDeleted, renderTrigger }: DeleteTourD
 
   return (
     <Dialog
-      open={isOpen}
+      open={open}
       onOpenChange={handleOpenChange}
       isLocked={isPending}
       renderHeader={() =>
@@ -62,7 +67,6 @@ export function DeleteTourDialog({ tour, onDeleted, renderTrigger }: DeleteTourD
           <DialogHeader icon={LuTrash2} title="Delete tour" tone="danger" />
         )
       }
-      renderTrigger={renderTrigger}
       renderFooter={() =>
         isBlocked ? (
           <Button onClick={() => handleOpenChange(false)}>Close</Button>

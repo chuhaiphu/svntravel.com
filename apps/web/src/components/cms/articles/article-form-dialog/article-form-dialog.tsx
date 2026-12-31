@@ -3,7 +3,7 @@
 import type { ArticleKind, CreateArticleRequest } from '@svntravel/contract';
 import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
-import { useState, useTransition, type ReactElement } from 'react';
+import { useState, useTransition } from 'react';
 import { LuPlus } from 'react-icons/lu';
 
 import { createArticleActionPrivate } from '@/actions/article-actions';
@@ -19,13 +19,13 @@ import { ARTICLE_FORM_ID, ArticleFormDialogContent } from './article-form-dialog
 
 interface ArticleFormDialogProps {
   kind: ArticleKind;
-  renderTrigger: () => ReactElement;
+  open: boolean;
+  onOpenChange: (isOpen: boolean) => void;
 }
 
-export function ArticleFormDialog({ kind, renderTrigger }: ArticleFormDialogProps) {
+export function ArticleFormDialog({ kind, open, onOpenChange }: ArticleFormDialogProps) {
   const router = useRouter();
   const { showToast } = useToastContext();
-  const [isOpen, setIsOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -33,7 +33,7 @@ export function ArticleFormDialog({ kind, renderTrigger }: ArticleFormDialogProp
   const kindLower = kindLabel.toLowerCase();
 
   function handleOpenChange(isNextOpen: boolean) {
-    setIsOpen(isNextOpen);
+    onOpenChange(isNextOpen);
     if (!isNextOpen) setFormError(null);
   }
 
@@ -58,11 +58,10 @@ export function ArticleFormDialog({ kind, renderTrigger }: ArticleFormDialogProp
 
   return (
     <Dialog
-      open={isOpen}
+      open={open}
       isLocked={isPending}
       onOpenChange={handleOpenChange}
       renderHeader={() => <DialogHeader icon={LuPlus} title={`New ${kindLower}`} />}
-      renderTrigger={renderTrigger}
       renderFooter={() => (
         <>
           <Button onClick={() => handleOpenChange(false)} disabled={isPending}>

@@ -11,10 +11,7 @@ import { PERMISSION_ACTION, PERMISSION_RESOURCE } from '@svntravel/permission';
 import { useId, useState } from 'react';
 import { LuCopy, LuExternalLink } from 'react-icons/lu';
 
-import {
-  ImageUpload,
-  type ImageUploadPickerTrigger,
-} from '@/components/cms/_shared/image-upload/image-upload';
+import { ImageUpload } from '@/components/cms/_shared/image-upload/image-upload';
 import { CopyButton } from '@/components/primitive/copy-button/copy-button';
 import { Hint } from '@/components/primitive/hint/hint';
 import { RequiredMark } from '@/components/primitive/required-mark/required-mark';
@@ -68,8 +65,6 @@ interface PageInfoSectionProps {
   onVisibilityChange: (visibility: Visibility) => void;
   onTypeChange: (type: PageType) => void;
   onAuthorUserIdChange?: (authorUserId: string) => void;
-  mainImagePickerTrigger?: ImageUploadPickerTrigger;
-  onMainImagePickerOpen?: () => void;
   onMainImageChange?: (imageUrl: string | null) => void;
 }
 
@@ -91,8 +86,6 @@ export function PageInfoSection({
   onVisibilityChange,
   onTypeChange,
   onAuthorUserIdChange,
-  mainImagePickerTrigger,
-  onMainImagePickerOpen,
   onMainImageChange,
 }: PageInfoSectionProps) {
   const { can } = useCurrentActorContext();
@@ -148,8 +141,7 @@ export function PageInfoSection({
             size="xl"
             imageUrl={mainImageUrl}
             disabled={disabled}
-            pickerTrigger={mainImagePickerTrigger}
-            onImagePickerOpen={onMainImagePickerOpen}
+            onSelect={onMainImageChange ? (media) => onMainImageChange(media.url) : undefined}
             onRemoveFile={onMainImageChange ? () => onMainImageChange(null) : undefined}
           />
         </div>

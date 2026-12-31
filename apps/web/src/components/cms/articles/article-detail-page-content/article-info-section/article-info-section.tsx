@@ -13,10 +13,7 @@ import { PERMISSION_ACTION, PERMISSION_RESOURCE } from '@svntravel/permission';
 import { useId, useState } from 'react';
 import { LuCopy, LuExternalLink } from 'react-icons/lu';
 
-import {
-  ImageUpload,
-  type ImageUploadPickerTrigger,
-} from '@/components/cms/_shared/image-upload/image-upload';
+import { ImageUpload } from '@/components/cms/_shared/image-upload/image-upload';
 import { CopyButton } from '@/components/primitive/copy-button/copy-button';
 import { Hint } from '@/components/primitive/hint/hint';
 import { MultiSelect } from '@/components/primitive/multi-select/multi-select';
@@ -98,8 +95,6 @@ interface ArticleInfoSectionProps {
   onVisibilityChange: (visibility: Visibility) => void;
   onAuthorUserIdChange?: (authorUserId: string) => void;
   onArticleCategoryIdListChange: (articleCategoryIdList: string[]) => void;
-  mainImagePickerTrigger?: ImageUploadPickerTrigger;
-  onMainImagePickerOpen?: () => void;
   onMainImageChange?: (imageUrl: string | null) => void;
 }
 
@@ -125,8 +120,6 @@ export function ArticleInfoSection({
   onVisibilityChange,
   onAuthorUserIdChange,
   onArticleCategoryIdListChange,
-  mainImagePickerTrigger,
-  onMainImagePickerOpen,
   onMainImageChange,
 }: ArticleInfoSectionProps) {
   const { can } = useCurrentActorContext();
@@ -192,8 +185,7 @@ export function ArticleInfoSection({
             size="xl"
             imageUrl={mainImageUrl}
             disabled={disabled}
-            pickerTrigger={mainImagePickerTrigger}
-            onImagePickerOpen={onMainImagePickerOpen}
+            onSelect={onMainImageChange ? (media) => onMainImageChange(media.url) : undefined}
             onRemoveFile={onMainImageChange ? () => onMainImageChange(null) : undefined}
           />
         </div>

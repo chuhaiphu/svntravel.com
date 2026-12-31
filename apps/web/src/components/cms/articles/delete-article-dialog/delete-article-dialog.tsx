@@ -1,7 +1,7 @@
 'use client';
 
 import type { ArticleKind, ArticleResponse } from '@svntravel/contract';
-import { useState, useTransition, type ReactElement } from 'react';
+import { useState, useTransition } from 'react';
 import { LuTrash2, LuTriangleAlert } from 'react-icons/lu';
 
 import { deleteArticleActionPrivate } from '@/actions/article-actions';
@@ -17,17 +17,18 @@ interface DeleteArticleDialogProps {
   kind: ArticleKind;
   article: ArticleResponse;
   onDeleted?: () => void;
-  renderTrigger: () => ReactElement;
+  open: boolean;
+  onOpenChange: (isOpen: boolean) => void;
 }
 
 export function DeleteArticleDialog({
   kind,
   article,
   onDeleted,
-  renderTrigger,
+  open,
+  onOpenChange,
 }: DeleteArticleDialogProps) {
   const { showToast } = useToastContext();
-  const [isOpen, setIsOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -36,7 +37,7 @@ export function DeleteArticleDialog({
   const isBlocked = formError !== null;
 
   function handleOpenChange(isNextOpen: boolean) {
-    setIsOpen(isNextOpen);
+    onOpenChange(isNextOpen);
     if (!isNextOpen) setFormError(null);
   }
 
@@ -61,7 +62,7 @@ export function DeleteArticleDialog({
 
   return (
     <Dialog
-      open={isOpen}
+      open={open}
       isLocked={isPending}
       onOpenChange={handleOpenChange}
       renderHeader={() =>
@@ -71,7 +72,6 @@ export function DeleteArticleDialog({
           <DialogHeader icon={LuTrash2} title={`Delete ${kindLower}`} tone="danger" />
         )
       }
-      renderTrigger={renderTrigger}
       renderFooter={() =>
         isBlocked ? (
           <Button onClick={() => handleOpenChange(false)}>Close</Button>

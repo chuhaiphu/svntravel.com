@@ -25,28 +25,34 @@ export function NavigationDrawer({ brand }: NavigationDrawerProps) {
   }
 
   return (
-    <SideDrawer
-      side="left"
-      open={isOpen}
-      onOpenChange={setIsOpen}
-      renderHeader={() => brand}
-      renderTrigger={() => (
-        <button type="button" className={styles.trigger} aria-label="Open menu">
-          <LuMenu className={styles.triggerIcon} aria-hidden />
-        </button>
-      )}
-      closeLabel="Close menu"
-      classNames={{
-        popup: styles.popup,
-        header: styles.header,
-        title: styles.title,
-        close: styles.close,
-      }}
-    >
-      <AppNavigation onNavigate={() => setIsOpen(false)} />
-      <div className={styles.footer}>
-        <AppVersion />
-      </div>
-    </SideDrawer>
+    <>
+      <button
+        type="button"
+        className={styles.trigger}
+        aria-label="Open menu"
+        onClick={() => setIsOpen(true)}
+      >
+        <LuMenu className={styles.triggerIcon} aria-hidden />
+      </button>
+
+      <SideDrawer
+        side="left"
+        open={isOpen}
+        onOpenChange={setIsOpen}
+        renderHeader={() => brand}
+        closeLabel="Close menu"
+        classNames={{
+          popup: styles.popup,
+          header: styles.header,
+          title: styles.title,
+          close: styles.close,
+        }}
+      >
+        <AppNavigation onNavigate={() => setIsOpen(false)} />
+        <div className={styles.footer}>
+          <AppVersion />
+        </div>
+      </SideDrawer>
+    </>
   );
 }

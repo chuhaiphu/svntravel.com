@@ -3,8 +3,9 @@
 import type { RichTextDocument } from '@svntravel/contract';
 import Placeholder from '@tiptap/extension-placeholder';
 import { EditorContent, useEditor } from '@tiptap/react';
-import { useEffect, useId, useImperativeHandle, useState, type Ref } from 'react';
+import { useEffect, useId, useState } from 'react';
 
+import { MediaPickerFormDialog } from '@/components/cms/_shared/media-picker-form-dialog/media-picker-form-dialog';
 import {
   RICH_TEXT_EXTENSION_LIST,
   TEXT_EXTENSION_LIST,
@@ -16,12 +17,7 @@ import styles from './text-editor.module.css';
 
 export type ImagePickerIntent = 'insert' | 'replace';
 
-export interface TextEditorHandle {
-  selectImage: (media: MediaPickerItem) => void;
-}
-
 interface TextEditorProps {
-  ref?: Ref<TextEditorHandle>;
   defaultValue: RichTextDocument | null;
   onChange: (value: RichTextDocument | null) => void;
   ariaLabel: string;
@@ -29,11 +25,9 @@ interface TextEditorProps {
   error?: string;
   disabled?: boolean;
   canInsertImage?: boolean;
-  onImagePickerOpen?: () => void;
 }
 
 export function TextEditor({
-  ref,
   defaultValue,
   onChange,
   ariaLabel,
@@ -41,7 +35,6 @@ export function TextEditor({
   error,
   disabled = false,
   canInsertImage = false,
-  onImagePickerOpen,
 }: TextEditorProps) {
   const errorId = useId();
   const [imagePickerIntent, setImagePickerIntent] = useState<ImagePickerIntent | null>(null);
@@ -76,31 +69,24 @@ export function TextEditor({
     editor?.setEditable(!disabled, false);
   }, [editor, disabled]);
 
-  useImperativeHandle(
-    ref,
-    () => ({
-      selectImage: (media: MediaPickerItem) => {
-        if (!editor) return;
+  function handleImagePickerOpenChange(isOpen: boolean) {
+    if (!isOpen) setImagePickerIntent(null);
+  }
 
-        const imageAttributes = { src: media.url, alt: media.title ?? '' };
-        if (imagePickerIntent === 'replace') {
-          editor
-            .chain()
-            .focus()
-            .updateAttributes('image', { ...imageAttributes, width: null, height: null })
-            .run();
-          return;
-        }
+  function handleImageSelect(media: MediaPickerItem) {
+    if (!editor) return;
 
-        editor.chain().focus().setImage(imageAttributes).run();
-      },
-    }),
-    [editor, imagePickerIntent],
-  );
+    const imageAttributes = { src: media.url, alt: media.title ?? '' };
+    if (imagePickerIntent === 'replace') {
+      editor
+        .chain()
+        .focus()
+        .updateAttributes('image', { ...imageAttributes, width: null, height: null })
+        .run();
+      return;
+    }
 
-  function handleImagePickerOpen(intent: ImagePickerIntent) {
-    setImagePickerIntent(intent);
-    onImagePickerOpen?.();
+    editor.chain().focus().setImage(imageAttributes).run();
   }
 
   return (
@@ -110,7 +96,7 @@ export function TextEditor({
           <TextEditorToolbar
             editor={editor}
             disabled={disabled}
-            onImagePickerOpen={handleImagePickerOpen}
+            onImagePickerOpen={setImagePickerIntent}
           />
         )}
         <EditorContent editor={editor} />
@@ -120,6 +106,14 @@ export function TextEditor({
         <span id={errorId} role="alert" className={styles.error}>
           {error}
         </span>
+      )}
+
+      {canInsertImage && (
+        <MediaPickerFormDialog
+          open={imagePickerIntent !== null}
+          onOpenChange={handleImagePickerOpenChange}
+          onSelect={handleImageSelect}
+        />
       )}
     </div>
   );

@@ -87,12 +87,18 @@ export function CustomTourRequestsPageContent({
       sortBy: 'customerName',
       renderCell: (customTourRequest) => (
         <div className={styles.customer}>
+          <button
+            type="button"
+            className={styles.nameButton}
+            aria-label={`View custom tour request from ${customTourRequest.customerName}`}
+            onClick={() => setViewingCustomTourRequestId(customTourRequest.id)}
+          >
+            {customTourRequest.customerName}
+          </button>
           <CustomTourRequestDetailDialog
             customTourRequest={customTourRequest}
             open={viewingCustomTourRequestId === customTourRequest.id}
-            onOpenChange={(isOpen) =>
-              setViewingCustomTourRequestId(isOpen ? customTourRequest.id : null)
-            }
+            onOpenChange={() => setViewingCustomTourRequestId(null)}
             onEdit={
               canUpdateCustomTourRequest
                 ? () => handleEditCustomTourRequest(customTourRequest.id)
@@ -103,15 +109,6 @@ export function CustomTourRequestsPageContent({
                 ? () => handleDeleteCustomTourRequest(customTourRequest.id)
                 : undefined
             }
-            renderTrigger={() => (
-              <button
-                type="button"
-                className={styles.nameButton}
-                aria-label={`View custom tour request from ${customTourRequest.customerName}`}
-              >
-                {customTourRequest.customerName}
-              </button>
-            )}
           />
           <span className={styles.email}>{customTourRequest.customerEmail}</span>
         </div>
@@ -164,23 +161,22 @@ export function CustomTourRequestsPageContent({
           )}
 
           {canDeleteCustomTourRequest && (
-            <DeleteCustomTourRequestDialog
-              customTourRequest={customTourRequest}
-              open={deletingCustomTourRequestId === customTourRequest.id}
-              onOpenChange={(isOpen) =>
-                setDeletingCustomTourRequestId(isOpen ? customTourRequest.id : null)
-              }
-              renderTrigger={() => (
-                <Tooltip content="Delete">
-                  <Button
-                    tone="danger"
-                    variant="ghost"
-                    aria-label={`Delete custom tour request from ${customTourRequest.customerName}`}
-                    leftSection={<LuTrash2 aria-hidden />}
-                  />
-                </Tooltip>
-              )}
-            />
+            <>
+              <Tooltip content="Delete">
+                <Button
+                  tone="danger"
+                  variant="ghost"
+                  aria-label={`Delete custom tour request from ${customTourRequest.customerName}`}
+                  leftSection={<LuTrash2 aria-hidden />}
+                  onClick={() => setDeletingCustomTourRequestId(customTourRequest.id)}
+                />
+              </Tooltip>
+              <DeleteCustomTourRequestDialog
+                customTourRequest={customTourRequest}
+                open={deletingCustomTourRequestId === customTourRequest.id}
+                onOpenChange={() => setDeletingCustomTourRequestId(null)}
+              />
+            </>
           )}
         </div>
       ),

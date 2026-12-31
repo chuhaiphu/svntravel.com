@@ -1,7 +1,7 @@
 'use client';
 
 import type { BookingResponse } from '@svntravel/contract';
-import { useState, useTransition, type ReactElement } from 'react';
+import { useState, useTransition } from 'react';
 import { LuTrash2, LuTriangleAlert } from 'react-icons/lu';
 
 import { deleteBookingActionPrivate } from '@/actions/booking-actions';
@@ -14,17 +14,11 @@ import styles from './delete-booking-dialog.module.css';
 
 interface DeleteBookingDialogProps {
   booking: BookingResponse;
-  renderTrigger: () => ReactElement;
   open: boolean;
   onOpenChange: (isOpen: boolean) => void;
 }
 
-export function DeleteBookingDialog({
-  booking,
-  renderTrigger,
-  open,
-  onOpenChange,
-}: DeleteBookingDialogProps) {
+export function DeleteBookingDialog({ booking, open, onOpenChange }: DeleteBookingDialogProps) {
   const { showToast } = useToastContext();
   const [isPending, startTransition] = useTransition();
   const [formError, setFormError] = useState<string | null>(null);
@@ -64,7 +58,6 @@ export function DeleteBookingDialog({
           <DialogHeader icon={LuTrash2} title="Delete booking" tone="danger" />
         )
       }
-      renderTrigger={renderTrigger}
       renderFooter={() =>
         isBlocked ? (
           <Button onClick={() => handleOpenChange(false)}>Close</Button>

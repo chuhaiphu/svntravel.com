@@ -1,7 +1,6 @@
 'use client';
 
 import type { ContactSubmissionResponse } from '@svntravel/contract';
-import type { ReactElement } from 'react';
 import { LuEye, LuTrash2 } from 'react-icons/lu';
 
 import { Button } from '@/components/primitive/button/button';
@@ -16,7 +15,6 @@ import styles from './contact-detail-dialog.module.css';
 
 interface ContactDetailDialogProps {
   contactSubmission: ContactSubmissionResponse;
-  renderTrigger: () => ReactElement;
   open: boolean;
   onOpenChange: (isOpen: boolean) => void;
   onDelete?: () => void;
@@ -24,7 +22,6 @@ interface ContactDetailDialogProps {
 
 export function ContactDetailDialog({
   contactSubmission,
-  renderTrigger,
   open,
   onOpenChange,
   onDelete,
@@ -42,7 +39,6 @@ export function ContactDetailDialog({
       open={open}
       onOpenChange={onOpenChange}
       renderHeader={() => <DialogHeader icon={LuEye} title="Contact details" />}
-      renderTrigger={renderTrigger}
       size="md"
       renderFooter={() => (
         <>

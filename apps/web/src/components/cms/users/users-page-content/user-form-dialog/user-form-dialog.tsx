@@ -1,7 +1,7 @@
 'use client';
 
 import type { CreateUserRequest, UserRoleResponse } from '@svntravel/contract';
-import { useState, useTransition, type ReactElement } from 'react';
+import { useState, useTransition } from 'react';
 import { LuPlus } from 'react-icons/lu';
 
 import { createUserActionPrivate } from '@/actions/user-actions';
@@ -13,17 +13,17 @@ import { USER_FORM_ID, UserFormDialogContent } from './user-form-dialog-content'
 
 interface UserFormDialogProps {
   userRoleList: UserRoleResponse[];
-  renderTrigger: () => ReactElement;
+  open: boolean;
+  onOpenChange: (isOpen: boolean) => void;
 }
 
-export function UserFormDialog({ userRoleList, renderTrigger }: UserFormDialogProps) {
+export function UserFormDialog({ userRoleList, open, onOpenChange }: UserFormDialogProps) {
   const { showToast } = useToastContext();
-  const [isOpen, setIsOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [formError, setFormError] = useState<string | null>(null);
 
   function handleOpenChange(isNextOpen: boolean) {
-    setIsOpen(isNextOpen);
+    onOpenChange(isNextOpen);
     if (!isNextOpen) setFormError(null);
   }
 
@@ -45,12 +45,11 @@ export function UserFormDialog({ userRoleList, renderTrigger }: UserFormDialogPr
 
   return (
     <Dialog
-      open={isOpen}
+      open={open}
       isLocked={isPending}
       onOpenChange={handleOpenChange}
       renderHeader={() => <DialogHeader icon={LuPlus} title="New user" />}
       description="They sign in with the password you set here. We email them the sign-in link and their email address. Tell them the password yourself."
-      renderTrigger={renderTrigger}
       renderFooter={() => (
         <>
           <Button type="button" disabled={isPending} onClick={() => handleOpenChange(false)}>

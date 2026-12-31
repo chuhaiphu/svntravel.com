@@ -1,7 +1,6 @@
 'use client';
 
 import type { BookingResponse } from '@svntravel/contract';
-import type { ReactElement } from 'react';
 import { FiEdit } from 'react-icons/fi';
 import { LuEye, LuTrash2 } from 'react-icons/lu';
 
@@ -30,7 +29,6 @@ const generateChildrenDescription = ({ childCount, childUnitPrice }: BookingResp
 
 interface BookingDetailDialogProps {
   booking: BookingResponse;
-  renderTrigger: () => ReactElement;
   open: boolean;
   onOpenChange: (isOpen: boolean) => void;
   onEdit?: () => void;
@@ -39,7 +37,6 @@ interface BookingDetailDialogProps {
 
 export function BookingDetailDialog({
   booking,
-  renderTrigger,
   open,
   onOpenChange,
   onEdit,
@@ -79,7 +76,6 @@ export function BookingDetailDialog({
       open={open}
       onOpenChange={onOpenChange}
       renderHeader={() => <DialogHeader icon={LuEye} title="Booking details" />}
-      renderTrigger={renderTrigger}
       size="md"
       renderFooter={() => (
         <>

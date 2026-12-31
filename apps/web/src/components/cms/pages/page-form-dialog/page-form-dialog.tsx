@@ -3,7 +3,7 @@
 import type { CreatePageRequest } from '@svntravel/contract';
 import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
-import { useState, useTransition, type ReactElement } from 'react';
+import { useState, useTransition } from 'react';
 import { LuPlus } from 'react-icons/lu';
 
 import { createPageActionPrivate } from '@/actions/page-actions';
@@ -14,18 +14,18 @@ import { useToastContext } from '@/providers/toast-provider';
 import { PAGE_FORM_ID, PageFormDialogContent } from './page-form-dialog-content';
 
 interface PageFormDialogProps {
-  renderTrigger: () => ReactElement;
+  open: boolean;
+  onOpenChange: (isOpen: boolean) => void;
 }
 
-export function PageFormDialog({ renderTrigger }: PageFormDialogProps) {
+export function PageFormDialog({ open, onOpenChange }: PageFormDialogProps) {
   const router = useRouter();
   const { showToast } = useToastContext();
-  const [isOpen, setIsOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [formError, setFormError] = useState<string | null>(null);
 
   function handleOpenChange(isNextOpen: boolean) {
-    setIsOpen(isNextOpen);
+    onOpenChange(isNextOpen);
     if (!isNextOpen) setFormError(null);
   }
 
@@ -50,11 +50,10 @@ export function PageFormDialog({ renderTrigger }: PageFormDialogProps) {
 
   return (
     <Dialog
-      open={isOpen}
+      open={open}
       isLocked={isPending}
       onOpenChange={handleOpenChange}
       renderHeader={() => <DialogHeader icon={LuPlus} title="New page" />}
-      renderTrigger={renderTrigger}
       renderFooter={() => (
         <>
           <Button onClick={() => handleOpenChange(false)} disabled={isPending}>

@@ -68,6 +68,7 @@ export function MediaDetailPageContent({ media }: MediaDetailPageContentProps) {
     { title: media.title ?? '', description: media.description ?? '' },
     validateMediaFields,
   );
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -125,14 +126,21 @@ export function MediaDetailPageContent({ media }: MediaDetailPageContentProps) {
       {(canDeleteMedia || canUpdateMedia) && (
         <div className={styles.actions}>
           {canDeleteMedia && (
-            <DeleteMediaDialog
-              media={media}
-              renderTrigger={() => (
-                <Button tone="danger" variant="solid" leftSection={<LuTrash2 aria-hidden />}>
-                  Delete
-                </Button>
-              )}
-            />
+            <>
+              <Button
+                tone="danger"
+                variant="solid"
+                leftSection={<LuTrash2 aria-hidden />}
+                onClick={() => setIsDeleteOpen(true)}
+              >
+                Delete
+              </Button>
+              <DeleteMediaDialog
+                media={media}
+                open={isDeleteOpen}
+                onOpenChange={setIsDeleteOpen}
+              />
+            </>
           )}
 
           {canUpdateMedia && (

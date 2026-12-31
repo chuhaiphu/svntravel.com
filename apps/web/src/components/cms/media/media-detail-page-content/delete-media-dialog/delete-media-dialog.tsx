@@ -3,7 +3,7 @@
 import type { ErrorDetail, MediaResponse } from '@svntravel/contract';
 import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
-import { useState, useTransition, type ReactElement } from 'react';
+import { useState, useTransition } from 'react';
 import { LuTrash2, LuTriangleAlert } from 'react-icons/lu';
 
 import { deleteMediaActionPrivate } from '@/actions/media-actions';
@@ -16,13 +16,13 @@ import styles from './delete-media-dialog.module.css';
 
 interface DeleteMediaDialogProps {
   media: MediaResponse;
-  renderTrigger: () => ReactElement;
+  open: boolean;
+  onOpenChange: (isOpen: boolean) => void;
 }
 
-export function DeleteMediaDialog({ media, renderTrigger }: DeleteMediaDialogProps) {
+export function DeleteMediaDialog({ media, open, onOpenChange }: DeleteMediaDialogProps) {
   const router = useRouter();
   const { showToast } = useToastContext();
-  const [isOpen, setIsOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [formError, setFormError] = useState<string | null>(null);
   const [formErrorDetail, setFormErrorDetail] = useState<ErrorDetail | undefined>(undefined);
@@ -30,7 +30,7 @@ export function DeleteMediaDialog({ media, renderTrigger }: DeleteMediaDialogPro
   const isBlocked = formError !== null;
 
   function handleOpenChange(isNextOpen: boolean) {
-    setIsOpen(isNextOpen);
+    onOpenChange(isNextOpen);
     if (!isNextOpen) {
       setFormError(null);
       setFormErrorDetail(undefined);
@@ -62,7 +62,7 @@ export function DeleteMediaDialog({ media, renderTrigger }: DeleteMediaDialogPro
 
   return (
     <Dialog
-      open={isOpen}
+      open={open}
       isLocked={isPending}
       onOpenChange={handleOpenChange}
       renderHeader={() =>
@@ -72,7 +72,6 @@ export function DeleteMediaDialog({ media, renderTrigger }: DeleteMediaDialogPro
           <DialogHeader icon={LuTrash2} title="Delete image" tone="danger" />
         )
       }
-      renderTrigger={renderTrigger}
       renderFooter={() =>
         isBlocked ? (
           <Button onClick={() => handleOpenChange(false)}>Close</Button>

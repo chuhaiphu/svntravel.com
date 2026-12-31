@@ -12,6 +12,7 @@ import { PERMISSION_ACTION } from '@svntravel/permission';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 import { LuListChecks, LuPlus, LuTrash2 } from 'react-icons/lu';
 
 import { ArticleFormDialog } from '@/components/cms/articles/article-form-dialog/article-form-dialog';
@@ -71,6 +72,8 @@ export function ArticlesPageContent({
   const { can } = useCurrentActorContext();
   const { param, isPending, setSearch, setSort, setPage, setLimit, setFilter } =
     useCollectionParam();
+  const [deletingArticleId, setDeletingArticleId] = useState<string | null>(null);
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
 
   const permissionResource = PERMISSION_RESOURCE_BY_ARTICLE_KIND[kind];
   const canDeleteArticle = can(PERMISSION_ACTION.DELETE, permissionResource);
@@ -143,19 +146,20 @@ export function ArticlesPageContent({
       renderCell: (article) =>
         !canDeleteArticle ? null : (
           <div className={styles.rowActions}>
+            <Tooltip content="Delete">
+              <Button
+                tone="danger"
+                variant="ghost"
+                aria-label={`Delete ${article.title}`}
+                leftSection={<LuTrash2 aria-hidden />}
+                onClick={() => setDeletingArticleId(article.id)}
+              />
+            </Tooltip>
             <DeleteArticleDialog
               kind={kind}
               article={article}
-              renderTrigger={() => (
-                <Tooltip content="Delete">
-                  <Button
-                    tone="danger"
-                    variant="ghost"
-                    aria-label={`Delete ${article.title}`}
-                    leftSection={<LuTrash2 aria-hidden />}
-                  />
-                </Tooltip>
-              )}
+              open={deletingArticleId === article.id}
+              onOpenChange={() => setDeletingArticleId(null)}
             />
           </div>
         ),
@@ -172,14 +176,21 @@ export function ArticlesPageContent({
       <div className={styles.toolbar}>
         <div className={styles.actions}>
           {can(PERMISSION_ACTION.CREATE, permissionResource) && (
-            <ArticleFormDialog
-              kind={kind}
-              renderTrigger={() => (
-                <Button tone="brand" variant="solid" leftSection={<LuPlus aria-hidden />}>
-                  Add new
-                </Button>
-              )}
-            />
+            <>
+              <Button
+                tone="brand"
+                variant="solid"
+                leftSection={<LuPlus aria-hidden />}
+                onClick={() => setIsCreateOpen(true)}
+              >
+                Add new
+              </Button>
+              <ArticleFormDialog
+                kind={kind}
+                open={isCreateOpen}
+                onOpenChange={setIsCreateOpen}
+              />
+            </>
           )}
         </div>
 

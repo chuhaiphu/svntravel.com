@@ -3,7 +3,7 @@
 import type { CreateTourRequest } from '@svntravel/contract';
 import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
-import { useState, useTransition, type ReactElement } from 'react';
+import { useState, useTransition } from 'react';
 import { LuPlus } from 'react-icons/lu';
 
 import { createTourActionPrivate } from '@/actions/tour-actions';
@@ -14,18 +14,18 @@ import { useToastContext } from '@/providers/toast-provider';
 import { TOUR_FORM_ID, TourFormDialogContent } from './tour-form-dialog-content';
 
 interface TourFormDialogProps {
-  renderTrigger: () => ReactElement;
+  open: boolean;
+  onOpenChange: (isOpen: boolean) => void;
 }
 
-export function TourFormDialog({ renderTrigger }: TourFormDialogProps) {
+export function TourFormDialog({ open, onOpenChange }: TourFormDialogProps) {
   const router = useRouter();
   const { showToast } = useToastContext();
-  const [isOpen, setIsOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [formError, setFormError] = useState<string | null>(null);
 
   function handleOpenChange(isNextOpen: boolean) {
-    setIsOpen(isNextOpen);
+    onOpenChange(isNextOpen);
     if (!isNextOpen) setFormError(null);
   }
 
@@ -50,11 +50,10 @@ export function TourFormDialog({ renderTrigger }: TourFormDialogProps) {
 
   return (
     <Dialog
-      open={isOpen}
+      open={open}
       onOpenChange={handleOpenChange}
       isLocked={isPending}
       renderHeader={() => <DialogHeader icon={LuPlus} title="New tour" />}
-      renderTrigger={renderTrigger}
       renderFooter={() => (
         <>
           <Button onClick={() => handleOpenChange(false)} disabled={isPending}>

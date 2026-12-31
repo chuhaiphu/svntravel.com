@@ -34,6 +34,7 @@ export function RolesPageContent({ userRoleList, permissionGroupList }: RolesPag
   const [viewingUserRoleId, setViewingUserRoleId] = useState<string | null>(null);
   const [editingUserRoleId, setEditingUserRoleId] = useState<string | null>(null);
   const [deletingUserRoleId, setDeletingUserRoleId] = useState<string | null>(null);
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
 
   const actor = getActor();
   const hasActorFullAccess = hasFullAccess(actor);
@@ -54,22 +55,21 @@ export function RolesPageContent({ userRoleList, permissionGroupList }: RolesPag
       header: 'Role',
       renderCell: (userRole) => (
         <div className={styles.nameCell}>
+          <button
+            type="button"
+            className={styles.nameButton}
+            aria-label={`View ${userRole.name}`}
+            onClick={() => setViewingUserRoleId(userRole.id)}
+          >
+            {userRole.name}
+          </button>
           <RoleDetailDialog
             userRole={userRole}
             permissionGroupList={permissionGroupList}
             open={viewingUserRoleId === userRole.id}
-            onOpenChange={(isOpen) => setViewingUserRoleId(isOpen ? userRole.id : null)}
+            onOpenChange={() => setViewingUserRoleId(null)}
             onEdit={hasActorFullAccess ? () => handleEditUserRole(userRole.id) : undefined}
             onDelete={hasActorFullAccess ? () => handleDeleteUserRole(userRole.id) : undefined}
-            renderTrigger={() => (
-              <button
-                type="button"
-                className={styles.nameButton}
-                aria-label={`View ${userRole.name}`}
-              >
-                {userRole.name}
-              </button>
-            )}
           />
           {userRole.isOwner && (
             <Badge tone="brand" variant="solid">
@@ -100,37 +100,35 @@ export function RolesPageContent({ userRoleList, permissionGroupList }: RolesPag
 
         return (
           <div className={styles.rowActions}>
+            <Tooltip content="Edit">
+              <Button
+                tone="brand"
+                variant="ghost"
+                aria-label={`Edit ${userRole.name}`}
+                leftSection={<FiEdit aria-hidden />}
+                onClick={() => setEditingUserRoleId(userRole.id)}
+              />
+            </Tooltip>
             <RoleFormDialog
               userRole={userRole}
               open={editingUserRoleId === userRole.id}
-              onOpenChange={(isOpen) => setEditingUserRoleId(isOpen ? userRole.id : null)}
+              onOpenChange={() => setEditingUserRoleId(null)}
               permissionGroupList={permissionGroupList}
-              renderTrigger={() => (
-                <Tooltip content="Edit">
-                  <Button
-                    tone="brand"
-                    variant="ghost"
-                    aria-label={`Edit ${userRole.name}`}
-                    leftSection={<FiEdit aria-hidden />}
-                  />
-                </Tooltip>
-              )}
             />
 
+            <Tooltip content="Delete">
+              <Button
+                tone="danger"
+                variant="ghost"
+                aria-label={`Delete ${userRole.name}`}
+                leftSection={<LuTrash2 aria-hidden />}
+                onClick={() => setDeletingUserRoleId(userRole.id)}
+              />
+            </Tooltip>
             <DeleteRoleDialog
               userRole={userRole}
               open={deletingUserRoleId === userRole.id}
-              onOpenChange={(isOpen) => setDeletingUserRoleId(isOpen ? userRole.id : null)}
-              renderTrigger={() => (
-                <Tooltip content="Delete">
-                  <Button
-                    tone="danger"
-                    variant="ghost"
-                    aria-label={`Delete ${userRole.name}`}
-                    leftSection={<LuTrash2 aria-hidden />}
-                  />
-                </Tooltip>
-              )}
+              onOpenChange={() => setDeletingUserRoleId(null)}
             />
           </div>
         );
@@ -142,13 +140,18 @@ export function RolesPageContent({ userRoleList, permissionGroupList }: RolesPag
     <div className={styles.sections}>
       {hasActorFullAccess && (
         <div className={styles.actions}>
+          <Button
+            tone="brand"
+            variant="solid"
+            leftSection={<LuPlus aria-hidden />}
+            onClick={() => setIsCreateOpen(true)}
+          >
+            Add new
+          </Button>
           <RoleFormDialog
             permissionGroupList={permissionGroupList}
-            renderTrigger={() => (
-              <Button tone="brand" variant="solid" leftSection={<LuPlus aria-hidden />}>
-                Add new
-              </Button>
-            )}
+            open={isCreateOpen}
+            onOpenChange={setIsCreateOpen}
           />
         </div>
       )}

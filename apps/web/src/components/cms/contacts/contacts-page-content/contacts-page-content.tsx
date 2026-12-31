@@ -50,26 +50,23 @@ export function ContactsPageContent({ contactSubmissionPage }: ContactsPageConte
       sortBy: 'name',
       renderCell: (contactSubmission) => (
         <div className={styles.customer}>
+          <button
+            type="button"
+            className={styles.nameButton}
+            aria-label={`View contact from ${contactSubmission.name}`}
+            onClick={() => setViewingContactSubmissionId(contactSubmission.id)}
+          >
+            {contactSubmission.name}
+          </button>
           <ContactDetailDialog
             contactSubmission={contactSubmission}
             open={viewingContactSubmissionId === contactSubmission.id}
-            onOpenChange={(isOpen) =>
-              setViewingContactSubmissionId(isOpen ? contactSubmission.id : null)
-            }
+            onOpenChange={() => setViewingContactSubmissionId(null)}
             onDelete={
               canDeleteContactSubmission
                 ? () => handleDeleteContactSubmission(contactSubmission.id)
                 : undefined
             }
-            renderTrigger={() => (
-              <button
-                type="button"
-                className={styles.nameButton}
-                aria-label={`View contact from ${contactSubmission.name}`}
-              >
-                {contactSubmission.name}
-              </button>
-            )}
           />
           <span className={styles.email}>{contactSubmission.email}</span>
         </div>
@@ -106,22 +103,19 @@ export function ContactsPageContent({ contactSubmissionPage }: ContactsPageConte
       renderCell: (contactSubmission) =>
         !canDeleteContactSubmission ? null : (
           <div className={styles.rowActions}>
+            <Tooltip content="Delete">
+              <Button
+                tone="danger"
+                variant="ghost"
+                aria-label={`Delete contact from ${contactSubmission.name}`}
+                leftSection={<LuTrash2 aria-hidden />}
+                onClick={() => setDeletingContactSubmissionId(contactSubmission.id)}
+              />
+            </Tooltip>
             <DeleteContactDialog
               contactSubmission={contactSubmission}
               open={deletingContactSubmissionId === contactSubmission.id}
-              onOpenChange={(isOpen) =>
-                setDeletingContactSubmissionId(isOpen ? contactSubmission.id : null)
-              }
-              renderTrigger={() => (
-                <Tooltip content="Delete">
-                  <Button
-                    tone="danger"
-                    variant="ghost"
-                    aria-label={`Delete contact from ${contactSubmission.name}`}
-                    leftSection={<LuTrash2 aria-hidden />}
-                  />
-                </Tooltip>
-              )}
+              onOpenChange={() => setDeletingContactSubmissionId(null)}
             />
           </div>
         ),

@@ -3,7 +3,7 @@
 import type { CreateMenuRequest, MenuTreeResponse } from '@svntravel/contract';
 import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
-import { useState, useTransition, type ReactElement } from 'react';
+import { useState, useTransition } from 'react';
 import { LuPlus } from 'react-icons/lu';
 
 import { createMenuActionPrivate } from '@/actions/menu-actions';
@@ -16,18 +16,18 @@ import { MENU_FORM_ID, MenuFormDialogContent } from './menu-form-dialog-content'
 
 interface MenuFormDialogProps {
   flatMenuList: FlatTreeNode<MenuTreeResponse>[];
-  renderTrigger: () => ReactElement;
+  open: boolean;
+  onOpenChange: (isOpen: boolean) => void;
 }
 
-export function MenuFormDialog({ flatMenuList, renderTrigger }: MenuFormDialogProps) {
+export function MenuFormDialog({ flatMenuList, open, onOpenChange }: MenuFormDialogProps) {
   const router = useRouter();
   const { showToast } = useToastContext();
-  const [isOpen, setIsOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [formError, setFormError] = useState<string | null>(null);
 
   function handleOpenChange(isNextOpen: boolean) {
-    setIsOpen(isNextOpen);
+    onOpenChange(isNextOpen);
     if (!isNextOpen) setFormError(null);
   }
 
@@ -52,11 +52,10 @@ export function MenuFormDialog({ flatMenuList, renderTrigger }: MenuFormDialogPr
 
   return (
     <Dialog
-      open={isOpen}
+      open={open}
       isLocked={isPending}
       onOpenChange={handleOpenChange}
       renderHeader={() => <DialogHeader icon={LuPlus} title="New menu item" />}
-      renderTrigger={renderTrigger}
       renderFooter={() => (
         <>
           <Button onClick={() => handleOpenChange(false)} disabled={isPending}>

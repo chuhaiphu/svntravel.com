@@ -2,13 +2,11 @@
 
 import type { UserResponse } from '@svntravel/contract';
 import { PERMISSION_ACTION, PERMISSION_RESOURCE } from '@svntravel/permission';
-import { useState, useTransition } from 'react';
+import { useTransition } from 'react';
 
 import { updateUserActionPrivate } from '@/actions/user-actions';
 import { ImageUpload } from '@/components/cms/_shared/image-upload/image-upload';
-import { MediaPickerFormDialog } from '@/components/cms/_shared/media-picker-form-dialog/media-picker-form-dialog';
 import { Badge } from '@/components/primitive/badge/badge';
-import { createDialogHandle } from '@/components/primitive/dialog/dialog';
 import { UserStatusBadgeTone, UserStatusDisplay } from '@/constants/user-constants';
 import { useCurrentActorContext } from '@/providers/cms/current-actor-provider';
 import { useToastContext } from '@/providers/toast-provider';
@@ -22,18 +20,10 @@ interface UserIdentityProps {
 
 export function UserIdentity({ user }: UserIdentityProps) {
   const { can } = useCurrentActorContext();
-  const [pickerHandle] = useState(createDialogHandle);
-  const [isPickerOpen, setIsPickerOpen] = useState(false);
-  const [pickerTriggerId, setPickerTriggerId] = useState<string | null>(null);
   const { showToast } = useToastContext();
   const [isPending, startTransition] = useTransition();
 
   const isEditable = can(PERMISSION_ACTION.UPDATE, PERMISSION_RESOURCE.USER);
-
-  function handleImagePickerOpen(triggerId: string) {
-    setPickerTriggerId(triggerId);
-    setIsPickerOpen(true);
-  }
 
   function updateAvatar(avatarUrl: string | null, successMessage: string) {
     startTransition(async () => {
@@ -53,8 +43,9 @@ export function UserIdentity({ user }: UserIdentityProps) {
         imageUrl={user.avatarUrl}
         name={user.fullName ?? user.email}
         isLoading={isPending}
-        pickerTrigger={isEditable ? { handle: pickerHandle, id: 'avatarUrl' } : undefined}
-        onImagePickerOpen={isEditable ? () => handleImagePickerOpen('avatarUrl') : undefined}
+        onSelect={
+          isEditable ? (media) => updateAvatar(media.url, 'Avatar updated.') : undefined
+        }
         onRemoveFile={isEditable ? () => updateAvatar(null, 'Avatar removed.') : undefined}
       />
 
@@ -73,17 +64,6 @@ export function UserIdentity({ user }: UserIdentityProps) {
 
         <p className={styles.joined}>Created {formatDate(user.createdAt)}</p>
       </div>
-
-      <MediaPickerFormDialog
-        handle={pickerHandle}
-        triggerId={pickerTriggerId}
-        open={isPickerOpen}
-        onOpenChange={(isOpen, triggerId) => {
-          setPickerTriggerId(triggerId);
-          setIsPickerOpen(isOpen);
-        }}
-        onSelect={(media) => updateAvatar(media.url, 'Avatar updated.')}
-      />
     </div>
   );
 }

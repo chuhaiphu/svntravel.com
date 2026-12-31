@@ -1,5 +1,10 @@
-import type { CurrentActorResponse } from '@svntravel/contract';
+'use client';
 
+import type { CurrentActorResponse } from '@svntravel/contract';
+import { useState } from 'react';
+import { FiEdit } from 'react-icons/fi';
+
+import { Button } from '@/components/primitive/button/button';
 import {
   DescriptionList,
   type DescriptionListItem,
@@ -14,6 +19,7 @@ interface ProfileInfoProps {
 }
 
 export function ProfileInfo({ actor }: ProfileInfoProps) {
+  const [isEditOpen, setIsEditOpen] = useState(false);
   const itemList: DescriptionListItem[] = [{ term: 'Full name', description: actor.fullName }];
 
   return (
@@ -25,7 +31,14 @@ export function ProfileInfo({ actor }: ProfileInfoProps) {
             The basic details of your account.
           </Hint>
         </div>
-        <ProfileInfoFormDialog actor={actor} />
+        <Button
+          size="sm"
+          leftSection={<FiEdit aria-hidden />}
+          onClick={() => setIsEditOpen(true)}
+        >
+          Edit
+        </Button>
+        <ProfileInfoFormDialog actor={actor} open={isEditOpen} onOpenChange={setIsEditOpen} />
       </header>
 
       <DescriptionList

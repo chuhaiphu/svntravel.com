@@ -2,6 +2,8 @@
 
 import type { UserResponse, UserRoleResponse } from '@svntravel/contract';
 import { PERMISSION_ACTION, PERMISSION_RESOURCE } from '@svntravel/permission';
+import { useState } from 'react';
+import { FiEdit } from 'react-icons/fi';
 
 import { Button } from '@/components/primitive/button/button';
 import { DescriptionList } from '@/components/primitive/description-list/description-list';
@@ -19,6 +21,7 @@ interface UserRoleAssignmentProps {
 
 export function UserRoleAssignment({ user, userRoleList }: UserRoleAssignmentProps) {
   const { getActor, can } = useCurrentActorContext();
+  const [isEditOpen, setIsEditOpen] = useState(false);
   const actor = getActor();
   const hasActorFullAccess = hasFullAccess(actor);
   const isOwnerLocked = user.userRole.isOwner && !hasActorFullAccess;
@@ -36,7 +39,21 @@ export function UserRoleAssignment({ user, userRoleList }: UserRoleAssignmentPro
         </div>
         {isEditable &&
           (userRoleList ? (
-            <UserRoleAssignmentFormDialog user={user} userRoleList={userRoleList} />
+            <>
+              <Button
+                size="sm"
+                leftSection={<FiEdit aria-hidden />}
+                onClick={() => setIsEditOpen(true)}
+              >
+                Edit
+              </Button>
+              <UserRoleAssignmentFormDialog
+                user={user}
+                userRoleList={userRoleList}
+                open={isEditOpen}
+                onOpenChange={setIsEditOpen}
+              />
+            </>
           ) : (
             <div className={styles.actions}>
               <Button disabled variant="muted" size="sm">

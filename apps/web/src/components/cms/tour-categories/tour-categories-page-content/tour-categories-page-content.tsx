@@ -37,6 +37,8 @@ export function TourCategoriesPageContent({
     tourCategoryId: string;
     message: string;
   } | null>(null);
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
   const flatTourCategoryList = generateFlatTreeList(generateTreeList(tourCategoryList));
   const selectedTourCategoryId = searchParams.get('id');
@@ -92,26 +94,40 @@ export function TourCategoriesPageContent({
       {hasActions && (
         <div className={styles.actions}>
           {canCreateTour && (
-            <TourCategoryFormDialog
-              flatTourCategoryList={flatTourCategoryList}
-              renderTrigger={() => (
-                <Button tone="brand" variant="solid" leftSection={<LuPlus aria-hidden />}>
-                  Add new
-                </Button>
-              )}
-            />
+            <>
+              <Button
+                tone="brand"
+                variant="solid"
+                leftSection={<LuPlus aria-hidden />}
+                onClick={() => setIsCreateOpen(true)}
+              >
+                Add new
+              </Button>
+              <TourCategoryFormDialog
+                flatTourCategoryList={flatTourCategoryList}
+                open={isCreateOpen}
+                onOpenChange={setIsCreateOpen}
+              />
+            </>
           )}
 
           <div className={styles.group}>
             {selectedTourCategory && canDeleteTour && (
-              <DeleteTourCategoryDialog
-                tourCategory={selectedTourCategory}
-                renderTrigger={() => (
-                  <Button tone="danger" variant="solid" leftSection={<LuTrash2 aria-hidden />}>
-                    Delete
-                  </Button>
-                )}
-              />
+              <>
+                <Button
+                  tone="danger"
+                  variant="solid"
+                  leftSection={<LuTrash2 aria-hidden />}
+                  onClick={() => setIsDeleteOpen(true)}
+                >
+                  Delete
+                </Button>
+                <DeleteTourCategoryDialog
+                  tourCategory={selectedTourCategory}
+                  open={isDeleteOpen}
+                  onOpenChange={setIsDeleteOpen}
+                />
+              </>
             )}
 
             {selectedTourCategory && canUpdateTour && (

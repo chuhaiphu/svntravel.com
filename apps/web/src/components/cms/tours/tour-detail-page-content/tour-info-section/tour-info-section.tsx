@@ -17,10 +17,7 @@ import { useId, useState } from 'react';
 import { LuCopy, LuExternalLink } from 'react-icons/lu';
 
 import { HomePositionSelect } from '@/components/cms/_shared/home-position-select/home-position-select';
-import {
-  ImageUpload,
-  type ImageUploadPickerTrigger,
-} from '@/components/cms/_shared/image-upload/image-upload';
+import { ImageUpload } from '@/components/cms/_shared/image-upload/image-upload';
 import { CopyButton } from '@/components/primitive/copy-button/copy-button';
 import { Hint } from '@/components/primitive/hint/hint';
 import { MultiSelect } from '@/components/primitive/multi-select/multi-select';
@@ -136,8 +133,6 @@ interface TourInfoSectionProps {
   onAdultPriceChange: (adultPrice: number | null) => void;
   onDiscountPriceChange: (discountPrice: number | null) => void;
   onChildPriceChange: (childPrice: number | null) => void;
-  mainImagePickerTrigger?: ImageUploadPickerTrigger;
-  onMainImagePickerOpen?: () => void;
   onMainImageChange?: (imageUrl: string | null) => void;
 }
 
@@ -177,8 +172,6 @@ export function TourInfoSection({
   onAdultPriceChange,
   onDiscountPriceChange,
   onChildPriceChange,
-  mainImagePickerTrigger,
-  onMainImagePickerOpen,
   onMainImageChange,
 }: TourInfoSectionProps) {
   const { can } = useCurrentActorContext();
@@ -254,8 +247,7 @@ export function TourInfoSection({
             size="xl"
             imageUrl={mainImageUrl}
             disabled={disabled}
-            pickerTrigger={mainImagePickerTrigger}
-            onImagePickerOpen={onMainImagePickerOpen}
+            onSelect={onMainImageChange ? (media) => onMainImageChange(media.url) : undefined}
             onRemoveFile={onMainImageChange ? () => onMainImageChange(null) : undefined}
           />
         </div>

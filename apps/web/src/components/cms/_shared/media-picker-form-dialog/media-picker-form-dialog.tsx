@@ -7,7 +7,7 @@ import { LuImage } from 'react-icons/lu';
 import { useDebouncedCallback } from 'use-debounce';
 
 import { Button } from '@/components/primitive/button/button';
-import { Dialog, DialogHeader, type DialogHandle } from '@/components/primitive/dialog/dialog';
+import { Dialog, DialogHeader } from '@/components/primitive/dialog/dialog';
 import { SEARCH_DEBOUNCE_MS } from '@/constants/filter-constants';
 import { DEFAULT_MEDIA_PICKER_PAGE_SIZE } from '@/constants/media-constants';
 import type { MediaPickerItem } from '@/interfaces/media-interfaces';
@@ -33,16 +33,12 @@ const INITIAL_MEDIA_PAGE_QUERY: MediaPageQuery = {
 };
 
 interface MediaPickerFormDialogProps {
-  handle: DialogHandle;
-  triggerId: string | null;
   open: boolean;
-  onOpenChange: (isOpen: boolean, triggerId: string | null) => void;
+  onOpenChange: (isOpen: boolean) => void;
   onSelect: (media: MediaPickerItem) => void;
 }
 
 export function MediaPickerFormDialog({
-  handle,
-  triggerId,
   open,
   onOpenChange,
   onSelect,
@@ -113,8 +109,8 @@ export function MediaPickerFormDialog({
     SEARCH_DEBOUNCE_MS,
   );
 
-  function handleOpenChange(isNextOpen: boolean, nextTriggerId: string | null) {
-    onOpenChange(isNextOpen, nextTriggerId);
+  function handleOpenChange(isNextOpen: boolean) {
+    onOpenChange(isNextOpen);
     if (isNextOpen) return;
 
     handleSearchChange.cancel();
@@ -146,7 +142,7 @@ export function MediaPickerFormDialog({
 
   function handleSelect(media: MediaPickerItem) {
     onSelect(media);
-    handleOpenChange(false, triggerId);
+    handleOpenChange(false);
   }
 
   const errorMessage = canReadMedia
@@ -157,20 +153,16 @@ export function MediaPickerFormDialog({
 
   return (
     <Dialog
-      handle={handle}
-      triggerId={triggerId}
       open={open}
       isLoading={isFirstPageLoading}
       isLocked={isUploading}
-      onOpenChange={(isNextOpen, eventDetails) =>
-        handleOpenChange(isNextOpen, eventDetails.trigger?.id ?? triggerId)
-      }
+      onOpenChange={handleOpenChange}
       onOpenChangeComplete={handleOpenChangeComplete}
       renderHeader={() => <DialogHeader icon={LuImage} title="Media" />}
       size="xxl"
       renderFooter={() => (
         <>
-          <Button onClick={() => handleOpenChange(false, triggerId)} disabled={isUploading}>
+          <Button onClick={() => handleOpenChange(false)} disabled={isUploading}>
             Cancel
           </Button>
           <Button

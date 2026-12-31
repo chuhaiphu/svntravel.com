@@ -1,7 +1,7 @@
 'use client';
 
 import type { CustomTourRequestResponse } from '@svntravel/contract';
-import { useState, useTransition, type ReactElement } from 'react';
+import { useState, useTransition } from 'react';
 import { LuTrash2, LuTriangleAlert } from 'react-icons/lu';
 
 import { deleteCustomTourRequestActionPrivate } from '@/actions/custom-tour-request-actions';
@@ -14,14 +14,12 @@ import styles from './delete-custom-tour-request-dialog.module.css';
 
 interface DeleteCustomTourRequestDialogProps {
   customTourRequest: CustomTourRequestResponse;
-  renderTrigger: () => ReactElement;
   open: boolean;
   onOpenChange: (isOpen: boolean) => void;
 }
 
 export function DeleteCustomTourRequestDialog({
   customTourRequest,
-  renderTrigger,
   open,
   onOpenChange,
 }: DeleteCustomTourRequestDialogProps) {
@@ -64,7 +62,6 @@ export function DeleteCustomTourRequestDialog({
           <DialogHeader icon={LuTrash2} title="Delete custom tour request" tone="danger" />
         )
       }
-      renderTrigger={renderTrigger}
       renderFooter={() =>
         isBlocked ? (
           <Button onClick={() => handleOpenChange(false)}>Close</Button>

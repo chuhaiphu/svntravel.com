@@ -84,21 +84,20 @@ export function BookingsPageContent({
       sortBy: 'customerName',
       renderCell: (booking) => (
         <div className={styles.customer}>
+          <button
+            type="button"
+            className={styles.nameButton}
+            aria-label={`View booking from ${booking.customerName}`}
+            onClick={() => setViewingBookingId(booking.id)}
+          >
+            {booking.customerName}
+          </button>
           <BookingDetailDialog
             booking={booking}
             open={viewingBookingId === booking.id}
-            onOpenChange={(isOpen) => setViewingBookingId(isOpen ? booking.id : null)}
+            onOpenChange={() => setViewingBookingId(null)}
             onEdit={canUpdateBooking ? () => handleEditBooking(booking.id) : undefined}
             onDelete={canDeleteBooking ? () => handleDeleteBooking(booking.id) : undefined}
-            renderTrigger={() => (
-              <button
-                type="button"
-                className={styles.nameButton}
-                aria-label={`View booking from ${booking.customerName}`}
-              >
-                {booking.customerName}
-              </button>
-            )}
           />
           <span className={styles.email}>{booking.customerEmail}</span>
         </div>
@@ -162,21 +161,22 @@ export function BookingsPageContent({
           )}
 
           {canDeleteBooking && (
-            <DeleteBookingDialog
-              booking={booking}
-              open={deletingBookingId === booking.id}
-              onOpenChange={(isOpen) => setDeletingBookingId(isOpen ? booking.id : null)}
-              renderTrigger={() => (
-                <Tooltip content="Delete">
-                  <Button
-                    tone="danger"
-                    variant="ghost"
-                    aria-label={`Delete booking from ${booking.customerName}`}
-                    leftSection={<LuTrash2 aria-hidden />}
-                  />
-                </Tooltip>
-              )}
-            />
+            <>
+              <Tooltip content="Delete">
+                <Button
+                  tone="danger"
+                  variant="ghost"
+                  aria-label={`Delete booking from ${booking.customerName}`}
+                  leftSection={<LuTrash2 aria-hidden />}
+                  onClick={() => setDeletingBookingId(booking.id)}
+                />
+              </Tooltip>
+              <DeleteBookingDialog
+                booking={booking}
+                open={deletingBookingId === booking.id}
+                onOpenChange={() => setDeletingBookingId(null)}
+              />
+            </>
           )}
         </div>
       ),

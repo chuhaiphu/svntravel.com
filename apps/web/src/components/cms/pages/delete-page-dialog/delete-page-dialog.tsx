@@ -1,7 +1,7 @@
 'use client';
 
 import type { PageResponse } from '@svntravel/contract';
-import { useState, useTransition, type ReactElement } from 'react';
+import { useState, useTransition } from 'react';
 import { LuTrash2, LuTriangleAlert } from 'react-icons/lu';
 
 import { deletePageActionPrivate } from '@/actions/page-actions';
@@ -15,19 +15,24 @@ import styles from './delete-page-dialog.module.css';
 interface DeletePageDialogProps {
   page: PageResponse;
   onDeleted?: () => void;
-  renderTrigger: () => ReactElement;
+  open: boolean;
+  onOpenChange: (isOpen: boolean) => void;
 }
 
-export function DeletePageDialog({ page, onDeleted, renderTrigger }: DeletePageDialogProps) {
+export function DeletePageDialog({
+  page,
+  onDeleted,
+  open,
+  onOpenChange,
+}: DeletePageDialogProps) {
   const { showToast } = useToastContext();
-  const [isOpen, setIsOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [formError, setFormError] = useState<string | null>(null);
 
   const isBlocked = formError !== null;
 
   function handleOpenChange(isNextOpen: boolean) {
-    setIsOpen(isNextOpen);
+    onOpenChange(isNextOpen);
     if (!isNextOpen) setFormError(null);
   }
 
@@ -52,7 +57,7 @@ export function DeletePageDialog({ page, onDeleted, renderTrigger }: DeletePageD
 
   return (
     <Dialog
-      open={isOpen}
+      open={open}
       isLocked={isPending}
       onOpenChange={handleOpenChange}
       renderHeader={() =>
@@ -62,7 +67,6 @@ export function DeletePageDialog({ page, onDeleted, renderTrigger }: DeletePageD
           <DialogHeader icon={LuTrash2} title="Delete page" tone="danger" />
         )
       }
-      renderTrigger={renderTrigger}
       renderFooter={() =>
         isBlocked ? (
           <Button onClick={() => handleOpenChange(false)}>Close</Button>

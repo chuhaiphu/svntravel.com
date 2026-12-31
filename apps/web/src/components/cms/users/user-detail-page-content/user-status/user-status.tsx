@@ -3,7 +3,7 @@
 import { USER_STATUS, type UserResponse } from '@svntravel/contract';
 import { PERMISSION_ACTION, PERMISSION_RESOURCE } from '@svntravel/permission';
 import { useState, useTransition } from 'react';
-import { LuLock, LuLockOpen } from 'react-icons/lu';
+import { LuLock, LuLockOpen, LuTrash2 } from 'react-icons/lu';
 
 import { disableUserActionPrivate, enableUserActionPrivate } from '@/actions/user-actions';
 import { Button } from '@/components/primitive/button/button';
@@ -22,7 +22,8 @@ interface UserStatusProps {
 export function UserStatus({ user }: UserStatusProps) {
   const { getActor, can } = useCurrentActorContext();
   const { showToast } = useToastContext();
-  const [isOpen, setIsOpen] = useState(false);
+  const [isStatusOpen, setIsStatusOpen] = useState(false);
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -36,7 +37,7 @@ export function UserStatus({ user }: UserStatusProps) {
     can(PERMISSION_ACTION.DELETE, PERMISSION_RESOURCE.USER) && !isOwnerLocked;
 
   function handleOpenChange(isNextOpen: boolean) {
-    setIsOpen(isNextOpen);
+    setIsStatusOpen(isNextOpen);
     if (!isNextOpen) setFormError(null);
   }
 
@@ -82,58 +83,71 @@ export function UserStatus({ user }: UserStatusProps) {
   return (
     <div className={styles.actions}>
       {canUpdateUser && (
-        <Dialog
-          open={isOpen}
-          isLocked={isPending}
-          onOpenChange={handleOpenChange}
-          renderHeader={() => (
-            <DialogHeader
-              icon={dialogConfig.icon}
-              title={dialogConfig.title}
-              tone={dialogConfig.isDanger ? 'danger' : 'brand'}
-            />
-          )}
-          renderTrigger={() => (
-            <Button
-              tone={dialogConfig.isDanger ? 'danger' : 'brand'}
-              variant="solid"
-              leftSection={<dialogConfig.icon aria-hidden />}
-            >
-              {dialogConfig.actionLabel}
-            </Button>
-          )}
-          renderFooter={() => (
-            <>
-              <Button onClick={() => handleOpenChange(false)} disabled={isPending}>
-                Cancel
-              </Button>
-              <Button
-                onClick={handleConfirm}
-                isLoading={isPending}
+        <>
+          <Button
+            tone={dialogConfig.isDanger ? 'danger' : 'brand'}
+            variant="solid"
+            leftSection={<dialogConfig.icon aria-hidden />}
+            onClick={() => setIsStatusOpen(true)}
+          >
+            {dialogConfig.actionLabel}
+          </Button>
+          <Dialog
+            open={isStatusOpen}
+            isLocked={isPending}
+            onOpenChange={handleOpenChange}
+            renderHeader={() => (
+              <DialogHeader
+                icon={dialogConfig.icon}
+                title={dialogConfig.title}
                 tone={dialogConfig.isDanger ? 'danger' : 'brand'}
-                variant="solid"
-              >
-                {isPending ? dialogConfig.pendingLabel : dialogConfig.actionLabel}
-              </Button>
-            </>
-          )}
-        >
-          <div className={styles.body}>
-            <p className={styles.message}>
-              {dialogConfig.actionLabel} <strong>{user.email}</strong>?
-            </p>
-            <p className={styles.hint}>{dialogConfig.hint}</p>
-
-            {formError && (
-              <p className={styles.formError} role="alert">
-                {formError}
-              </p>
+              />
             )}
-          </div>
-        </Dialog>
+            renderFooter={() => (
+              <>
+                <Button onClick={() => handleOpenChange(false)} disabled={isPending}>
+                  Cancel
+                </Button>
+                <Button
+                  onClick={handleConfirm}
+                  isLoading={isPending}
+                  tone={dialogConfig.isDanger ? 'danger' : 'brand'}
+                  variant="solid"
+                >
+                  {isPending ? dialogConfig.pendingLabel : dialogConfig.actionLabel}
+                </Button>
+              </>
+            )}
+          >
+            <div className={styles.body}>
+              <p className={styles.message}>
+                {dialogConfig.actionLabel} <strong>{user.email}</strong>?
+              </p>
+              <p className={styles.hint}>{dialogConfig.hint}</p>
+
+              {formError && (
+                <p className={styles.formError} role="alert">
+                  {formError}
+                </p>
+              )}
+            </div>
+          </Dialog>
+        </>
       )}
 
-      {canDeleteUser && <DeleteUserDialog user={user} />}
+      {canDeleteUser && (
+        <>
+          <Button
+            tone="danger"
+            variant="solid"
+            leftSection={<LuTrash2 aria-hidden />}
+            onClick={() => setIsDeleteOpen(true)}
+          >
+            Delete user
+          </Button>
+          <DeleteUserDialog user={user} open={isDeleteOpen} onOpenChange={setIsDeleteOpen} />
+        </>
+      )}
     </div>
   );
 }

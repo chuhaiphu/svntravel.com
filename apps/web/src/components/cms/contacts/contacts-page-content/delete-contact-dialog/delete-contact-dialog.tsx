@@ -1,7 +1,7 @@
 'use client';
 
 import type { ContactSubmissionResponse } from '@svntravel/contract';
-import { useState, useTransition, type ReactElement } from 'react';
+import { useState, useTransition } from 'react';
 import { LuTrash2, LuTriangleAlert } from 'react-icons/lu';
 
 import { deleteContactSubmissionActionPrivate } from '@/actions/contact-submission-actions';
@@ -14,14 +14,12 @@ import styles from './delete-contact-dialog.module.css';
 
 interface DeleteContactDialogProps {
   contactSubmission: ContactSubmissionResponse;
-  renderTrigger: () => ReactElement;
   open: boolean;
   onOpenChange: (isOpen: boolean) => void;
 }
 
 export function DeleteContactDialog({
   contactSubmission,
-  renderTrigger,
   open,
   onOpenChange,
 }: DeleteContactDialogProps) {
@@ -64,7 +62,6 @@ export function DeleteContactDialog({
           <DialogHeader icon={LuTrash2} title="Delete contact" tone="danger" />
         )
       }
-      renderTrigger={renderTrigger}
       renderFooter={() =>
         isBlocked ? (
           <Button onClick={() => handleOpenChange(false)}>Close</Button>

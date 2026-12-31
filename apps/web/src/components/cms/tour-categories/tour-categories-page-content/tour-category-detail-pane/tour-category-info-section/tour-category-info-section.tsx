@@ -5,10 +5,7 @@ import { useId, useState } from 'react';
 import { LuCopy, LuExternalLink } from 'react-icons/lu';
 
 import { HomePositionSelect } from '@/components/cms/_shared/home-position-select/home-position-select';
-import {
-  ImageUpload,
-  type ImageUploadPickerTrigger,
-} from '@/components/cms/_shared/image-upload/image-upload';
+import { ImageUpload } from '@/components/cms/_shared/image-upload/image-upload';
 import { CopyButton } from '@/components/primitive/copy-button/copy-button';
 import { Hint } from '@/components/primitive/hint/hint';
 import { RequiredMark } from '@/components/primitive/required-mark/required-mark';
@@ -51,8 +48,6 @@ interface TourCategoryInfoSectionProps {
   onParentChange: (parentValue: string) => void;
   onPositionChange: (positionValue: string) => void;
   onHomePositionChange: (homePosition: number | null) => void;
-  mainImagePickerTrigger?: ImageUploadPickerTrigger;
-  onMainImagePickerOpen?: () => void;
   onMainImageChange?: (imageUrl: string | null) => void;
 }
 
@@ -75,8 +70,6 @@ export function TourCategoryInfoSection({
   onParentChange,
   onPositionChange,
   onHomePositionChange,
-  mainImagePickerTrigger,
-  onMainImagePickerOpen,
   onMainImageChange,
 }: TourCategoryInfoSectionProps) {
   const { showToast } = useToastContext();
@@ -117,8 +110,7 @@ export function TourCategoryInfoSection({
           <ImageUpload
             size="xl"
             imageUrl={mainImageUrl}
-            pickerTrigger={mainImagePickerTrigger}
-            onImagePickerOpen={onMainImagePickerOpen}
+            onSelect={onMainImageChange ? (media) => onMainImageChange(media.url) : undefined}
             onRemoveFile={onMainImageChange ? () => onMainImageChange(null) : undefined}
           />
         </div>

@@ -5,7 +5,7 @@ import type {
   PermissionGroupResponse,
   UserRoleResponse,
 } from '@svntravel/contract';
-import { useState, useTransition, type ReactElement } from 'react';
+import { useState, useTransition } from 'react';
 import { FiEdit } from 'react-icons/fi';
 import { LuPlus } from 'react-icons/lu';
 
@@ -22,27 +22,22 @@ import { ROLE_FORM_ID, RoleFormDialogContent } from './role-form-dialog-content'
 interface RoleFormDialogProps {
   userRole?: UserRoleResponse;
   permissionGroupList: PermissionGroupResponse[];
-  renderTrigger: () => ReactElement;
-  open?: boolean;
-  onOpenChange?: (isOpen: boolean) => void;
+  open: boolean;
+  onOpenChange: (isOpen: boolean) => void;
 }
 
 export function RoleFormDialog({
   userRole,
   permissionGroupList,
-  renderTrigger,
   open,
   onOpenChange,
 }: RoleFormDialogProps) {
   const { showToast } = useToastContext();
-  const [isUncontrolledOpen, setIsUncontrolledOpen] = useState(false);
-  const isOpen = open ?? isUncontrolledOpen;
   const [isPending, startTransition] = useTransition();
   const [formError, setFormError] = useState<string | null>(null);
 
   function handleOpenChange(isNextOpen: boolean) {
-    setIsUncontrolledOpen(isNextOpen);
-    onOpenChange?.(isNextOpen);
+    onOpenChange(isNextOpen);
     if (!isNextOpen) setFormError(null);
   }
 
@@ -72,7 +67,7 @@ export function RoleFormDialog({
 
   return (
     <Dialog
-      open={isOpen}
+      open={open}
       isLocked={isPending}
       onOpenChange={handleOpenChange}
       renderHeader={() => (
@@ -81,7 +76,6 @@ export function RoleFormDialog({
           title={userRole ? 'Edit role' : 'New role'}
         />
       )}
-      renderTrigger={renderTrigger}
       size="lg"
       renderFooter={() => (
         <>

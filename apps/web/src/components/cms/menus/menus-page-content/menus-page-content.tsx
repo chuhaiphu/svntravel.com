@@ -28,6 +28,8 @@ export function MenusPageContent({ menuTreeList }: MenusPageContentProps) {
   const { showToast } = useToastContext();
   const [isPending, startTransition] = useTransition();
   const [formError, setFormError] = useState<{ menuId: string; message: string } | null>(null);
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
   const flatMenuList = generateFlatTreeList(menuTreeList);
   const selectedMenuId = searchParams.get('id');
@@ -74,26 +76,40 @@ export function MenusPageContent({ menuTreeList }: MenusPageContentProps) {
       {hasActions && (
         <div className={styles.actions}>
           {canCreateMenu && (
-            <MenuFormDialog
-              flatMenuList={flatMenuList}
-              renderTrigger={() => (
-                <Button tone="brand" variant="solid" leftSection={<LuPlus aria-hidden />}>
-                  Add new
-                </Button>
-              )}
-            />
+            <>
+              <Button
+                tone="brand"
+                variant="solid"
+                leftSection={<LuPlus aria-hidden />}
+                onClick={() => setIsCreateOpen(true)}
+              >
+                Add new
+              </Button>
+              <MenuFormDialog
+                flatMenuList={flatMenuList}
+                open={isCreateOpen}
+                onOpenChange={setIsCreateOpen}
+              />
+            </>
           )}
 
           <div className={styles.group}>
             {selectedMenu && canDeleteMenu && (
-              <DeleteMenuDialog
-                menu={selectedMenu}
-                renderTrigger={() => (
-                  <Button tone="danger" variant="solid" leftSection={<LuTrash2 aria-hidden />}>
-                    Delete
-                  </Button>
-                )}
-              />
+              <>
+                <Button
+                  tone="danger"
+                  variant="solid"
+                  leftSection={<LuTrash2 aria-hidden />}
+                  onClick={() => setIsDeleteOpen(true)}
+                >
+                  Delete
+                </Button>
+                <DeleteMenuDialog
+                  menu={selectedMenu}
+                  open={isDeleteOpen}
+                  onOpenChange={setIsDeleteOpen}
+                />
+              </>
             )}
 
             {selectedMenu && canUpdateMenu && (
